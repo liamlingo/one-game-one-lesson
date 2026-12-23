@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/></head>
+<body style="margin:0;padding:0;background:#f0f4f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#16232e;line-height:1.9;">
+
+<!-- 封面：单独生图 + v2 杂志海报式文字层合成 -->
+<div style="padding:0;"><img src="images/01_封面.png" style="width:100%;display:block;"/></div>
+
+<!-- 课程报头 -->
+<div style="margin:24px 20px 0;border-top:4px solid #177a86;padding-top:16px;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="font-size:12px;font-weight:700;letter-spacing:2px;color:#177a86;">第 01 课 · 一个游戏一节课</td>
+    <td style="font-size:12px;letter-spacing:1px;color:#61707c;text-align:right;">NO. 061 / 2026.12</td>
+  </tr></table>
+</div>
+<div style="margin:18px 20px 0;">
+  <div style="font-size:28px;font-weight:900;line-height:1.35;letter-spacing:-0.5px;color:#16232e;">5 步做一个能玩的英语闯关网页：<br/>代码、提示词、教程全公开</div>
+  <div style="font-size:15px;color:#61707c;margin-top:12px;line-height:1.7;">单文件零构建，双击就能玩；改一个 JSON 就能提 PR，被合并会署上你的 GitHub ID。</div>
+</div>
+<div style="margin:20px 20px 0;background:#e3eef1;border-radius:8px;padding:14px 16px;">
+  <table style="width:100%;border-collapse:collapse;font-size:13px;color:#16232e;">
+    <tr><td style="width:76px;font-weight:800;color:#177a86;">学习目标</td><td>看懂一个网页游戏怎么由「代码＋数据」组成，并能自己加一关</td></tr>
+    <tr><td style="font-weight:800;color:#177a86;">预计耗时</td><td>15 分钟（一个浏览器，不需要 npm、不需要装环境）</td></tr>
+    <tr><td style="font-weight:800;color:#177a86;">本期成果</td><td>3 个场景、15 轮闯关的可玩游戏，源码已公开，可带走可改</td></tr>
+  </table>
+</div>
+<div style="margin:20px 20px 0;height:1px;background:#d5e0e6;"></div>
+
+<!-- 先看成果 -->
+<div style="margin:26px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#177a86;">先看成果 · 再讲原理</div>
+  <p style="font-size:15px;margin:12px 0 14px;color:#16232e;">上一课讲怎么用 AI 把英语说出口，这一课把那套「只演一个场景、每轮只改一处、存下错句明天重说」做成了能点、能改、能提交的东西。<strong>先点开玩一遍，再往下看它怎么做出来的</strong>，比先读原理快得多。</p>
+  <div style="background:#16232e;border-radius:10px;padding:16px 18px;">
+    <div style="font-size:12px;letter-spacing:1px;color:#5fd0c4;margin-bottom:8px;">在线试玩 / 本地运行</div>
+    <div style="font-size:14px;line-height:1.9;color:#e8f1f6;word-break:break-all;">https://liamlingo.github.io/one-game-one-lesson/games/01-word-quest/<br/><br/>git clone https://github.com/liamlingo/one-game-one-lesson.git<br/>open games/01-word-quest/index.html</div>
+  </div>
+  <img src="images/02_先看成果.png" style="width:calc(100% - 40px);display:block;border-radius:8px;margin:20px 20px 0;"/>
+</div>
+
+<!-- 导语 -->
+<div style="margin:28px 20px 0;border-left:5px solid #177a86;padding:4px 0 4px 18px;">
+  <div style="font-size:16px;line-height:1.85;color:#16232e;">很多技术教程的问题是：读完很爽，然后就没有然后了。所以这个系列的规矩是<strong>一个游戏，一节课，一份能带走的源码</strong> —— 玩一下 → 拿走代码 → 改一关 → 下期回来。</div>
+</div>
+<div style="margin:16px 20px 0;font-size:15px;line-height:1.9;color:#16232e;">更较真的一点：<strong>代码、步骤、提示词、这篇文章，四样东西是同步的</strong>。文章里贴的代码就是仓库里那一行，提示词就是 <code>prompts/</code> 里那一份，步骤数就是教程里的五步。改一处，其余三处一起改。这样你照着做才不会卡在「怎么和文章里不一样」。</div>
+
+<!-- 五步路径总览 -->
+<img src="images/03_五步路径.png" style="width:100%;display:block;border-radius:8px;margin:24px 0 0;"/>
+
+<!-- STEP 01 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#177a86;line-height:1;">01</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#61707c;">STEP 01 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#16232e;margin-top:3px;line-height:1.4;">先定「一个场景」，别做成一个学习网站</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d5e0e6;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#16232e;">最容易犯的错，是上来就设计「词库＋语法树＋积分＋排行榜」。这个系列只做一件事：<strong>一个游戏解决一个具体场景</strong>。第一期选「点咖啡」，因为它是 AI 口语练习里最常被拿来举例、也最容易验证对错的一个。</p>
+  <div style="border-left:4px solid #5fd0c4;background:#e8f2f4;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>把场景写成一句话，越具体越好 ——「你在咖啡店，想点一杯冰美式带走」。写不出具体场景，后面所有题目都会变成「日常对话」这种没法验证的东西。</div>
+  <div style="font-size:13px;color:#61707c;">✓ 验收：这句话能直接放进关卡 JSON 的 <code>scene</code> 字段，别人一看就知道该说什么英语。</div>
+</div>
+
+<!-- STEP 02 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#177a86;line-height:1;">02</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#61707c;">STEP 02 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#16232e;margin-top:3px;line-height:1.4;">用 AI 生成关卡数据，而不是自己憋题</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d5e0e6;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#16232e;">这是全篇最值钱的一步，也是「用 AI 学英语」的反向用法：<strong>不是让 AI 陪你聊，是让 AI 帮你造练习材料，你再把材料改到能用。</strong>下面这段整段复制给任意 AI（ChatGPT / 豆包 / Claude 都行），把方括号里的场景换成你的。原文在 <code>prompts/01-生成关卡.md</code>，教程和文章引用的是同一份。</p>
+  <div style="background:#fff8e8;border:1px solid #f0d79a;border-radius:10px;padding:16px 18px;font-size:13.5px;line-height:1.9;color:#3b2f18;white-space:pre-wrap;">你是英语口语教练。请为一个「四选一闯关游戏」生成一关的 JSON，
+场景是【在咖啡店点一杯冰美式带走】。
+
+要求：
+1. 输出严格合法的 JSON，不要 markdown 代码块，不要解释文字。
+2. 结构：{"id":"04","title":"场景名","scene":"一句场景描述",
+   "rounds":[{"prompt":"题干","options":["4个选项"],
+   "answer":正确项下标(从0开始),"fix":"只改一处的提示",
+   "note":"一句话讲清为什么"}]}
+3. 共 5 轮，从打招呼到付款，按顺序推进。
+4. 每轮 4 个选项里，3 个必须是中国学习者真实会说错的英语
+   （冠词、时态、语序、直译、过于生硬的 I want），
+   1 个是母语者真会说的自然表达。
+5. "fix" 只指出最关键的一处改动，不要罗列语法点；
+   "note" 用中文大白话讲清为什么，不出现语法术语。
+6. 场景具体，句子短、能直接说出口。</div>
+  <div style="font-size:13px;color:#61707c;margin-top:10px;">校验：<code>python3 -m json.tool levels/04-你的主题.json</code>，不报错就是合法 JSON。</div>
+  <img src="images/05_提示词.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+</div>
+
+<!-- STEP 03 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#177a86;line-height:1;">03</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#61707c;">STEP 03 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#16232e;margin-top:3px;line-height:1.4;">让关卡「被看见」：改一行清单</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d5e0e6;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#16232e;">生成后存成 <code>levels/04-你的主题.json</code>（小写英文＋连字符），然后在 <code>levels/index.json</code> 的 <code>files</code> 数组里加一行文件名。游戏启动时先读这个清单，再逐个加载关卡。<strong>加一关不用碰引擎</strong>，这是贡献门槛低的原因。</p>
+  <div style="background:#0f1b26;border-radius:8px;padding:14px 16px;margin:0 0 12px;font-family:Menlo,Consolas,monospace;font-size:12.5px;line-height:1.8;color:#dbe7f3;white-space:pre-wrap;word-break:break-all;">{
+  "files": ["01-coffee.json", "02-checkin.json", "03-meeting.json"]
+}</div>
+  <div style="font-size:13px;color:#61707c;">✓ 验收：清单里的每个文件名，都能在 <code>levels/</code> 下找到对应 JSON。</div>
+</div>
+
+<!-- STEP 04 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#177a86;line-height:1;">04</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#61707c;">STEP 04 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#16232e;margin-top:3px;line-height:1.4;">把数据接进页面：核心不到 20 行</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d5e0e6;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#16232e;">下面是 <code>games/01-word-quest/index.html</code> 里 <code>loadLevels()</code> 的源码节选（省去两行无关的 DOM 声明）。四件事：读清单 → 逐个加载 → 只认 <code>rounds</code> 是数组的数据 → 一个都读不到就回退内置关卡。</p>
+  <div style="background:#0f1b26;border-radius:8px;padding:14px 16px;margin:0 0 12px;font-family:Menlo,Consolas,monospace;font-size:12.5px;line-height:1.8;color:#dbe7f3;white-space:pre-wrap;word-break:break-all;">const DEFAULT_FILES = ["01-coffee.json","02-checkin.json","03-meeting.json"];
+...
+async function loadLevels(){
+  let files = DEFAULT_FILES;
+  try{
+    const r = await fetch("levels/index.json");
+    if(r.ok){ const d = await r.json(); if(Array.isArray(d.files) &amp;&amp; d.files.length) files = d.files; }
+  }catch(e){}
+  const out = [];
+  for(const f of files){
+    try{
+      const r = await fetch("levels/" + f);
+      if(r.ok){ const d = await r.json(); if(d &amp;&amp; Array.isArray(d.rounds) &amp;&amp; d.rounds.length) out.push(d); }
+    }catch(e){}
+  }
+  return {levels: out.length ? out : FALLBACK, online: out.length &gt; 0};
+}</div>
+  <p style="font-size:15px;margin:14px 0 0;color:#16232e;"><strong>最后那行兜底是整套设计的关键。</strong>浏览器在 <code>file://</code> 下会拦掉本地 JSON 的 <code>fetch</code>，所以双击打开时只看到内置一关；开 Pages 或用 <code>python3 -m http.server</code>，就加载 <code>levels/</code> 下全部关卡。「双击就能玩」和「改 JSON 立即生效」因此能同时成立，而不是二选一。</p>
+  <img src="images/04_关键代码.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+  <div style="font-size:13px;color:#61707c;margin-top:10px;">✓ 验收：线上试玩页出现「点咖啡 / 酒店入住 / 英文会开场」三个关卡。</div>
+</div>
+
+<!-- STEP 05 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#177a86;line-height:1;">05</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#61707c;">STEP 05 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#16232e;margin-top:3px;line-height:1.4;">双击验证，然后提 PR</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d5e0e6;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#16232e;">关卡数据长什么样？这是 <code>levels/01-coffee.json</code> 里第一轮的真实片段，也是提示词要求 AI 输出的格式：</p>
+  <div style="background:#0f1b26;border-radius:8px;padding:14px 16px;margin:0 0 12px;font-family:Menlo,Consolas,monospace;font-size:12.5px;line-height:1.8;color:#dbe7f3;white-space:pre-wrap;word-break:break-all;">    {
+      "prompt": "店员问 What can I get you?，你最自然的回答是？",
+      "options": [
+        "I want a ice Americano.",
+        "Can I get an iced Americano, please?",
+        "Give me iced Americano.",
+        "I'd like to buying an iced Americano."
+      ],
+      "answer": 1,
+      "fix": "只改一处：把 I want 换成 Can I get，语气立刻从「命令」变成「点单」。",
+      "note": "Can I get ..., please? 是点单最稳的句式，比 I want 自然得多。"
+    }</div>
+  <p style="font-size:15px;margin:14px 0 0;color:#16232e;"><code>answer</code> 是<strong>从 0 开始</strong>的下标；答对显示 <code>note</code>，答错显示 <code>fix</code> 并把这句存进错句本，结算页再列出来让你明天重说。四个选项里三个是中国学习者真会犯的错，一个才是母语者真会说的 —— 干扰项不是拿来凑数的。</p>
+  <div style="font-size:13px;color:#61707c;margin-top:10px;">✓ 验收：双击 <code>index.html</code>，能选关、能答题、能看到结算页，就可以提 PR 了。</div>
+</div>
+
+<!-- 动手任务 -->
+<div style="margin:32px 20px 0;background:#e8f2f4;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#177a86;">动手任务 · 改一处就能提 PR</div>
+  <p style="font-size:15px;margin:10px 0 0;color:#16232e;line-height:1.9;">最小可合并的改动真的只有两处：<strong>复制 <code>01-coffee.json</code> → <code>04-airport.json</code></strong>，把 <code>id</code> 改成 <code>"04"</code>、<code>title</code> 改成「值机柜台」、<code>scene</code> 改成「赶早班机，在值机柜台办托运」；再<strong>在 <code>levels/index.json</code> 的 <code>files</code> 数组加一行</strong>。<code>index.html</code> 一行都不用动。改数据，不改引擎。</p>
+  <img src="images/06_提交PR.png" style="width:100%;display:block;border-radius:8px;margin:20px 0 0;"/>
+</div>
+
+<!-- 常见坑 -->
+<div style="margin:32px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#177a86;">常见坑 · 来自真实测试</div>
+  <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;">
+    <tr style="border-bottom:1px solid #d5e0e6;"><td style="padding:11px 0;width:44%;font-weight:700;color:#16232e;vertical-align:top;">双击只看到内置一关</td><td style="padding:11px 0;color:#16232e;">浏览器在 <code>file://</code> 下禁止 <code>fetch</code> 本地 JSON，属正常；开 Pages 或本地 http server 就能加载全部关卡</td></tr>
+    <tr style="border-bottom:1px solid #d5e0e6;"><td style="padding:11px 0;font-weight:700;color:#16232e;vertical-align:top;">加的关卡没出现</td><td style="padding:11px 0;color:#16232e;">忘了在 <code>levels/index.json</code> 登记文件名</td></tr>
+    <tr style="border-bottom:1px solid #d5e0e6;"><td style="padding:11px 0;font-weight:700;color:#16232e;vertical-align:top;">点选项没反应</td><td style="padding:11px 0;color:#16232e;">JSON 不合法，或 <code>answer</code> 下标写成从 1 开始</td></tr>
+    <tr><td style="padding:11px 0;font-weight:700;color:#16232e;vertical-align:top;">中文乱码</td><td style="padding:11px 0;color:#16232e;">JSON 存成 UTF-8，别用 GBK</td></tr>
+  </table>
+</div>
+
+<!-- 本期 good first issue -->
+<div style="margin:28px 20px 0;font-size:14px;line-height:1.9;color:#16232e;">
+  想上手但不知道改啥：<strong>17 个 good first issue</strong> 已经铺好（<code>docs/GOOD-FIRST-ISSUES.md</code>），分关卡、校对、体验、文档四类，10–20 分钟能做完一个。挑一个认领，不用在评论区占坑，直接提 PR 就行；报 bug、提想法也有现成模板。被合并的关卡会写进下一期并署上你的 GitHub ID。
+</div>
+
+<!-- 下期预告 -->
+<div style="margin:28px 20px 0;border-top:1px solid #d5e0e6;padding-top:18px;font-size:15px;line-height:1.9;color:#16232e;">
+  <strong>下一课：</strong>02 · 把四选一换成「句子排序」拖拽玩法，教程讲怎么用 AI 批量造题、怎么把新玩法塞进同一个单文件结构。想优先看哪块，去仓库的 Idea Issue 说一声。
+</div>
+
+<!-- 引导三件套 -->
+<div style="margin:30px 20px 0;background:#16232e;border-radius:12px;padding:20px 22px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#5fd0c4;margin-bottom:12px;">一起把这个系列做下去</div>
+  <div style="font-size:14.5px;line-height:2;color:#e8f1f6;">
+    ① 这篇如果省了你一点时间，<strong>点个赞 / 在看</strong>，让我知道这类教程值得继续做。<br/>
+    ② <strong>关注本号</strong>，第 02 课讲句子排序玩法与 AI 批量造题，不追更也不会错过。<br/>
+    ③ 更想看你做的：<strong>把自己的页面 / 关卡提交到 GitHub</strong> —— github.com/liamlingo/one-game-one-lesson，改一个 JSON 就能提 PR（见 <code>CONTRIBUTING.md</code>）；不知道改啥就从 <code>docs/GOOD-FIRST-ISSUES.md</code> 挑一个，报 bug 或提想法也有现成模板。被合并的会署上你的 GitHub ID。
+  </div>
+  <div style="font-size:12px;color:#8ba0ad;margin-top:14px;line-height:1.8;">源码、教程、提示词全部直接公开，不需要关注、回复关键词或转发截图。</div>
+</div>
+
+<!-- 商品推荐区块由 render-product-reco.js 注入到免责之前 -->
+
+<!-- 好物推荐（广告） -->
+<div style="margin:26px 20px 0;padding:18px 18px 16px;border-radius:10px;background:#f0f4f7;border-top:3px solid #177a86;">
+  <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#0f5a63;margin-bottom:10px;">广告 · 好物推荐</div>
+  <div style="font-size:15px;font-weight:800;line-height:1.6;color:#1a2a33;margin-bottom:10px;">照着 5 步改 JSON、双击验证，先把桌面抬到顺手的高度</div>
+  <div style="font-size:14px;line-height:1.75;color:#3d525e;"><strong style="color:#0f5a63;">可升降铝合金笔记本支架</strong> — 跟着教程敲代码往往一坐就是半小时；把屏幕抬到视线高度，边看步骤边改文件不用一直低头。</div>
+  <div style="margin-top:14px;padding:14px;border:1px dashed #177a86;border-radius:8px;text-align:center;font-size:13px;color:#0f5a63;">
+    【此处插入微信小店商品卡：可升降铝合金笔记本支架】
+  </div>
+  <div style="font-size:11px;color:#8a9aa4;margin-top:10px;line-height:1.6;">按需自取，不构成购买建议；请确认橱窗商品与描述一致，商品信息以橱窗页面为准。</div>
+</div>
+
+<!-- 免责 -->
+<div style="margin:24px 20px 40px;font-size:12px;color:#8494a0;line-height:1.8;">
+  本文含广告标识的推荐区块，按需自取，不构成购买建议。代码与内容均以 MIT 许可证公开，可带走、可修改、可商用。
+</div>
+
+</body></html>

@@ -47,7 +47,7 @@ one-game-one-lesson/
 │   ├── SYNC.md              # 四件套同步契约与发布清单
 │   └── GOOD-FIRST-ISSUES.md
 ├── prompts/01-生成关卡.md    # 读者整段复制的提示词原文
-└── articles/                # 各期公众号文章（学习类版式）
+└── articles/                # 各期公众号文章（学习类版式，配图在 images/）
 ```
 
 每期四件套（**代码 / 步骤 / 提示词 / 文章**）同源同编号，改一处要同步其余三处，规则见 [docs/SYNC.md](docs/SYNC.md)。每加一期只加一个 `0N` 编号，仓库定位不用改。
