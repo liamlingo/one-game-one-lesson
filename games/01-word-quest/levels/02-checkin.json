@@ -1,0 +1,67 @@
+{
+  "id": "02",
+  "title": "酒店入住",
+  "scene": "晚上到酒店，前台问你有没有预订。",
+  "rounds": [
+    {
+      "prompt": "前台问 How can I help you?，你说有预订：",
+      "options": [
+        "I have a reservation under Li.",
+        "I have a reservation on Li's name.",
+        "I booked a room at Li.",
+        "I'm reserve a room by Li."
+      ],
+      "answer": 0,
+      "fix": "只改一处：报名字用 under，不用 on / at / by。",
+      "note": "under + 姓名 是报预订的固定说法，一句就够。"
+    },
+    {
+      "prompt": "想问「含早餐吗」：",
+      "options": [
+        "Is breakfast included?",
+        "Does breakfast included?",
+        "Is breakfast including?",
+        "Breakfast is include?"
+      ],
+      "answer": 0,
+      "fix": "只改一处：be 动词后面用 included，别再叠一个 does。",
+      "note": "问「含不含」用 Is ... included?，万能句型。"
+    },
+    {
+      "prompt": "想要高楼层、安静一点的房间：",
+      "options": [
+        "Could I have a quiet room on a higher floor, please?",
+        "I want a quiet room in high floor.",
+        "Can you give me quiet room at higher floor?",
+        "I'd like a room quiet and floor high."
+      ],
+      "answer": 0,
+      "fix": "只改一处：楼层前面用 on（on a higher floor），不用 in / at。",
+      "note": "把请求整句说成 Could I have ..., please? 比 I want 更不容易被拒绝。"
+    },
+    {
+      "prompt": "前台说需要护照，你递过去：",
+      "options": [
+        "Here you go.",
+        "Here you are give.",
+        "Give you.",
+        "This is for you to take."
+      ],
+      "answer": 0,
+      "fix": "只改一处：把 Give you 换成 Here you go.",
+      "note": "递东西时 Here you go. / Here you are. 最顺，别直译「给你」。"
+    },
+    {
+      "prompt": "想问 WiFi 密码：",
+      "options": [
+        "What's the Wi-Fi password?",
+        "How much is the Wi-Fi password?",
+        "Can you tell me the Wi-Fi's code?",
+        "Where is the Wi-Fi password?"
+      ],
+      "answer": 0,
+      "fix": "只改一处：问密码用 What's，不是 How much / Where。",
+      "note": "What's the Wi-Fi password? 一句解决，不用解释来龙去脉。"
+    }
+  ]
+}

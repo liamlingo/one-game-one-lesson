@@ -1,0 +1,67 @@
+{
+  "id": "01",
+  "title": "点咖啡",
+  "scene": "你在咖啡店，想点一杯冰美式带走。",
+  "rounds": [
+    {
+      "prompt": "店员问 What can I get you?，你最自然的回答是？",
+      "options": [
+        "I want a ice Americano.",
+        "Can I get an iced Americano, please?",
+        "Give me iced Americano.",
+        "I'd like to buying an iced Americano."
+      ],
+      "answer": 1,
+      "fix": "只改一处：把 I want 换成 Can I get，语气立刻从「命令」变成「点单」。",
+      "note": "Can I get ..., please? 是点单最稳的句式，比 I want 自然得多。"
+    },
+    {
+      "prompt": "店员问 For here or to go?，你要带走，怎么说？",
+      "options": [
+        "To go, please.",
+        "For go away.",
+        "I will take out, please.",
+        "Take away to me."
+      ],
+      "answer": 0,
+      "fix": "只改一处：别用 take out / take away 当回答，说 To go 就够。",
+      "note": "For here or to go? 问的是「堂食还是带走」，回 To go, please. 最省事。"
+    },
+    {
+      "prompt": "想说「少冰」，最自然的是？",
+      "options": [
+        "Less ice, please.",
+        "Few ice, please.",
+        "Small ice, please.",
+        "Not much ices, please."
+      ],
+      "answer": 0,
+      "fix": "只改一处：把 Few 换成 Less（ice 不可数，few 只配可数复数）。",
+      "note": "少冰直接说 Less ice, please.，加个 please 就够礼貌。"
+    },
+    {
+      "prompt": "店员问 Anything else?，你不想要别的了：",
+      "options": [
+        "No, that's all, thanks.",
+        "No, I don't want anymore things.",
+        "Nothing else I am not.",
+        "That's no, thank you."
+      ],
+      "answer": 0,
+      "fix": "只改一处：不用中文式「我不想要更多东西」，改成 That's all。",
+      "note": "That's all, thanks. 是收尾万能句，短、自然、不生硬。"
+    },
+    {
+      "prompt": "店员说 That'll be $4.50.，你想刷卡：",
+      "options": [
+        "Can I pay by card?",
+        "I use card to pay it.",
+        "I'm paying with a card, yes.",
+        "Give you card."
+      ],
+      "answer": 0,
+      "fix": "只改一处：把 I use card 换成 Can I pay by card，问句比陈述句自然。",
+      "note": "by card / by cash 里的 by 别丢，一句 Can I pay by card? 走遍大部分店。"
+    }
+  ]
+}

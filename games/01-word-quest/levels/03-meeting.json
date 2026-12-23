@@ -1,0 +1,67 @@
+{
+  "id": "03",
+  "title": "英文会开场",
+  "scene": "线上周会刚连上，你是主持人，会开 15 分钟。",
+  "rounds": [
+    {
+      "prompt": "开场第一句，最自然的是？",
+      "options": [
+        "Let's get started.",
+        "Let's start to begin our meeting.",
+        "We are starting now the meeting.",
+        "I will make the meeting begin."
+      ],
+      "answer": 0,
+      "fix": "只改一处：把 start to begin 压成 get started。",
+      "note": "开会第一句 Let's get started. 短、稳、不尬。"
+    },
+    {
+      "prompt": "想确认对方能听见：",
+      "options": [
+        "Can you hear me okay?",
+        "Can you listen me?",
+        "Are you hearing me clearly?",
+        "Do you hear my voice?"
+      ],
+      "answer": 0,
+      "fix": "只改一处：别用 listen me（要加 to），直接换成 hear me。",
+      "note": "Can you hear me okay? 比中文直译「能听到我的声音吗」自然得多。"
+    },
+    {
+      "prompt": "共享屏幕前请对方稍等：",
+      "options": [
+        "Give me a second to share my screen.",
+        "Wait me a second, I share screen.",
+        "Please wait I am sharing the screen.",
+        "Hold on me to share a screen."
+      ],
+      "answer": 0,
+      "fix": "只改一处：别用 Wait me，换成 Give me a second。",
+      "note": "Give me a second to ... 是线上会议最顺的「稍等」。"
+    },
+    {
+      "prompt": "想插一句话：",
+      "options": [
+        "Sorry, can I jump in here?",
+        "Sorry, I cut in a word.",
+        "Excuse me, I want to interrupt you to say.",
+        "Let me speak a sentence now."
+      ],
+      "answer": 0,
+      "fix": "只改一处：把 interrupt you to say 换成 jump in。",
+      "note": "jump in 是「插一句」的地道小词，比 interrupt 柔和。"
+    },
+    {
+      "prompt": "收尾时说下一步：",
+      "options": [
+        "I'll send the notes after this.",
+        "I will send the notes after the meeting after.",
+        "I send notes later to everyone by then.",
+        "The notes I will be sending after this meeting ends."
+      ],
+      "answer": 0,
+      "fix": "只改一处：时间只说一次（after this 就够），别叠 after the meeting。",
+      "note": "I'll send the notes after this. 收尾清楚，不拖泥带水。"
+    }
+  ]
+}

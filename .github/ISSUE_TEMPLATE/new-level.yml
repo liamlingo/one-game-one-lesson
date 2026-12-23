@@ -1,0 +1,41 @@
+name: 提交新关卡
+description: 想加一个新场景 / 新题目？用这个模板，或直接提 PR 也行
+title: "[Level] "
+labels: ["new level", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        谢谢！**提关卡最快的方式其实是直接提 PR**（见 CONTRIBUTING.md），不用碰任何代码。
+        这个模板适合先聊聊想法、或想让别人认领的场景。
+  - type: input
+    id: scene
+    attributes:
+      label: 场景名称
+      description: 越具体越好，例如「酒店入住」而不是「日常对话」
+      placeholder: 机场值机柜台
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: 为什么选这个场景
+      description: 一句话，讲你自己或身边人真实卡在哪
+      placeholder: 每次递护照都不知道该说啥，只会说 Here
+    validations:
+      required: true
+  - type: textarea
+    id: rounds
+    attributes:
+      label: 题目草稿（可选）
+      description: 如果你已经用 AI 生成了 JSON，可以直接贴在这里；也可以留空让别人认领
+      render: json
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: 确认
+      options:
+        - label: 我了解关卡内容需具体、无品牌／政治／成人内容，干扰项要是中国学习者真会犯的错
+          required: true

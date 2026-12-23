@@ -1,0 +1,53 @@
+name: 报个 bug / 题目有误
+description: 选项错了、答案下标不对、页面点了没反应，都在这里说
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 问题类型
+      options:
+        - 题目内容 / 答案有误
+        - 关卡加载不出来
+        - 页面交互异常
+        - 显示 / 排版问题
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: 出问题的位置
+      description: 关卡文件名 + 第几轮，或页面上的具体位置
+      placeholder: 01-coffee.json 第 3 轮
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 你预期看到什么
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 实际看到什么
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: 怎么打开的
+      options:
+        - 双击本地 index.html（file://）
+        - GitHub Pages 在线版
+        - 本地起了 http server
+        - 其他
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: 浏览器 / 系统（可选）
+      placeholder: Chrome 131 / macOS 15

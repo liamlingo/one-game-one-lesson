@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Quest · 英语场景闯关 | one-game-one-lesson</title>
+<style>
+  :root{
+    --bg:#0d1420; --card:#151f30; --card2:#1b2739; --line:#28374d;
+    --ink:#e9eef7; --dim:#93a4bd; --mint:#52e0bf; --gold:#f2b866; --bad:#f2857a;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(1200px 700px at 50% -10%,#1a2a42,var(--bg));
+    color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;min-height:100vh}
+  .wrap{max-width:760px;margin:0 auto;padding:36px 20px 60px}
+  .kicker{font-size:12px;letter-spacing:.22em;color:var(--mint);text-transform:uppercase;margin-bottom:14px}
+  h1{font-size:38px;line-height:1.15;margin:0 0 10px;letter-spacing:-.02em}
+  h1 span{color:var(--mint)}
+  .lede{color:var(--dim);font-size:15px;line-height:1.75;margin:0 0 6px}
+  .rule{height:1px;background:linear-gradient(90deg,var(--mint),transparent);margin:26px 0 28px;opacity:.6}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+  .sec-title{font-size:13px;letter-spacing:.14em;color:var(--dim);margin:0 0 14px;text-transform:uppercase}
+  .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .lv{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;
+    color:var(--ink);cursor:pointer;transition:.18s;font-family:inherit}
+  .lv:hover{border-color:var(--mint);transform:translateY(-2px)}
+  .lv .no{font-size:11px;letter-spacing:.14em;color:var(--mint)}
+  .lv .nm{font-size:19px;font-weight:600;margin:8px 0 6px}
+  .lv .sc{font-size:12px;color:var(--dim);line-height:1.55}
+  .progress{height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin:0 0 20px}
+  .progress i{display:block;height:100%;background:linear-gradient(90deg,var(--mint),var(--gold));transition:width .3s}
+  .meta{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:10px;letter-spacing:.08em}
+  .scene{background:linear-gradient(135deg,#1d3049,#172338);border-left:3px solid var(--mint);
+    border-radius:0 12px 12px 0;padding:14px 18px;font-size:14px;line-height:1.7;margin-bottom:22px}
+  .scene b{color:var(--mint);font-weight:600}
+  .q{font-size:19px;line-height:1.6;margin:0 0 18px;font-weight:600}
+  .opts{display:grid;gap:10px}
+  .opt{width:100%;text-align:left;background:var(--card2);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;color:var(--ink);font-size:15px;line-height:1.5;cursor:pointer;font-family:inherit;transition:.16s}
+  .opt:hover:not(:disabled){border-color:var(--mint);padding-left:20px}
+  .opt .k{display:inline-block;width:22px;color:var(--dim);font-size:12px}
+  .opt.ok{background:rgba(82,224,191,.13);border-color:var(--mint);color:var(--mint)}
+  .opt.no{background:rgba(242,133,122,.11);border-color:var(--bad);color:var(--bad)}
+  .opt:disabled{cursor:default}
+  .feedback{margin-top:18px;border-radius:12px;padding:16px 18px;font-size:14px;line-height:1.75;display:none}
+  .feedback.show{display:block;animation:fade .25s ease}
+  .feedback.good{background:rgba(82,224,191,.09);border:1px solid rgba(82,224,191,.4)}
+  .feedback.bad{background:rgba(242,133,122,.08);border:1px solid rgba(242,133,122,.35)}
+  .feedback .tag{font-size:11px;letter-spacing:.14em;display:block;margin-bottom:7px;opacity:.85}
+  .feedback .en{color:var(--gold);font-size:15px}
+  .btn{background:var(--mint);color:#08231d;border:0;border-radius:10px;padding:12px 22px;
+    font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:18px}
+  .btn.ghost{background:transparent;color:var(--dim);border:1px solid var(--line);margin-left:8px}
+  .btn:hover{filter:brightness(1.08)}
+  .score{font-size:52px;font-weight:700;color:var(--mint);letter-spacing:-.03em;margin:6px 0 2px}
+  .score small{font-size:16px;color:var(--dim);font-weight:400;letter-spacing:0}
+  .wrong{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+  .wrong h3{font-size:14px;color:var(--gold);margin:0 0 12px}
+  .wrong li{font-size:14px;line-height:1.8;margin-bottom:10px;color:var(--ink)}
+  .wrong li em{display:block;color:var(--dim);font-size:12px;font-style:normal;margin-top:3px}
+  footer{margin-top:34px;font-size:12px;color:var(--dim);line-height:1.8;border-top:1px solid var(--line);padding-top:18px}
+  footer a{color:var(--mint);text-decoration:none}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @media(max-width:520px){.wrap{padding:24px 16px 44px}h1{font-size:30px}.q{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">One Game · One Lesson / 第 01 期</div>
+    <h1>Word <span>Quest</span></h1>
+    <p class="lede">只演一个场景，每轮只改一处，把错句存下来明天重说。<br>
+      这是「用 AI 练英语」的可玩版本，也是一个能带走的源码。</p>
+  </header>
+  <div class="rule"></div>
+
+  <section id="menu">
+    <p class="sec-title">选一个场景</p>
+    <div class="levels" id="levels"></div>
+    <p style="font-size:12px;color:var(--dim);margin-top:16px;line-height:1.7" id="loadnote"></p>
+  </section>
+
+  <section id="play" hidden>
+    <div class="card">
+      <div class="meta"><span id="lvname"></span><span id="step"></span></div>
+      <div class="progress"><i id="bar"></i></div>
+      <div class="scene" id="scene"></div>
+      <p class="q" id="q"></p>
+      <div class="opts" id="opts"></div>
+      <div class="feedback" id="fb"><span class="tag" id="fbtag"></span><span id="fbtext"></span></div>
+      <button class="btn" id="next" hidden>下一轮 →</button>
+      <button class="btn ghost" id="back">返回选关</button>
+    </div>
+  </section>
+
+  <section id="result" hidden>
+    <div class="card">
+      <p class="sec-title">本关结算</p>
+      <div class="score" id="score"></div>
+      <p class="lede" id="scorenote"></p>
+      <div class="wrong" id="wrongbox" hidden>
+        <h3>错句本 · 明天重说这几句</h3>
+        <ul id="wronglist" style="padding-left:20px;margin:0"></ul>
+      </div>
+      <button class="btn" id="again">再玩一次</button>
+      <button class="btn ghost" id="back2">换个场景</button>
+    </div>
+  </section>
+
+  <footer>
+    一个游戏，一节课，一份能带走的源码 ·
+    <a href="https://github.com/liamlingo/one-game-one-lesson">github.com/liamlingo/one-game-one-lesson</a><br>
+    关卡数据在 <code>levels/*.json</code>，改一行就能提 PR。MIT 许可证。
+  </footer>
+</div>
+
+<script>
+/* 内置一关：保证 file:// 双击也能玩；在线时优先读 levels/*.json */
+const FALLBACK = [{
+  id:"01", title:"点咖啡", scene:"你在咖啡店，想点一杯冰美式带走。",
+  rounds:[
+    {prompt:"店员问 What can I get you?，你最自然的回答是？",
+     options:["I want a ice Americano.","Can I get an iced Americano, please?","Give me iced Americano.","I'd like to buying an iced Americano."],
+     answer:1,
+     fix:"只改一处：把 I want 换成 Can I get，语气立刻从「命令」变成「点单」。",
+     note:"Can I get ..., please? 是点单最稳的句式，比 I want 自然得多。"},
+    {prompt:"店员问 For here or to go?，你要带走，怎么说？",
+     options:["To go, please.","For go away.","I will take out, please.","Take away to me."],
+     answer:0,
+     fix:"只改一处：别用 take out / take away 当回答，说 To go 就够。",
+     note:"For here or to go? 问的是「堂食还是带走」，回 To go, please. 最省事。"},
+    {prompt:"想说「少冰」，最自然的是？",
+     options:["Less ice, please.","Few ice, please.","Small ice, please.","Not much ices, please."],
+     answer:0,
+     fix:"只改一处：把 Few 换成 Less（ice 不可数，few 只配可数复数）。",
+     note:"少冰直接说 Less ice, please.，加个 please 就够礼貌。"},
+    {prompt:"店员问 Anything else?，你不想要别的了：",
+     options:["No, that's all, thanks.","No, I don't want anymore things.","Nothing else I am not.","That's no, thank you."],
+     answer:0,
+     fix:"只改一处：不用中文式「我不想要更多东西」，改成 That's all。",
+     note:"That's all, thanks. 是收尾万能句，短、自然、不生硬。"},
+    {prompt:"店员说 That'll be $4.50.，你想刷卡：",
+     options:["Can I pay by card?","I use card to pay it.","I'm paying with a card, yes.","Give you card."],
+     answer:0,
+     fix:"只改一处：把 I use card 换成 Can I pay by card，问句比陈述句自然。",
+     note:"by card / by cash 里的 by 别丢，一句 Can I pay by card? 走遍大部分店。"}
+  ]
+}];
+
+const DEFAULT_FILES = ["01-coffee.json","02-checkin.json","03-meeting.json"];
+const $ = id => document.getElementById(id);
+const show = id => ["menu","play","result"].forEach(s => $(s).hidden = (s !== id));
+
+async function loadLevels(){
+  let files = DEFAULT_FILES;
+  try{
+    const r = await fetch("levels/index.json");
+    if(r.ok){ const d = await r.json(); if(Array.isArray(d.files) && d.files.length) files = d.files; }
+  }catch(e){}
+  const out = [];
+  for(const f of files){
+    try{
+      const r = await fetch("levels/" + f);
+      if(r.ok){ const d = await r.json(); if(d && Array.isArray(d.rounds) && d.rounds.length) out.push(d); }
+    }catch(e){}
+  }
+  return {levels: out.length ? out : FALLBACK, online: out.length > 0};
+}
+
+let LEVELS = [], cur = null, idx = 0, right = 0, wrong = [];
+
+function renderMenu(online){
+  const box = $("levels"); box.innerHTML = "";
+  LEVELS.forEach((lv, i) => {
+    const b = document.createElement("button");
+    b.className = "lv";
+    const no = document.createElement("div"); no.className = "no"; no.textContent = "LEVEL " + (lv.id || String(i+1).padStart(2,"0")) + " · " + lv.rounds.length + " 轮";
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = lv.title || ("关卡 " + (i+1));
+    const sc = document.createElement("div"); sc.className = "sc"; sc.textContent = lv.scene || "";
+    b.append(no, nm, sc);
+    b.onclick = () => start(i);
+    box.appendChild(b);
+  });
+  $("loadnote").textContent = online
+    ? "已加载 levels/ 下的 " + LEVELS.length + " 个关卡。想加一关？复制一个 JSON 并在 index.json 登记即可。"
+    : "当前是内置关卡（本地双击打开时浏览器会拦下 JSON 加载）。用 GitHub Pages 或本地 http server 打开，即可加载 levels/ 下全部关卡。";
+}
+
+function start(i){
+  cur = LEVELS[i]; idx = 0; right = 0; wrong = [];
+  $("lvname").textContent = "LEVEL " + (cur.id || "01") + " · " + cur.title;
+  show("play"); renderRound();
+}
+
+function renderRound(){
+  const r = cur.rounds[idx], total = cur.rounds.length;
+  $("step").textContent = "第 " + (idx+1) + " / " + total + " 轮";
+  $("bar").style.width = (idx / total * 100) + "%";
+  $("scene").innerHTML = "";
+  const b = document.createElement("b"); b.textContent = "场景 · ";
+  $("scene").append(b, document.createTextNode(cur.scene));
+  $("q").textContent = r.prompt;
+  $("fb").className = "feedback"; $("fbtext").textContent = "";
+  $("next").hidden = true;
+  const box = $("opts"); box.innerHTML = "";
+  r.options.forEach((o, i) => {
+    const btn = document.createElement("button");
+    btn.className = "opt";
+    const k = document.createElement("span"); k.className = "k"; k.textContent = (i+1) + ".";
+    btn.append(k, document.createTextNode(o));
+    btn.onclick = () => answer(i, btn, r);
+    box.appendChild(btn);
+  });
+}
+
+function answer(i, btn, r){
+  const opts = $("opts").children;
+  for(const el of opts){ el.disabled = true; el.style.opacity = ".72"; }
+  const fb = $("fb");
+  if(i === r.answer){
+    btn.classList.add("ok"); btn.style.opacity = "1"; right++;
+    fb.className = "feedback show good";
+    $("fbtag").textContent = "✓ 说对了 · 记下这句";
+    const en = document.createElement("span"); en.className = "en"; en.textContent = r.options[r.answer];
+    $("fbtext").textContent = "";
+    $("fbtext").append(en, document.createElement("br"), document.createTextNode(r.note || ""));
+    $("next").hidden = false;
+    $("next").textContent = idx + 1 < cur.rounds.length ? "下一轮 →" : "看结算 →";
+  }else{
+    btn.classList.add("no"); btn.style.opacity = "1";
+    if(!wrong.includes(r)) wrong.push(r);
+    fb.className = "feedback show bad";
+    $("fbtag").textContent = "× 再试一次 · 每轮只改一处";
+    $("fbtext").textContent = r.fix || "再看一眼四个选项，想想母语者会怎么说。";
+    setTimeout(renderRound, 1500);
+  }
+}
+
+$("next").onclick = () => {
+  idx++;
+  if(idx < cur.rounds.length) renderRound(); else finish();
+};
+$("back").onclick = () => show("menu");
+$("back2").onclick = () => show("menu");
+$("again").onclick = () => { idx = 0; right = 0; wrong = []; show("play"); renderRound(); };
+
+function finish(){
+  const total = cur.rounds.length;
+  $("bar").style.width = "100%";
+  $("score").innerHTML = "";
+  $("score").append(document.createTextNode(Math.round(right / total * 100) + "%"),
+    Object.assign(document.createElement("small"), {textContent: "  " + right + " / " + total + " 轮一次答对"}));
+  $("scorenote").textContent = wrong.length
+    ? "有 " + wrong.length + " 句卡住过。别背语法，把下面这几句明天原样重说一遍。"
+    : "全部一次过关。换个场景，或者去 levels/ 里自己加一关。";
+  const list = $("wronglist"); list.innerHTML = "";
+  wrong.forEach(r => {
+    const li = document.createElement("li");
+    li.textContent = r.options[r.answer];
+    const em = document.createElement("em"); em.textContent = r.note || "";
+    li.appendChild(em); list.appendChild(li);
+  });
+  $("wrongbox").hidden = wrong.length === 0;
+  show("result");
+}
+
+loadLevels().then(({levels, online}) => { LEVELS = levels; renderMenu(online); show("menu"); });
+</script>
+</body>
+</html>

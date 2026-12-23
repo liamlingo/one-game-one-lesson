@@ -1,0 +1,32 @@
+name: 下一个游戏 / 下一期教程想看什么
+description: 玩法、主题、教程顺序，都可以提
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: dropdown
+    id: type
+    attributes:
+      label: 想法类型
+      options:
+        - 新玩法（句子排序 / 听音选句 / 填空等）
+        - 新主题（不局限英语）
+        - 教程里想看的技术点
+        - 系列运营 / 参与方式建议
+        - 其他
+    validations:
+      required: true
+  - type: textarea
+    id: detail
+    attributes:
+      label: 具体说说
+      description: 越具体越可能被排进下一期；一句话的「做个游戏吧」很难落地
+      placeholder: 想看把四选一换成拖拽排序，教程重点讲怎么用 AI 批量造题
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: 参与意愿
+      options:
+        - label: 我愿意帮忙试玩 / 试写教程
+        - label: 我愿意提 PR 实现它
