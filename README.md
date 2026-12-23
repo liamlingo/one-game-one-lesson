@@ -8,7 +8,7 @@
 
 ## 先玩再说
 
-- 在线试玩：https://liamlingo.github.io/one-game-one-lesson/games/01-word-quest/ （仓库开启 GitHub Pages 后生效）
+- 在线试玩：https://liamlingo.github.io/one-game-one-lesson/games/01-word-quest/ （GitHub Pages 已开启，main / root）
 - 本地运行：
 
 ```bash
@@ -42,12 +42,15 @@ one-game-one-lesson/
 │   └── 01-word-quest/
 │       ├── index.html    # 双击即玩
 │       └── levels/       # 关卡 JSON + index.json 清单
-└── docs/
-    ├── 01-教程.md
-    └── GOOD-FIRST-ISSUES.md
+├── docs/
+│   ├── 01-教程.md
+│   ├── SYNC.md              # 四件套同步契约与发布清单
+│   └── GOOD-FIRST-ISSUES.md
+├── prompts/01-生成关卡.md    # 读者整段复制的提示词原文
+└── articles/                # 各期公众号文章（学习类版式）
 ```
 
-每加一期，就加一个 `games/0N-xxx/` 和 `docs/0N-教程.md`，仓库定位不用改。
+每期四件套（**代码 / 步骤 / 提示词 / 文章**）同源同编号，改一处要同步其余三处，规则见 [docs/SYNC.md](docs/SYNC.md)。每加一期只加一个 `0N` 编号，仓库定位不用改。
 
 ## 怎么参与
 

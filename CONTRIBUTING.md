@@ -15,7 +15,7 @@
 
 1. Fork 本仓库，切一个分支：`git checkout -b level/04-smalltalk`
 2. 复制 `levels/01-coffee.json`，改名成 `levels/04-你的主题.json`（**只用小写英文、数字、连字符**）
-3. 改里面的 `id` / `title` / `scene` / `rounds`，或者直接用 AI 生成（[教程第 2 步](docs/01-教程.md)）
+3. 改里面的 `id` / `title` / `scene` / `rounds`，或者复制 [提示词原文](prompts/01-生成关卡.md) 让 AI 生成（[教程第 2 步](docs/01-教程.md)）
 4. 在 `levels/index.json` 的 `files` 数组里**加一行你的文件名**
 5. 双击 `games/01-word-quest/index.html` 验证能加载、能通关
 6. 提 PR，标题写 `level: 新增 xxx 场景`，描述里贴一句「我为什么选这个场景」
