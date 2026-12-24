@@ -26,7 +26,7 @@
 
 ## 同步硬规则
 
-1. 文章里的**代码区必须是内联样式 HTML 的 mac 窗口**，内容来自当期 `index.html` 或 `levels/*.json` 的对应行，由 `make-code-window.js` 按 `code_windows.json` 的 start/end 标记从源码逐字抽取生成，不能手改得更「好看」。**禁止把代码做成图片**（不能选中复制、不能搜索、无法与源码同步）。2026-12-24 实测：微信 `draft/add` → `draft/get` 保留 `border-radius:50%`、`display:inline-block`、`background`、`font-family`、`white-space:pre-wrap`、`display:flex`、`<div>/<section>` 等内联样式，mac 三圆点＋文件名＋缩进都能保住；此前「样式会被清洗」是误读片段，已纠正。
+1. 文章里的**代码区必须是 mdnice 编辑器结构的 `<pre data-tool="mdnice编辑器">` + `<code>` 代码块**，内容来自当期 `index.html` 或 `levels/*.json` 的对应行，由 `make-code-window.js` 按 `code_windows.json` 的 start/end 标记从源码逐字抽取生成，不能手改得更「好看」。左上角 mac 三圆点是 mdnice 公共 SVG 背景图（`mmbiz_svg`），One Dark `#282c34`/`#abb2bf`，`<pre>` 带 `box-shadow`，换行 `<br/>`、缩进 `&nbsp;`。**为什么是 `<pre><code>`**：微信编辑器把它当代码块处理，复制/换行/缩进才正常；`section/p/span` 拼的普通段落只是看起来像，后台实测「还是不行」。2026-12-24 探针草稿 `draft/add` → `draft/get` 实测完整保留 `<pre>`/`<code>`/`data-tool`/`background-image`/`box-shadow`/`<br/>`/`&nbsp;`。**禁止把代码做成图片**（不能选中复制、不能搜索、无法与源码同步）。参考实现：`https://mp.weixin.qq.com/s/q9UjF53OG0rQVQu92UOKlQ`。
 2. 文章步骤数 = 教程步骤数，编号与标题一致（STEP 01…0N）。
 3. 文章展示的提示词全文 = `prompts/0N-*.md` 原文；教程**不复制第二份**，只引用该文件。
 4. 提示词里描述的字段（`id` / `title` / `scene` / `rounds` / `answer` 0-based / `options` 4 个 / `fix` 只改一处 / `note` 白话）必须与代码实际读取的格式、关卡 JSON 一致。
@@ -35,9 +35,9 @@
 
 ## 学习类文章版式（固定顺序）
 
-课程报头（第N课/目标/耗时/成果）→ 先看成果（试玩地址）→ STEP 步骤卡（含 mac 窗口代码区＋验收）→ 提示词卡 → 动手任务 → 常见坑 → 本期 good first issue → 下期预告 → **引导三件套** → 商品推荐区块（带广告标识）→ 免责。
+课程报头（第N课/目标/耗时/成果）→ 先看成果（试玩地址）→ STEP 步骤卡（含 mdnice mac 窗口代码块＋验收）→ 提示词卡 → 动手任务 → 常见坑 → 本期 good first issue → 下期预告 → **引导三件套** → 商品推荐区块（带广告标识）→ 免责。
 
-版式骨架：`/Users/qin/WorkBuddy/Claw/学习类文章版式模板.html`（内联样式，微信兼容）。配图仍按项目规则：封面单独生图＋5 张中文信息卡，信息卡须绑定具体步骤／代码／提示词，做成可照抄的学习卡；代码区为内联样式 HTML 窗口（不占图片名额），由 `make-code-window.js` 生成，发布脚本 IMAGES 只登记 6 张配图。
+版式骨架：`/Users/qin/WorkBuddy/Claw/学习类文章版式模板.html`（内联样式，微信兼容，含 mdnice `<pre><code>` 样板）。配图仍按项目规则：封面单独生图＋5 张中文信息卡，信息卡须绑定具体步骤／代码／提示词，做成可照抄的学习卡；代码区为 `<pre><code>` 真实 HTML（不占图片名额、圆点走 SVG 背景图），由 `make-code-window.js` 生成并以 `CODE-BEGIN/END` 包裹，发布脚本提交前剥掉标记；IMAGES 只登记 6 张配图。
 
 ## 引导三件套（文末固定，顺序不变）
 
@@ -50,12 +50,12 @@
 ## 发布前 Checklist
 
 - [ ] 四件套编号一致、术语一致、链接指向当期
-- [ ] 代码区每一行由当期源码逐字抽取；步骤数 = 教程步骤数；图片总数 = 发布脚本 IMAGES 数（6）
+- [ ] 代码区为 `<pre><code>`、每行由当期源码逐字抽取、1 个 SVG 圆点背景／窗口；步骤数 = 教程步骤数；图片总数 = 发布脚本 IMAGES 数（6）；发布内容无 CODE-BEGIN/END 标记
 - [ ] 提示词全文 = `prompts/0N-*.md`
 - [ ] 试玩页能加载全部关卡（用 http server 或 Pages 实测，不是只看本地双击的 fallback）
 - [ ] 引导三件套齐全，无诱导关注/分享表述
 - [ ] 商品推荐区块＋广告标识在位
-- [ ] 6 张中文信息卡绑定具体步骤，封面单独生成；mac 窗口代码区有红黄绿三圆点＋文件名＋底部源码路径，且是真实 HTML 文字
+- [ ] 6 张中文信息卡绑定具体步骤，封面单独生成；mac 代码块有 SVG 三圆点背景＋底部源码路径，且是真实 HTML 文字（非图片）
 - [ ] 摘要 ≤120 字，推草稿后按标题＋media_id 双重验证，**只推草稿不群发**
 - [ ] 下方「当期状态表」更新
 
@@ -63,6 +63,6 @@
 
 | 期 | 代码 | 步骤 | 提示词 | 文章 | 状态 |
 |---|---|---|---|---|---|
-| 01 | `games/01-word-quest/` | `docs/01-教程.md` | `prompts/01-生成关卡.md` | `articles/01-公众号文章.html`（Claw 主文件 `开源游戏第01课_公众号文章.html`） | **已同步**：3 个 mac 窗口代码区为内联样式 HTML、27 行代码逐字核对源码 0 处不一致、提示词全文一致、STEP 5 步＝教程 5 步；已推微信草稿（NO. 061，`draft/update` 原地更新回 6 图），配图副本在 `articles/images/` |
+| 01 | `games/01-word-quest/` | `docs/01-教程.md` | `prompts/01-生成关卡.md` | `articles/01-公众号文章.html`（Claw 主文件 `开源游戏第01课_公众号文章.html`） | **已同步**：3 个 mdnice `<pre><code>` 代码块、27 行代码逐字核对源码 0 处不一致、提示词全文一致、STEP 5 步＝教程 5 步；已推微信草稿（NO. 061，media_id 尾 `wnSrNJw35lENd`，6 图），配图副本在 `articles/images/` |
 
 每加一期，在本表追加一行；状态改为「已同步」前，先跑完上面的 Checklist。
