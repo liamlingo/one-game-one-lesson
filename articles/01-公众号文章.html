@@ -102,9 +102,7 @@
   </tr></table>
   <div style="height:1px;background:#d5e0e6;margin:14px 0 18px;"></div>
   <p style="font-size:15px;margin:0 0 14px;color:#16232e;">生成后存成 <code>levels/04-你的主题.json</code>（小写英文＋连字符），然后在 <code>levels/index.json</code> 的 <code>files</code> 数组里加一行文件名。游戏启动时先读这个清单，再逐个加载关卡。<strong>加一关不用碰引擎</strong>，这是贡献门槛低的原因。</p>
-  <div style="background:#0f1b26;border-radius:8px;padding:14px 16px;margin:0 0 12px;font-family:Menlo,Consolas,monospace;font-size:12.5px;line-height:1.8;color:#dbe7f3;white-space:pre-wrap;word-break:break-all;">{
-  "files": ["01-coffee.json", "02-checkin.json", "03-meeting.json"]
-}</div>
+  <img src="images/08_代码窗口_index.png" style="width:100%;display:block;border-radius:8px;margin:0 0 12px;"/>
   <div style="font-size:13px;color:#61707c;">✓ 验收：清单里的每个文件名，都能在 <code>levels/</code> 下找到对应 JSON。</div>
 </div>
 
@@ -118,24 +116,8 @@
     </td>
   </tr></table>
   <div style="height:1px;background:#d5e0e6;margin:14px 0 18px;"></div>
-  <p style="font-size:15px;margin:0 0 14px;color:#16232e;">下面是 <code>games/01-word-quest/index.html</code> 里 <code>loadLevels()</code> 的源码节选（省去两行无关的 DOM 声明）。四件事：读清单 → 逐个加载 → 只认 <code>rounds</code> 是数组的数据 → 一个都读不到就回退内置关卡。</p>
-  <div style="background:#0f1b26;border-radius:8px;padding:14px 16px;margin:0 0 12px;font-family:Menlo,Consolas,monospace;font-size:12.5px;line-height:1.8;color:#dbe7f3;white-space:pre-wrap;word-break:break-all;">const DEFAULT_FILES = ["01-coffee.json","02-checkin.json","03-meeting.json"];
-...
-async function loadLevels(){
-  let files = DEFAULT_FILES;
-  try{
-    const r = await fetch("levels/index.json");
-    if(r.ok){ const d = await r.json(); if(Array.isArray(d.files) &amp;&amp; d.files.length) files = d.files; }
-  }catch(e){}
-  const out = [];
-  for(const f of files){
-    try{
-      const r = await fetch("levels/" + f);
-      if(r.ok){ const d = await r.json(); if(d &amp;&amp; Array.isArray(d.rounds) &amp;&amp; d.rounds.length) out.push(d); }
-    }catch(e){}
-  }
-  return {levels: out.length ? out : FALLBACK, online: out.length &gt; 0};
-}</div>
+  <p style="font-size:15px;margin:0 0 14px;color:#16232e;">下面这张代码卡就是 <code>games/01-word-quest/index.html</code> 里 <code>loadLevels()</code> 的源码窗口：左上角三个红黄绿圆点是 mac 窗口标识，标题栏中间标着文件名，正文由仓库源码直接渲染，逐字一致。四件事：读清单 → 逐个加载 → 只认 <code>rounds</code> 是数组的数据 → 一个都读不到就回退内置关卡。</p>
+  <img src="images/07_代码窗口_loadLevels.png" style="width:100%;display:block;border-radius:8px;margin:0 0 12px;"/>
   <p style="font-size:15px;margin:14px 0 0;color:#16232e;"><strong>最后那行兜底是整套设计的关键。</strong>浏览器在 <code>file://</code> 下会拦掉本地 JSON 的 <code>fetch</code>，所以双击打开时只看到内置一关；开 Pages 或用 <code>python3 -m http.server</code>，就加载 <code>levels/</code> 下全部关卡。「双击就能玩」和「改 JSON 立即生效」因此能同时成立，而不是二选一。</p>
   <img src="images/04_关键代码.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
   <div style="font-size:13px;color:#61707c;margin-top:10px;">✓ 验收：线上试玩页出现「点咖啡 / 酒店入住 / 英文会开场」三个关卡。</div>
@@ -152,18 +134,7 @@ async function loadLevels(){
   </tr></table>
   <div style="height:1px;background:#d5e0e6;margin:14px 0 18px;"></div>
   <p style="font-size:15px;margin:0 0 14px;color:#16232e;">关卡数据长什么样？这是 <code>levels/01-coffee.json</code> 里第一轮的真实片段，也是提示词要求 AI 输出的格式：</p>
-  <div style="background:#0f1b26;border-radius:8px;padding:14px 16px;margin:0 0 12px;font-family:Menlo,Consolas,monospace;font-size:12.5px;line-height:1.8;color:#dbe7f3;white-space:pre-wrap;word-break:break-all;">    {
-      "prompt": "店员问 What can I get you?，你最自然的回答是？",
-      "options": [
-        "I want a ice Americano.",
-        "Can I get an iced Americano, please?",
-        "Give me iced Americano.",
-        "I'd like to buying an iced Americano."
-      ],
-      "answer": 1,
-      "fix": "只改一处：把 I want 换成 Can I get，语气立刻从「命令」变成「点单」。",
-      "note": "Can I get ..., please? 是点单最稳的句式，比 I want 自然得多。"
-    }</div>
+  <img src="images/09_代码窗口_coffee.png" style="width:100%;display:block;border-radius:8px;margin:0 0 12px;"/>
   <p style="font-size:15px;margin:14px 0 0;color:#16232e;"><code>answer</code> 是<strong>从 0 开始</strong>的下标；答对显示 <code>note</code>，答错显示 <code>fix</code> 并把这句存进错句本，结算页再列出来让你明天重说。四个选项里三个是中国学习者真会犯的错，一个才是母语者真会说的 —— 干扰项不是拿来凑数的。</p>
   <div style="font-size:13px;color:#61707c;margin-top:10px;">✓ 验收：双击 <code>index.html</code>，能选关、能答题、能看到结算页，就可以提 PR 了。</div>
 </div>
