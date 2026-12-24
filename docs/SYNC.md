@@ -64,5 +64,6 @@
 | 期 | 代码 | 步骤 | 提示词 | 文章 | 状态 |
 |---|---|---|---|---|---|
 | 01 | `games/01-word-quest/` | `docs/01-教程.md` | `prompts/01-生成关卡.md` | `articles/01-公众号文章.html`（Claw 主文件 `开源游戏第01课_公众号文章.html`） | **已同步**：3 个 mdnice `<pre><code>` 代码块、27 行代码逐字核对源码 0 处不一致、提示词全文一致、STEP 5 步＝教程 5 步；已推微信草稿（NO. 061，media_id 尾 `wnSrNJw35lENd`，6 图），配图副本在 `articles/images/` |
+| 02 | `games/02-sentence-scramble/` | `docs/02-教程.md` | `prompts/02-批量造排序题.md` | `articles/02-公众号文章.html`（Claw 主文件 `开源游戏第02课_公众号文章.html`） | **已同步**：3 个 mdnice `<pre><code>` 代码块、29 行代码逐字核对源码 0 处不一致、提示词全文（524 字）一致、STEP 5 步＝教程 5 步；文中「做法参考」引用 mdnice 实例文章（微信自动转规范内链）；已推微信草稿（NO. 062，media_id 尾 `LAVUvWMdr72gPTUE`，6 图），`docs/GOOD-FIRST-ISSUES.md` 新增 12 个任务 |
 
 每加一期，在本表追加一行；状态改为「已同步」前，先跑完上面的 Checklist。

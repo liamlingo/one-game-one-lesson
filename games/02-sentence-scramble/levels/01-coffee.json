@@ -1,0 +1,27 @@
+{
+  "id": "01",
+  "title": "点咖啡",
+  "scene": "在咖啡店点一杯冰美式带走",
+  "sentences": [
+    {
+      "sentence": "Can I get an iced americano to go?",
+      "tokens": ["Can", "I", "get", "an", "iced", "americano", "to", "go", "?"],
+      "note": "开口用 Can I get 比 I want 自然得多；句尾的 to go 就是「带走」。"
+    },
+    {
+      "sentence": "Could you make it less sweet, please?",
+      "tokens": ["Could", "you", "make", "it", "less", "sweet", ",", "please", "?"],
+      "note": "想少糖别直译成 no sugar too much；less sweet 是店里真会听懂的说法。"
+    },
+    {
+      "sentence": "Is this seat taken?",
+      "tokens": ["Is", "this", "seat", "taken", "?"],
+      "note": "问座位能不能坐，主语是「座位」不是「我」，三个词就能说清。"
+    },
+    {
+      "sentence": "Can I pay by card?",
+      "tokens": ["Can", "I", "pay", "by", "card", "?"],
+      "note": "付款方式用 by：by card、by cash，不用 with card。"
+    }
+  ]
+}

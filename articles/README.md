@@ -5,9 +5,10 @@
 | 期 | 文章 | 配图 |
 |---|---|---|
 | 01 | [`01-公众号文章.html`](01-公众号文章.html) | `images/`（封面＋5 张中文信息卡） |
+| 02 | [`02-公众号文章.html`](02-公众号文章.html) | `images/02/`（封面＋5 张中文信息卡；02 期另含 3 个 mdnice 代码窗口，非图片） |
 
 - HTML 用内联样式、微信编辑器兼容，双击即可在本地看到完整排版与配图。
 - **代码区是 mdnice 结构的 `<pre><code>` 真实 HTML，不是图片**：左上 mac 三圆点是 mdnice 公共 SVG 背景图（`mmbiz_svg`），One Dark `#282c34`/`#abb2bf`，`<pre>` 带 `box-shadow`，换行 `<br/>`、缩进 `&nbsp;`，底部附源码路径小字。微信 `draft/add` 实测完整保留该结构（`data-tool`、`background-image`、`box-shadow` 都在）。由 `make-code-window.js` + `code_windows.json` 从当期源码逐字抽取生成，可直接选中复制；产出片段 `mac代码窗口片段.html` 可粘进微信编辑器。参考实现：`https://mp.weixin.qq.com/s/q9UjF53OG0rQVQu92UOKlQ`。
-- 主发布文件在 Claw 工作区 `开源游戏第01课_公众号文章.html`，发布脚本 `publish-open-game-lesson01.js` 推的是那份；这里是同步过来的同一份内容，仅把图片路径改成仓库内的 `images/`。
+- 主发布文件在 Claw 工作区（`开源游戏第01课_公众号文章.html` / `开源游戏第02课_公众号文章.html`），发布脚本 `publish-open-game-lesson01.js` / `publish-open-game-lesson02.js` 推的是那两份；这里是同步过来的同一份内容，仅把图片路径改成仓库内的 `images/`。
 - 学习类版式骨架：Claw 工作区 `学习类文章版式模板.html`。
 - 线上以公众号发布版本为准；商品卡由微信编辑器原生组件插入，本文件中保留占位文字。

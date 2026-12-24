@@ -1,0 +1,27 @@
+{
+  "id": "03",
+  "title": "英文会议",
+  "scene": "远程会议里插话、确认和收尾",
+  "sentences": [
+    {
+      "sentence": "Can I jump in here for a second?",
+      "tokens": ["Can", "I", "jump", "in", "here", "for", "a", "second", "?"],
+      "note": "想插话先给个短信号，jump in 是会议里最常说的一句。"
+    },
+    {
+      "sentence": "Could you share that link again?",
+      "tokens": ["Could", "you", "share", "that", "link", "again", "?"],
+      "note": "没听清或没拿到链接，用 again 就够了，不用解释一大串原因。"
+    },
+    {
+      "sentence": "Let me make sure I got this right.",
+      "tokens": ["Let", "me", "make", "sure", "I", "got", "this", "right", "."],
+      "note": "复述前先垫一句，对方会停下来等你，比直接重复更清楚。"
+    },
+    {
+      "sentence": "Let's take the rest offline.",
+      "tokens": ["Let's", "take", "the", "rest", "offline", "."],
+      "note": "细节会后聊，take the rest offline 是收尾时很顺的一句。"
+    }
+  ]
+}

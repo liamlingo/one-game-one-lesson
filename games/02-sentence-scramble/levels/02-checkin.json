@@ -1,0 +1,27 @@
+{
+  "id": "02",
+  "title": "酒店入住",
+  "scene": "前台办入住，问早餐和延迟退房",
+  "sentences": [
+    {
+      "sentence": "I have a reservation under Qin.",
+      "tokens": ["I", "have", "a", "reservation", "under", "Qin", "."],
+      "note": "报预订用 under 加名字，前台一听就知道去哪个系统里查。"
+    },
+    {
+      "sentence": "What time is breakfast served?",
+      "tokens": ["What", "time", "is", "breakfast", "served", "?"],
+      "note": "问的是「早餐几点供应」，所以主语是早餐，不是「我几点去吃」。"
+    },
+    {
+      "sentence": "Could I check out a little later?",
+      "tokens": ["Could", "I", "check", "out", "a", "little", "later", "?"],
+      "note": "想延迟退房先给个软一点的开头，a little later 比直接说 late 更容易被答应。"
+    },
+    {
+      "sentence": "Is there a charger I can borrow?",
+      "tokens": ["Is", "there", "a", "charger", "I", "can", "borrow", "?"],
+      "note": "借东西用 Is there ... I can borrow，一句话把「有没有」和「能不能借」都说了。"
+    }
+  ]
+}
