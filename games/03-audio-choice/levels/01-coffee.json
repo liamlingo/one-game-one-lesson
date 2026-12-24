@@ -1,0 +1,51 @@
+{
+  "id": "01",
+  "title": "咖啡店点单",
+  "scene": "在咖啡店点一杯冰美式带走",
+  "sentences": [
+    {
+      "sentence": "Could I get a large coffee, please?",
+      "options": [
+        "Could I get a small coffee, please?",
+        "Could I get a large tea, please?",
+        "Could I get a large coffee, please?",
+        "Can I get a large coffee, please?"
+      ],
+      "answer": 2,
+      "note": "先听 large 再听 coffee；Could I 比 Can I 更客气。"
+    },
+    {
+      "sentence": "For here or to go?",
+      "options": [
+        "For here or to go?",
+        "For here or to stay?",
+        "To go or for here?",
+        "For two or to go?"
+      ],
+      "answer": 0,
+      "note": "店员最常问的一句；to go 是带走，for here 是在店里喝。"
+    },
+    {
+      "sentence": "Can I have the receipt, please?",
+      "options": [
+        "Can I have the menu, please?",
+        "Can I have a receipt, please?",
+        "Can I have the receipt now?",
+        "Can I have the receipt, please?"
+      ],
+      "answer": 3,
+      "note": "receipt 里的 p 不发音，读成「瑞西特」，别等那个 p。"
+    },
+    {
+      "sentence": "Do you take Apple Pay?",
+      "options": [
+        "Do you take cash only?",
+        "Do you take Apple Pay?",
+        "Do you take card only?",
+        "Do you take my order?"
+      ],
+      "answer": 1,
+      "note": "take 在这里是「收不收」，后面跟支付方式，不跟东西。"
+    }
+  ]
+}

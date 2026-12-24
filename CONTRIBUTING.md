@@ -9,14 +9,15 @@
 | 加一个新关卡 / 新场景 | 改当期 `games/0N-xxx/levels/` → 见下方「提关卡」 |
 | 发现题目有误、游戏有 bug | [报 bug 模板](.github/ISSUE_TEMPLATE/bug.yml) |
 | 想看下一期做什么 | [想法模板](.github/ISSUE_TEMPLATE/idea.yml) |
-| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01、02 期两个区） |
+| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01、02、03 期三个区） |
 
-**先选当期目录**，两期格式不一样：
+**先选当期目录**，三期格式不一样：
 
 | 期 | 游戏目录 | 关卡字段 | 提示词 | 教程 |
 |---|---|---|---|---|
 | 01 | `games/01-word-quest/` | `rounds[]`：`prompt` / `options` / `answer` / `fix` / `note` | [01-生成关卡.md](prompts/01-生成关卡.md) | [01-教程.md](docs/01-教程.md) |
 | 02 | `games/02-sentence-scramble/` | `sentences[]`：`sentence` / `tokens` / `note` | [02-批量造排序题.md](prompts/02-批量造排序题.md) | [02-教程.md](docs/02-教程.md) |
+| 03 | `games/03-audio-choice/` | `sentences[]`：`sentence` / `options` / `answer` / `note` | [03-生成听音选句关卡.md](prompts/03-生成听音选句关卡.md) | [03-教程.md](docs/03-教程.md) |
 
 ## 提关卡（最常见的 PR）
 
@@ -69,6 +70,32 @@
 - `tokens` 是**按正确顺序**排列的词块，标点单独成一块；按空格拼回来、去掉标点前空格后必须完全等于 `sentence`。
 - 每句 5–10 个词块，`note` 用中文大白话、不超过 40 字。一关建议 8 句，用 [02 号提示词](prompts/02-批量造排序题.md)一次生成。
 
+### 关卡 JSON 格式（第 03 期 · 听音选句）
+
+```json
+{
+  "id": "04",
+  "title": "机场值机",
+  "scene": "赶早班机，在值机柜台办托运",
+  "sentences": [
+    {
+      "sentence": "Could I get a window seat, please?",
+      "options": [
+        "Could I get an aisle seat, please?",
+        "Could I get a window seat, please?",
+        "Could I get a window seat now?",
+        "Could I get the exit row, please?"
+      ],
+      "answer": 1,
+      "note": "window 和 aisle 读音不近，但连读快时容易漏听，先把座位词抓住。"
+    }
+  ]
+}
+```
+
+- `sentence` 既是正确句子，也是浏览器朗读的文本；`options` 固定 4 个，其中一个必须与 `sentence` 逐字完全一致，另 3 个是只差 1–2 个词的听辨陷阱。
+- `answer` 是**从 0 开始**的正确选项下标；`note` 用中文大白话、不超过 40 字。一关建议 8 句，用 [03 号提示词](prompts/03-生成听音选句关卡.md)一次生成，检查 `options[answer]` 与 `sentence` 一致。
+
 ### 内容底线
 
 - 场景要具体（「酒店入住」优于「日常对话」），句子要真能用。
@@ -79,9 +106,9 @@
 
 - [ ] `python3 -m json.tool levels/你的文件.json` 能通过（JSON 合法）
 - [ ] 当期 `levels/index.json` 里登记了文件名
-- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`
+- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致
 - [ ] 双击 `index.html`，关卡出现在列表里，能选、能答、能看结算
-- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏
+- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散
 
 ## PR 会被怎么处理
 

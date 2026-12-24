@@ -1,0 +1,51 @@
+{
+  "id": "02",
+  "title": "机场值机",
+  "scene": "在机场办理值机并问登机口",
+  "sentences": [
+    {
+      "sentence": "Is this the counter for international flights?",
+      "options": [
+        "Is this the counter for domestic flights?",
+        "Is this the counter for international flights?",
+        "Is this the gate for international flights?",
+        "Is this the counter for connecting flights?"
+      ],
+      "answer": 1,
+      "note": "international 重音在 na，和 domestic 一开口就分得清。"
+    },
+    {
+      "sentence": "I have one carry-on and one checked bag.",
+      "options": [
+        "I have one carry-on and one hand bag.",
+        "I have two carry-ons and one checked bag.",
+        "I have one carry-on and no checked bag.",
+        "I have one carry-on and one checked bag."
+      ],
+      "answer": 3,
+      "note": "carry-on 是随身登机箱，checked bag 是托运，数量词也要听清。"
+    },
+    {
+      "sentence": "Which gate does it leave from?",
+      "options": [
+        "Which gate does it leave from?",
+        "Which seat does it leave from?",
+        "Which gate does it land at?",
+        "What time does it leave from?"
+      ],
+      "answer": 0,
+      "note": "gate 是登机口，leave from 是「从哪出发」，别和 seat 混。"
+    },
+    {
+      "sentence": "Could I get a window seat, please?",
+      "options": [
+        "Could I get an aisle seat, please?",
+        "Could I get a window seat, please?",
+        "Could I get a window seat now?",
+        "Could I get the exit row, please?"
+      ],
+      "answer": 1,
+      "note": "window 和 aisle 读音不近，但连读快时容易漏听，先把座位词抓住。"
+    }
+  ]
+}

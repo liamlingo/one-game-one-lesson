@@ -1,0 +1,51 @@
+{
+  "id": "03",
+  "title": "英文会议",
+  "scene": "线上英文会议里开口确认和复盘",
+  "sentences": [
+    {
+      "sentence": "Can everyone hear me okay?",
+      "options": [
+        "Can everyone hear me okay?",
+        "Can everyone see me okay?",
+        "Can everyone hear the music?",
+        "Can everyone join me okay?"
+      ],
+      "answer": 0,
+      "note": "开会第一句先确认声音；hear 是听见，see 是看见。"
+    },
+    {
+      "sentence": "Let's go through the agenda first.",
+      "options": [
+        "Let's go through the email first.",
+        "Let's go over the budget first.",
+        "Let's go through the agenda first.",
+        "Let's go through the agenda later."
+      ],
+      "answer": 2,
+      "note": "agenda 是议程，first 和 later 决定先做还是后做。"
+    },
+    {
+      "sentence": "Sorry, could you say that again?",
+      "options": [
+        "Sorry, could you speak up?",
+        "Sorry, could you slow down?",
+        "Sorry, could you say that louder?",
+        "Sorry, could you say that again?"
+      ],
+      "answer": 3,
+      "note": "没听清用 say that again，比「What?」得体。"
+    },
+    {
+      "sentence": "I'll send the notes after the meeting.",
+      "options": [
+        "I'll send the notes during the meeting.",
+        "I'll send the notes after the meeting.",
+        "I'll read the notes after the meeting.",
+        "I'll send the slides after the meeting."
+      ],
+      "answer": 1,
+      "note": "notes 是纪要，slides 是幻灯片；after 是会后。"
+    }
+  ]
+}

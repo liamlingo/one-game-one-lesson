@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/></head>
+<body style="margin:0;padding:0;background:#f7f2ea;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#12241f;line-height:1.9;">
+
+<!-- 封面：单独生图 + v2 杂志海报式文字层合成 -->
+<div style="padding:0;"><img src="images/03/01_封面.png" style="width:100%;display:block;"/></div>
+
+<!-- 课程报头 -->
+<div style="margin:24px 20px 0;border-top:4px solid #1d5c4f;padding-top:16px;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="font-size:12px;font-weight:700;letter-spacing:2px;color:#1d5c4f;">第 03 课 · 一个游戏一节课</td>
+    <td style="font-size:12px;letter-spacing:1px;color:#5d7169;text-align:right;">NO. 063 / 2026.12</td>
+  </tr></table>
+</div>
+<div style="margin:18px 20px 0;">
+  <div style="font-size:28px;font-weight:900;line-height:1.35;letter-spacing:-0.5px;color:#12241f;">5 步做一个听音选句页：<br/>浏览器自己念，不用 API</div>
+  <div style="font-size:15px;color:#5d7169;margin-top:12px;line-height:1.7;">前两课练「看」，这一课练「听」：浏览器念一句，你从四个只差一两个词的选项里挑出来。仍是单文件零构建，改一个 JSON 就能提 PR。</div>
+</div>
+<div style="margin:20px 20px 0;background:#e9f0ea;border-radius:8px;padding:14px 16px;">
+  <table style="width:100%;border-collapse:collapse;font-size:13px;color:#12241f;">
+    <tr><td style="width:76px;font-weight:800;color:#1d5c4f;">学习目标</td><td>看懂「换输入方式也不用换结构」，能用 AI 造出真正需要听才能选的题</td></tr>
+    <tr><td style="font-weight:800;color:#1d5c4f;">预计耗时</td><td>15 分钟（一个浏览器＋任意 AI，不需要 npm、不需要 API key）</td></tr>
+    <tr><td style="font-weight:800;color:#1d5c4f;">本期成果</td><td>3 个场景、12 句听辨题的可玩游戏，源码已公开，可带走可改</td></tr>
+  </table>
+</div>
+<div style="margin:20px 20px 0;height:1px;background:#ddd3c2;"></div>
+
+<!-- 先看成果 -->
+<div style="margin:26px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1d5c4f;">先看成果 · 再讲原理</div>
+  <p style="font-size:15px;margin:12px 0 14px;color:#12241f;">第 01 课四选一、第 02 课拖词块，都是看着屏幕做判断。这一课把输入换成耳朵：<strong>浏览器念一句英语，四个选项长得几乎一样，只有听清那个词才分得开</strong>。<strong>先点开玩一遍，再往下看它怎么做出来的</strong>，比先读原理快得多。</p>
+  <div style="background:#12241f;border-radius:10px;padding:16px 18px;">
+    <div style="font-size:12px;letter-spacing:1px;color:#e79a63;margin-bottom:8px;">在线试玩 / 本地运行</div>
+    <div style="font-size:14px;line-height:1.9;color:#f4efe4;word-break:break-all;">https://liamlingo.github.io/one-game-one-lesson/games/03-audio-choice/<br/><br/>git clone https://github.com/liamlingo/one-game-one-lesson.git<br/>open games/03-audio-choice/index.html</div>
+  </div>
+  <img src="images/03/02_先看成果.png" style="width:calc(100% - 40px);display:block;border-radius:8px;margin:20px 20px 0;"/>
+</div>
+
+<!-- 导语 -->
+<div style="margin:28px 20px 0;border-left:5px solid #c2663a;padding:4px 0 4px 18px;">
+  <div style="font-size:16px;line-height:1.85;color:#12241f;">这一课想证明的不是「语音合成多厉害」，而是<strong>换玩法不用换结构</strong>：朗读只用浏览器自带的 <code>speechSynthesis</code>，不联网、不调外部 API、不填 key；关卡还是 <code>levels/</code> 里的 JSON。</div>
+</div>
+<div style="margin:16px 20px 0;font-size:15px;line-height:1.9;color:#12241f;">照旧，<strong>代码、步骤、提示词、这篇文章，四样东西是同步的</strong>：文章里贴的代码就是仓库里那一行，提示词就是 <code>prompts/</code> 里那一份，五个 STEP 就是教程里的五步。改一处，其余三处一起改，你照着做才不会卡在「怎么和文章里不一样」。</div>
+
+<!-- 五步路径总览 -->
+<img src="images/03/03_五步路径.png" style="width:100%;display:block;border-radius:8px;margin:24px 0 0;"/>
+
+<!-- STEP 01 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1d5c4f;line-height:1;">01</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5d7169;">STEP 01 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#12241f;margin-top:3px;line-height:1.4;">换的是输入方式，先定数据结构</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#ddd3c2;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#12241f;">别一上来写播放按钮。先把「一题长什么样」定死，后面的提示词、引擎、文章才不会各说各话。一题四个字段：<code>sentence</code>（正确句子，也是朗读的文本）、<code>options</code>（4 个英文选项）、<code>answer</code>（正确选项下标，从 0 开始）、<code>note</code>（中文大白话解释）。加上关卡层的 <code>id</code> / <code>title</code> / <code>scene</code> / <code>sentences[]</code>，就是全部结构。</p>
+  <div style="border-left:4px solid #e79a63;background:#f3ede1;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>对比前两期：第 01 课是 <code>rounds[]</code> + <code>fix</code>，第 02 课是 <code>sentences[]</code> + <code>tokens</code>，这一课是 <code>sentences[]</code> + <code>options</code> / <code>answer</code>。<code>answer</code> 沿用 0-based 下标。<strong>先改这张表，再改提示词，最后改引擎</strong>，顺序反了就会来回返工。</div>
+  <div style="font-size:13px;color:#5d7169;">✓ 验收：能用一句话说清「这道题靠什么判定对错」—— 答案是 <code>options[answer]</code> 与 <code>sentence</code> 逐字一致。</div>
+</div>
+
+<!-- STEP 02 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1d5c4f;line-height:1;">02</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5d7169;">STEP 02 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#12241f;margin-top:3px;line-height:1.4;">用 AI 造「听辨陷阱」，别造凑数选项</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#ddd3c2;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#12241f;">四选一最容易偷懒的地方，是让 AI 随便编三个明显不对的句子。那样<strong>根本不用听，看一眼就能选对</strong>。所以这一课的提示词把陷阱写死了：另外 3 个选项每个只和正确句差 1–2 个词（<code>large</code> / <code>small</code>、<code>for here</code> / <code>to go</code>、<code>window</code> / <code>aisle</code>、<code>after</code> / <code>during</code>），并要求 8 句的 <code>answer</code> 下标打散，不能总在第 0 个。</p>
+  <div style="background:#fff8e8;border:1px solid #f0d79a;border-radius:10px;padding:16px 18px;font-size:13.5px;line-height:1.9;color:#3b2f18;white-space:pre-wrap;">你是英语听辨教练。请为一个「听音选句」游戏批量生成一关的 JSON，
+场景是【在机场办理值机并问登机口】。
+
+要求：
+1. 输出严格合法的 JSON，不要 markdown 代码块，不要解释文字。
+2. 结构：{"id":"04","title":"场景名","scene":"一句场景描述",
+   "sentences":[{"sentence":"正确英文句子",
+   "options":["4 个英文选项","..."],"answer":0,
+   "note":"一句话讲清听的时候抓哪个词"}]}
+3. 一次给 8 句，同一个场景，从开口到收尾按顺序推进。
+4. "options" 固定 4 个，其中一个必须与 "sentence" 逐字完全一致；
+   另外 3 个是听辨陷阱：每个只和正确句差 1–2 个词，
+   专挑中国学习者容易混的词（如 large/small、for here/to go、
+   window/aisle、receipt/menu、after/during、international/domestic）。
+5. "answer" 是正确选项在 "options" 里的下标，从 0 开始数；
+   8 句的下标要打散，不能总在同一个位置。
+6. 每句 4–10 个词，短、能直接说出口；
+   必须是母语者在真实场景里会说的话，不要教科书例句。
+7. "note" 用中文大白话讲清听的时候先抓哪个关键词，
+   不出现语法术语，不超过 40 字。</div>
+  <div style="font-size:13px;color:#5d7169;margin-top:10px;">校验：<code>python3 -m json.tool levels/04-你的主题.json</code>；再逐句确认 <code>options[answer]</code> 与 <code>sentence</code> 逐字完全一致、4 个选项互不重复、<code>note</code> ≤40 字。</div>
+  <p style="font-size:15px;margin:20px 0 12px;color:#12241f;">生成出来的一题长这样（下面是从仓库源码逐字抽出来的代码窗口，不是截图，文字可以直接选中复制）：</p>
+  <!-- CODE-BEGIN: 01-coffee-audio -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"sentence": "Could I get a large coffee, please?",</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"options": [</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"Could I get a small coffee, please?",</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"Could I get a large tea, please?",</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"Could I get a large coffee, please?",</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"Can I get a large coffee, please?"</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>],</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"answer": 2,</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"note": "先听 large 再听 coffee；Could I 比 Can I 更客气。"</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/03-audio-choice/levels/01-coffee.json</div>
+<!-- CODE-END: 01-coffee-audio -->
+  <img src="images/03/05_提示词.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+</div>
+
+<!-- STEP 03 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1d5c4f;line-height:1;">03</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5d7169;">STEP 03 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#12241f;margin-top:3px;line-height:1.4;">写引擎：先 cancel 再 speak，连点不叠音</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#ddd3c2;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#12241f;">浏览器朗读只有几行，但有个坑必须处理：连点「播放这句」时，如果不先停掉上一次，声音会排队叠在一起。所以 <code>speak()</code> 第一行永远是 <code>speechSynthesis.cancel()</code>。另外 <code>getVoices()</code> 在部分浏览器里异步返回，所以挂一个 <code>onvoiceschanged</code> 等列表就绪再挑英语声。</p>
+  <!-- CODE-BEGIN: 02-speak -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function pickVoice(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return vs.find(v =&gt; /^en-US/i.test(v.lang))</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>|| vs.find(v =&gt; /^en-GB/i.test(v.lang))</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>|| vs.find(v =&gt; /^en/i.test(v.lang)) || null;</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function speak(text){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!("speechSynthesis" in window)) {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("voicenote").textContent = "当前浏览器不支持语音合成，请换 Chrome / Edge / Safari 再试。";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>speechSynthesis.cancel();                 // 关键：先停掉上一次，连点不会排队叠音</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const u = new SpeechSynthesisUtterance(text);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>u.lang = "en-US";                         // 不指定声音也能按 lang 自动选英语声</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>u.rate = rate;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const v = pickVoice();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (v) u.voice = v;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>speechSynthesis.speak(u);</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/03-audio-choice/index.html</div>
+<!-- CODE-END: 02-speak -->
+  <div style="border-left:4px solid #e79a63;background:#f3ede1;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong><code>u.lang = "en-US"</code> 指定语言，<code>u.rate = rate</code> 对应页面上的 0.8× / 1.0× / 1.2× 三档；先放慢再提速，比一上来听原速更容易建立辨音。判定只看下标 <code>i === cur.answer</code>：答对显示 <code>note</code> 并从错句本移除；答错先记进 <code>wrongBook</code>、禁用该选项并提示重听，允许再选一次，选对后从错句本移出，始终不直接公布答案。</div>
+  <div style="font-size:13px;color:#5d7169;">✓ 验收：进入下一句自动播一次；连点「播放这句」三次不会叠音；切 0.8× 能立刻变速重播。</div>
+  <img src="images/03/04_关键代码.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+</div>
+
+<!-- STEP 04 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1d5c4f;line-height:1;">04</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5d7169;">STEP 04 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#12241f;margin-top:3px;line-height:1.4;">登记清单，让关卡「被看见」</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#ddd3c2;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#12241f;">三期用的是同一套清单思路，只是校验字段从 <code>rounds</code>、<code>tokens</code> 换成了 <code>sentences</code>：<code>loadLevels()</code> 读 <code>levels/index.json</code>，逐个加载，只认 <code>Array.isArray(d.sentences)</code> 的 JSON，单个关卡坏掉不影响其他关卡，一个都读不到就回退内置一关。</p>
+  <!-- CODE-BEGIN: 03-load-levels -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">async function loadLevels(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>let files = ["01-coffee.json", "02-checkin.json", "03-meeting.json"];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const r = await fetch("levels/index.json");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (r.ok) files = (await r.json()).files;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) { /* file:// 下 fetch 被拦，忽略 */ }</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span></span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const out = [];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>for (const f of files) {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const r = await fetch("levels/" + f);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (r.ok) {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const d = await r.json();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (d &amp;&amp; Array.isArray(d.sentences)) out.push(d);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) {}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return out.length ? out : FALLBACK;</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/03-audio-choice/index.html</div>
+<!-- CODE-END: 03-load-levels -->
+  <div style="border-left:4px solid #e79a63;background:#f3ede1;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>在 <code>levels/index.json</code> 的 <code>files</code> 数组末尾加一行你的文件名。想看完整 3 关，在仓库根目录跑 <code>python3 -m http.server 8899</code>，再打开 <code>http://127.0.0.1:8899/games/03-audio-choice/</code>。</div>
+  <div style="font-size:13px;color:#5d7169;">✓ 验收：页面底部提示变成「已加载 4 个关卡」，且新关卡出现在列表里。</div>
+</div>
+
+<!-- STEP 05 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1d5c4f;line-height:1;">05</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5d7169;">STEP 05 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#12241f;margin-top:3px;line-height:1.4;">双击验证，然后提 PR</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#ddd3c2;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#12241f;">不需要 npm、不需要构建、不需要 API key。双击 <code>index.html</code>，看到内置一关能播能选能结算就成功一半；开 http server 或 Pages 看到自己的关卡出现，就算完成。GitHub Pages 已开启（<code>main</code> / <code>root</code>），改完 <code>levels/</code> 里的 JSON 推上去，一分钟后线上更新。</p>
+  <div style="font-size:13px;color:#5d7169;">✓ 验收：能选关、能播放能调速、能四选一、能看到结算页的错句本 —— 四样齐了再提 PR。</div>
+</div>
+
+<!-- 做法参考：引用这个 -->
+<div style="margin:32px 20px 0;background:#eef4f0;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1d5c4f;">做法参考 · 本期代码框怎么排的</div>
+  <p style="font-size:14.5px;margin:10px 0 0;color:#12241f;line-height:1.9;">上面三个代码区用的是 <strong>mdnice 编辑器的代码块结构</strong>：<code>&lt;pre data-tool="mdnice编辑器"&gt;</code> 加 <code>&lt;code&gt;</code>，左上角 mac 红黄绿三圆点是一张公共 SVG 背景图，不是 CSS 画出来的。关键是「必须是编辑器认识的 <code>&lt;pre&gt;&lt;code&gt;</code>」—— 用普通段落拼出来的深色框只是看起来像，复制、换行、缩进都会出问题。<br/>这个做法参考了这篇：<a href="https://mp.weixin.qq.com/s/q9UjF53OG0rQVQu92UOKlQ" style="color:#1d5c4f;">公众号文章（mdnice 代码块实例）</a><br/><span style="font-size:13px;color:#5d7169;word-break:break-all;">https://mp.weixin.qq.com/s/q9UjF53OG0rQVQu92UOKlQ</span></p>
+</div>
+
+<!-- 动手任务 -->
+<div style="margin:32px 20px 0;background:#eef4f0;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1d5c4f;">动手任务 · 改一处就能提 PR</div>
+  <p style="font-size:15px;margin:10px 0 0;color:#12241f;line-height:1.9;">最小可合并的改动只有两处：<strong>用 STEP 02 的提示词生成 8 句听辨题，存成 <code>levels/04-airport.json</code></strong>（<code>id</code> 改 <code>"04"</code>、<code>title</code> 改「机场值机」、<code>scene</code> 改成一句场景描述，答案下标打散）；再<strong>在 <code>levels/index.json</code> 的 <code>files</code> 数组加一行</strong>。<code>index.html</code> 一行都不用动。改数据，不改引擎。</p>
+  <img src="images/03/06_提交PR.png" style="width:100%;display:block;border-radius:8px;margin:20px 0 0;"/>
+</div>
+
+<!-- 常见坑 -->
+<div style="margin:32px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1d5c4f;">常见坑 · 来自真实测试</div>
+  <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;">
+    <tr style="border-bottom:1px solid #ddd3c2;"><td style="padding:11px 0;width:44%;font-weight:700;color:#12241f;vertical-align:top;">点了播放没有声音</td><td style="padding:11px 0;color:#12241f;">浏览器要求首次交互后才能发声；先点关卡进游戏再点播放，并检查系统音量与输出设备</td></tr>
+    <tr style="border-bottom:1px solid #ddd3c2;"><td style="padding:11px 0;font-weight:700;color:#12241f;vertical-align:top;">四个选项太像听不出</td><td style="padding:11px 0;color:#12241f;">这是故意的，先用 0.8× 听再切 1.0×；设备音色若分不清某两个词，换一关或换浏览器</td></tr>
+    <tr style="border-bottom:1px solid #ddd3c2;"><td style="padding:11px 0;font-weight:700;color:#12241f;vertical-align:top;">不同设备口音不一样</td><td style="padding:11px 0;color:#12241f;">朗读走系统自带声音，iOS / macOS / Windows 不同；代码只固定 <code>lang</code> 与语速</td></tr>
+    <tr style="border-bottom:1px solid #ddd3c2;"><td style="padding:11px 0;font-weight:700;color:#12241f;vertical-align:top;">双击只看到内置一关</td><td style="padding:11px 0;color:#12241f;">浏览器在 <code>file://</code> 下禁止 <code>fetch</code> 本地 JSON，属正常；开 Pages 或本地 http server 就能加载全部关卡</td></tr>
+    <tr style="border-bottom:1px solid #ddd3c2;"><td style="padding:11px 0;font-weight:700;color:#12241f;vertical-align:top;">加的关卡没出现</td><td style="padding:11px 0;color:#12241f;">忘了在 <code>levels/index.json</code> 登记，或 JSON 里没有 <code>sentences</code> 数组</td></tr>
+    <tr><td style="padding:11px 0;font-weight:700;color:#12241f;vertical-align:top;">明明选对了却判错</td><td style="padding:11px 0;color:#12241f;"><code>options[answer]</code> 与 <code>sentence</code> 不一致，或 AI 把下标从 1 开始数；按 STEP 02 的校验逐句核对</td></tr>
+  </table>
+</div>
+
+<!-- 本期 good first issue -->
+<div style="margin:28px 20px 0;font-size:14px;line-height:1.9;color:#12241f;">
+  想上手但不知道改啥：<strong>12 个第 03 期 good first issue</strong> 已经铺好（<code>docs/GOOD-FIRST-ISSUES.md</code> 的「第 03 期」区），分听辨关卡、校对、体验三类，前 6 条只改或只加一个 JSON 文件。挑一个认领，不用在评论区占坑，直接提 PR 就行；报 bug、提想法也有现成模板。被合并的关卡会写进下一期并署上你的 GitHub ID。
+</div>
+
+<!-- 下期预告 -->
+<div style="margin:28px 20px 0;border-top:1px solid #ddd3c2;padding-top:18px;font-size:15px;line-height:1.9;color:#12241f;">
+  <strong>下一课：</strong>04 · 听写填空，听一句把漏掉的那个词补回去；仍然零 API、单文件，讲怎么用 AI 生成挖空规则和校验答案。想优先看哪块，去仓库的 Idea Issue 说一声。
+</div>
+
+<!-- 引导三件套 -->
+<div style="margin:30px 20px 0;background:#12241f;border-radius:12px;padding:20px 22px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#e79a63;margin-bottom:12px;">一起把这个系列做下去</div>
+  <div style="font-size:14.5px;line-height:2;color:#f4efe4;">
+    ① 这篇如果省了你一点时间，<strong>点个赞 / 在看</strong>，让我知道这类教程值得继续做。<br/>
+    ② <strong>关注本号</strong>，第 04 课讲听写填空与挖空规则，不追更也不会错过。<br/>
+    ③ 更想看你做的：<strong>把自己的页面 / 关卡提交到 GitHub</strong> —— github.com/liamlingo/one-game-one-lesson，改一个 JSON 就能提 PR（见 <code>CONTRIBUTING.md</code>）；不知道改啥就从 <code>docs/GOOD-FIRST-ISSUES.md</code> 挑一个，报 bug 或提想法也有现成模板。被合并的会署上你的 GitHub ID。
+  </div>
+  <div style="font-size:12px;color:#93a69b;margin-top:14px;line-height:1.8;">源码、教程、提示词全部直接公开，不需要关注、回复关键词或转发截图。</div>
+</div>
+
+<!-- 商品推荐区块由 render-product-reco.js 注入到免责之前 -->
+
+<!-- 好物推荐（广告） -->
+<div style="margin:26px 20px 0;padding:18px 18px 16px;border-radius:10px;background:#eef4f0;border-top:3px solid #e79a63;">
+  <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#0f3c33;margin-bottom:10px;">广告 · 好物推荐</div>
+  <div style="font-size:15px;font-weight:800;line-height:1.6;color:#1a2a33;margin-bottom:10px;">听辨练习要抓关键词，先让耳朵听得清楚一点</div>
+  <div style="font-size:14px;line-height:1.75;color:#3d525e;"><strong style="color:#0f3c33;">头戴式无线蓝牙耳机</strong> — 跟着教程反复重听、切 0.8× 慢速练辨音，一坐十几分钟；包耳式不夹耳，也省去线材缠在桌面上。</div>
+  <div style="margin-top:14px;padding:14px;border:1px dashed #e79a63;border-radius:8px;text-align:center;font-size:13px;color:#0f3c33;">
+    【此处插入微信小店商品卡：头戴式无线蓝牙耳机】
+  </div>
+  <div style="font-size:11px;color:#8a9aa4;margin-top:10px;line-height:1.6;">按需自取，不构成购买建议；请确认橱窗商品与描述一致，商品信息以橱窗页面为准。</div>
+</div>
+
+<!-- 免责 -->
+<div style="margin:24px 20px 40px;font-size:12px;color:#5d7169;line-height:1.8;">
+  本文含广告标识的推荐区块，按需自取，不构成购买建议。代码与内容均以 MIT 许可证公开，可带走、可修改、可商用。
+</div>
+
+</body></html>
