@@ -1,0 +1,27 @@
+{
+  "id": "02",
+  "title": "酒店入住",
+  "scene": "在前台办入住，确认房型、楼层与早餐",
+  "sentences": [
+    {
+      "sentence": "I have a reservation for two nights.",
+      "blank": "two",
+      "note": "two 和 three 只差一个音，听清住几晚。"
+    },
+    {
+      "sentence": "Could I check in early, please?",
+      "blank": "early",
+      "note": "early 是提早、late 是晚到，方向别弄反。"
+    },
+    {
+      "sentence": "Is breakfast included in the rate?",
+      "blank": "included",
+      "note": "问的是含不含早餐，抓住 included。"
+    },
+    {
+      "sentence": "My room is on the fifth floor.",
+      "blank": "fifth",
+      "note": "fifth 和 fourth 快读很像，听序数词。"
+    }
+  ]
+}

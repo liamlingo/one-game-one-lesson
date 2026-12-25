@@ -1,0 +1,27 @@
+{
+  "id": "01",
+  "title": "咖啡店点单",
+  "scene": "在咖啡店点一杯咖啡，问价格与支付方式",
+  "sentences": [
+    {
+      "sentence": "Could I get a large coffee, please?",
+      "blank": "large",
+      "note": "large 和 small 只差一个词，先抓形容词。"
+    },
+    {
+      "sentence": "Can I get an iced americano to go?",
+      "blank": "iced",
+      "note": "iced 是冰的、hot 是热的，听清温度词。"
+    },
+    {
+      "sentence": "That'll be four fifty, please.",
+      "blank": "four",
+      "note": "four 和 fourteen 快读时很像，先抓数字。"
+    },
+    {
+      "sentence": "Do you take card here?",
+      "blank": "card",
+      "note": "card 是刷卡、cash 是现金，别听反。"
+    }
+  ]
+}

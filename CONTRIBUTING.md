@@ -9,15 +9,16 @@
 | 加一个新关卡 / 新场景 | 改当期 `games/0N-xxx/levels/` → 见下方「提关卡」 |
 | 发现题目有误、游戏有 bug | [报 bug 模板](.github/ISSUE_TEMPLATE/bug.yml) |
 | 想看下一期做什么 | [想法模板](.github/ISSUE_TEMPLATE/idea.yml) |
-| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01、02、03 期三个区） |
+| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01、02、03、04 期四个区） |
 
-**先选当期目录**，三期格式不一样：
+**先选当期目录**，四期格式不一样：
 
 | 期 | 游戏目录 | 关卡字段 | 提示词 | 教程 |
 |---|---|---|---|---|
 | 01 | `games/01-word-quest/` | `rounds[]`：`prompt` / `options` / `answer` / `fix` / `note` | [01-生成关卡.md](prompts/01-生成关卡.md) | [01-教程.md](docs/01-教程.md) |
 | 02 | `games/02-sentence-scramble/` | `sentences[]`：`sentence` / `tokens` / `note` | [02-批量造排序题.md](prompts/02-批量造排序题.md) | [02-教程.md](docs/02-教程.md) |
 | 03 | `games/03-audio-choice/` | `sentences[]`：`sentence` / `options` / `answer` / `note` | [03-生成听音选句关卡.md](prompts/03-生成听音选句关卡.md) | [03-教程.md](docs/03-教程.md) |
+| 04 | `games/04-dictation-fill/` | `sentences[]`：`sentence` / `blank` / `note` | [04-生成听写挖空题.md](prompts/04-生成听写挖空题.md) | [04-教程.md](docs/04-教程.md) |
 
 ## 提关卡（最常见的 PR）
 
@@ -96,6 +97,27 @@
 - `sentence` 既是正确句子，也是浏览器朗读的文本；`options` 固定 4 个，其中一个必须与 `sentence` 逐字完全一致，另 3 个是只差 1–2 个词的听辨陷阱。
 - `answer` 是**从 0 开始**的正确选项下标；`note` 用中文大白话、不超过 40 字。一关建议 8 句，用 [03 号提示词](prompts/03-生成听音选句关卡.md)一次生成，检查 `options[answer]` 与 `sentence` 一致。
 
+### 关卡 JSON 格式（第 04 期 · 听写填空）
+
+```json
+{
+  "id": "04",
+  "title": "机场值机",
+  "scene": "赶早班机，在值机柜台办托运",
+  "sentences": [
+    {
+      "sentence": "Could I get a window seat, please?",
+      "blank": "window",
+      "note": "window 和 aisle 快读时容易漏听，先把座位词抓住。"
+    }
+  ]
+}
+```
+
+- `blank` 必须是 `sentence` 里**真实出现的单个词，大小写完全一致，且整句只出现一次**；`sentence.count(blank) == 1` 是硬约束，否则 `makeCloze()` 只替换第一处，会出现两个答案。
+- 只挖「必须听清才有」的词（数字、序数、星期、方向、形容词等），不要挖 `the` / `a` / `to` 这类功能词；`note` 用中文大白话、不超过 40 字。
+- 一关建议 8 句，用 [04 号提示词](prompts/04-生成听写挖空题.md)一次生成，检查 8 个 `blank` 互不重复。
+
 ### 内容底线
 
 - 场景要具体（「酒店入住」优于「日常对话」），句子要真能用。
@@ -106,9 +128,9 @@
 
 - [ ] `python3 -m json.tool levels/你的文件.json` 能通过（JSON 合法）
 - [ ] 当期 `levels/index.json` 里登记了文件名
-- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致
+- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复
 - [ ] 双击 `index.html`，关卡出现在列表里，能选、能答、能看结算
-- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散
+- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词
 
 ## PR 会被怎么处理
 

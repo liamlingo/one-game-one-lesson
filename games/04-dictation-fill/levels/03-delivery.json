@@ -1,0 +1,27 @@
+{
+  "id": "03",
+  "title": "快递取件",
+  "scene": "收快递时确认时间、地点和签收方式",
+  "sentences": [
+    {
+      "sentence": "The package should arrive on Tuesday.",
+      "blank": "Tuesday",
+      "note": "Tuesday 和 Thursday 开头像，听清星期。"
+    },
+    {
+      "sentence": "Can I pick it up after six?",
+      "blank": "six",
+      "note": "six 和 seven 都是时间，别选错。"
+    },
+    {
+      "sentence": "Leave it at the front door, please.",
+      "blank": "front",
+      "note": "front 是前门、back 是后门，方向词要听准。"
+    },
+    {
+      "sentence": "I need a signature for this delivery.",
+      "blank": "signature",
+      "note": "要不要本人签收，全靠 signature 这个词。"
+    }
+  ]
+}
