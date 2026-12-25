@@ -1,0 +1,123 @@
+{
+  "id": "02",
+  "title": "酒店入住",
+  "scene": "前台核对房型、早餐与退房时间",
+  "items": [
+    {
+      "dialogue": [
+        {
+          "who": "Guest",
+          "text": "I have a reservation for two nights under Lin."
+        },
+        {
+          "who": "Clerk",
+          "text": "I see it. We only have a king room left on the third floor."
+        },
+        {
+          "who": "Guest",
+          "text": "That's fine. Is it quiet?"
+        },
+        {
+          "who": "Clerk",
+          "text": "Yes, it faces the garden."
+        }
+      ],
+      "question": "Which room does the guest get?",
+      "options": [
+        "A twin room on the second floor",
+        "A room facing the street",
+        "A king room on the third floor",
+        "A suite on the garden side"
+      ],
+      "answer": 2,
+      "note": "third 是楼层、garden 是朝向；房型要看 king room 那一句。"
+    },
+    {
+      "dialogue": [
+        {
+          "who": "Guest",
+          "text": "Is breakfast included in the rate?"
+        },
+        {
+          "who": "Clerk",
+          "text": "I'm afraid not. It starts at seven and costs fifteen dollars."
+        },
+        {
+          "who": "Guest",
+          "text": "I'll just grab something nearby then."
+        },
+        {
+          "who": "Clerk",
+          "text": "There's a bakery two blocks away."
+        }
+      ],
+      "question": "What is true about breakfast at the hotel?",
+      "options": [
+        "It costs extra",
+        "It is free for two nights",
+        "It starts at nine",
+        "It is served in the room"
+      ],
+      "answer": 0,
+      "note": "not included 还要 15 美元，说明另付；seven 是开始时间。"
+    },
+    {
+      "dialogue": [
+        {
+          "who": "Guest",
+          "text": "Could I check out at two tomorrow?"
+        },
+        {
+          "who": "Clerk",
+          "text": "Standard checkout is twelve, and late checkout until one is free."
+        },
+        {
+          "who": "Guest",
+          "text": "One is fine, then."
+        },
+        {
+          "who": "Clerk",
+          "text": "I've noted it on your booking."
+        }
+      ],
+      "question": "When will the guest check out?",
+      "options": [
+        "At noon",
+        "At two p.m.",
+        "At three p.m.",
+        "At one p.m."
+      ],
+      "answer": 3,
+      "note": "客人先问两点，听到免费只到一点后改口 One is fine。"
+    },
+    {
+      "dialogue": [
+        {
+          "who": "Guest",
+          "text": "My suitcase hasn't arrived yet."
+        },
+        {
+          "who": "Clerk",
+          "text": "It's on its way up. The bellhop will bring it in about ten minutes."
+        },
+        {
+          "who": "Guest",
+          "text": "Great, I'll unpack after a short rest."
+        },
+        {
+          "who": "Clerk",
+          "text": "Call the front desk if you need anything."
+        }
+      ],
+      "question": "When will the suitcase arrive?",
+      "options": [
+        "In two minutes",
+        "In about ten minutes",
+        "In half an hour",
+        "Tomorrow morning"
+      ],
+      "answer": 1,
+      "note": "抓住 in about ten minutes；rest 是客人安排，不是行李时间。"
+    }
+  ]
+}

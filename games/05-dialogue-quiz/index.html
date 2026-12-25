@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Dialogue Quiz · 情景问答</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px 16px 60px;background:#f7f2ea;color:#12241f;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:720px;margin:0 auto}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:3px;color:#c2663a}
+  h1{font-size:30px;font-weight:900;margin:8px 0 4px;letter-spacing:-.5px}
+  .sub{font-size:14px;color:#5d7169;margin-bottom:22px}
+  .lv{background:#fffdf8;border:1px solid #ddd3c2;border-radius:12px;padding:16px 18px;margin-bottom:12px;cursor:pointer;transition:.15s}
+  .lv:hover{border-color:#1d5c4f;transform:translateY(-2px)}
+  .lv .no{font-size:11px;font-weight:800;letter-spacing:2px;color:#c2663a}
+  .lv .nm{font-size:19px;font-weight:800;margin-top:2px}
+  .lv .sc{font-size:13px;color:#5d7169;margin-top:4px}
+  .card{background:#fffdf8;border:1px solid #ddd3c2;border-radius:14px;padding:20px;margin-top:16px}
+  .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .step{font-size:12px;font-weight:800;letter-spacing:2px;color:#1d5c4f}
+  .scene{font-size:14px;color:#5d7169}
+  .player{background:#12241f;border-radius:12px;padding:16px 18px;margin:16px 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .play{background:#e79a63;color:#12241f;border:0;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+  .play:active{transform:scale(.97)}
+  .play2{background:#264137;color:#f4efe4;border:1px solid #446358}
+  .rates{display:flex;gap:6px;margin-left:auto}
+  .rate{background:#2b3d37;color:#f4efe4;border:1px solid #3d554c;border-radius:8px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .rate.on{background:#1d5c4f;border-color:#e79a63;color:#fff}
+  .hint{font-size:12px;color:#93a69b;width:100%;line-height:1.6}
+  .dlg{background:#f1ece1;border-radius:12px;padding:14px 16px;margin:14px 0 18px}
+  .ln{max-width:88%;margin:9px 0;padding:9px 12px;border-radius:10px;font-size:14px;line-height:1.6}
+  .ln.right{margin-left:auto;background:#1d5c4f;color:#f4efe4}
+  .ln.left{background:#fffdf8;border:1px solid #ddd3c2;color:#12241f}
+  .who{display:block;font-size:10px;font-weight:800;letter-spacing:1.5px;opacity:.7;margin-bottom:2px}
+  .question{font-size:17px;font-weight:800;margin:0 0 12px;line-height:1.6}
+  .opt{display:block;width:100%;text-align:left;background:#fffdf8;border:1.5px solid #d8ccb8;border-radius:10px;padding:11px 14px;margin:8px 0;
+       font-size:14.5px;font-family:inherit;color:#12241f;cursor:pointer;transition:.12s}
+  .opt:hover:not(:disabled){border-color:#1d5c4f;background:#eef4f0}
+  .opt.wrong{background:#fbe9df;border-color:#c2663a;color:#9a4520;cursor:not-allowed}
+  .opt.right{background:#e6f2ea;border-color:#1d5c4f;color:#1d5c4f;cursor:not-allowed}
+  #fb{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14px;display:none}
+  #fb.good{background:#e6f2ea;color:#1d5c4f;display:block}
+  #fb.bad{background:#fbe9df;color:#9a4520;display:block}
+  button.pri{background:#1d5c4f;color:#fff;font-family:inherit;font-size:14px;font-weight:700;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;margin:4px 6px 4px 0}
+  .foot{font-size:12px;color:#84968d;margin-top:18px;line-height:1.8}
+  #wronglist{font-size:14px;line-height:1.9;padding-left:20px}
+  .hide{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">ONE GAME ONE LESSON · 第 05 课</div>
+  <h1>Dialogue Quiz</h1>
+  <div class="sub">读一小段对话，再回答一个理解题。答案不在某一句里，要把前后几句连起来看；朗读仍走浏览器自带语音合成，零 API key。</div>
+
+  <div id="menu"><div id="lvlist"></div><div class="foot" id="loadnote"></div></div>
+
+  <div id="game" class="hide">
+    <div class="card">
+      <div class="head"><span class="step" id="step"></span><span class="scene" id="scene"></span></div>
+      <div class="player">
+        <button class="play" id="play">▶ 朗读对话</button>
+        <button class="play play2" id="playq">读问题</button>
+        <div class="rates">
+          <button class="rate" data-rate="0.8">0.8×</button>
+          <button class="rate on" data-rate="1">1.0×</button>
+          <button class="rate" data-rate="1.2">1.2×</button>
+        </div>
+        <div class="hint" id="voicenote">朗读用的是你设备自带的英语声音，按对话顺序逐句播；点任意播放键会先停掉上一次，不会叠音。</div>
+      </div>
+      <div class="dlg" id="dlg"></div>
+      <div class="question" id="question"></div>
+      <div id="opts"></div>
+      <div id="fb"></div>
+      <button class="pri hide" id="next">下一题 →</button>
+    </div>
+  </div>
+
+  <div id="result" class="hide">
+    <div class="card">
+      <div class="kicker">结算</div>
+      <h1 id="score" style="font-size:26px"></h1>
+      <div id="wrongbox"></div>
+      <button class="pri" id="again">返回关卡列表</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== 内置一关：保证 file:// 双击也能玩 ===== */
+const FALLBACK = [{
+  id: "00", title: "内置样例", scene: "点单后又改主意",
+  items: [{
+    dialogue: [
+      {who: "Customer", text: "Could I get an iced americano to go?"},
+      {who: "Barista", text: "Sure. That's four fifty. Would you like anything else?"},
+      {who: "Customer", text: "Actually, make it hot, please. It's a bit chilly today."}
+    ],
+    question: "What does the customer want in the end?",
+    options: ["An iced americano", "A hot americano", "A large latte", "A hot tea"],
+    answer: 1,
+    note: "第一句说 iced，但最后一句用 make it hot 改了主意；答案要连着前后句看，不能只抓第一句。"
+  }]
+}];
+
+/* ===== ① 读清单 → 逐个加载 → 只认合法数据 → 兜底 ===== */
+async function loadLevels(){
+  let files = ["01-coffee.json", "02-hotel.json", "03-meeting.json"];
+  try {
+    const r = await fetch("levels/index.json");
+    if (r.ok) files = (await r.json()).files;
+  } catch (e) { /* file:// 下 fetch 被拦，忽略 */ }
+
+  const out = [];
+  for (const f of files) {
+    try {
+      const r = await fetch("levels/" + f);
+      if (r.ok) {
+        const d = await r.json();
+        if (d && Array.isArray(d.items)) out.push(d);
+      }
+    } catch (e) {}
+  }
+  return out.length ? out : FALLBACK;
+}
+
+/* ===== ② 朗读：先 cancel 再 speak；token 防止连点串台 ===== */
+let seqToken = 0;
+function speak(text, onDone){
+  if (!("speechSynthesis" in window)) {
+    $("voicenote").textContent = "当前浏览器不支持语音合成，请换 Chrome / Edge / Safari 再试。";
+    return;
+  }
+  speechSynthesis.cancel();                 // 先停掉上一次，连点不会排队叠音
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = rate;
+  const vs = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+  const v = vs.find(x => /^en-US/i.test(x.lang)) || vs.find(x => /^en/i.test(x.lang));
+  if (v) u.voice = v;
+  if (onDone) u.onend = onDone;
+  speechSynthesis.speak(u);
+}
+function playDialogue(){
+  const my = ++seqToken;                    // 旧序列的回调全部作废
+  const lines = cur.dialogue;
+  function nextLine(i){
+    if (my !== seqToken || i >= lines.length) return;
+    speak(lines[i].text, () => nextLine(i + 1));
+  }
+  nextLine(0);
+}
+
+/* ===== 状态与 DOM ===== */
+let levels = [], lv = null, idx = 0, wrongBook = [], cur = null, rate = 1, answered = false;
+const $ = id => document.getElementById(id);
+const fb = $("fb"), next = $("next");
+
+function startRound(){
+  cur = lv.items[idx];
+  answered = false;
+  seqToken++;                               // 切题时停掉上一题未播完的对话
+  speechSynthesis && speechSynthesis.cancel && speechSynthesis.cancel();
+  $("step").textContent = "第 " + (idx + 1) + " / " + lv.items.length + " 题";
+  $("scene").textContent = lv.scene;
+  $("dlg").innerHTML = cur.dialogue.map((d, i) =>
+    "<div class='ln " + (i % 2 ? "right" : "left") + "'><span class='who'>" + d.who +
+    "</span>" + d.text + "</div>").join("");
+  $("question").textContent = cur.question;
+  $("opts").innerHTML = "";
+  cur.options.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = o;
+    b.onclick = () => choose(i, b);
+    $("opts").appendChild(b);
+  });
+  fb.className = ""; fb.style.display = "none"; next.classList.add("hide");
+  playDialogue();                           // 进题自动朗读一遍，省一次点击
+}
+function choose(i, btn){
+  if (answered) return;
+  if (i === cur.answer) {
+    answered = true;
+    btn.classList.add("right");
+    [...$("opts").children].forEach(b => b.disabled = true);
+    fb.className = "good";
+    fb.textContent = "✓ 答对了。" + cur.note;
+    next.classList.remove("hide");
+    const k = wrongBook.indexOf(cur);
+    if (k > -1) wrongBook.splice(k, 1);
+  } else {
+    btn.classList.add("wrong"); btn.disabled = true;
+    fb.className = "bad";
+    fb.textContent = "再回看上面那两句，注意谁改了主意、最后定了什么；排除一个选项后再选。";
+    if (!wrongBook.includes(cur)) wrongBook.push(cur);
+  }
+}
+function startLevel(l){
+  lv = l; idx = 0; wrongBook = [];
+  $("menu").classList.add("hide"); $("result").classList.add("hide"); $("game").classList.remove("hide");
+  startRound();
+}
+function finish(){
+  seqToken++;
+  $("game").classList.add("hide"); $("result").classList.remove("hide");
+  $("score").textContent = "答对 " + (lv.items.length - wrongBook.length) + " / " + lv.items.length + " 题";
+  $("wrongbox").innerHTML = wrongBook.length
+    ? "<div class='kicker' style='margin-top:14px'>错题回顾 · 上下文线索</div><ul id='wronglist'>" +
+      wrongBook.map(q => "<li><strong>" + q.question + "</strong> → " + q.options[q.answer] +
+        " <span style='color:#5d7169'>— " + q.note + "</span></li>").join("") + "</ul>"
+    : "<p style='font-size:14px;color:#5d7169'>全对。去 levels/ 加一关自己的对话吧。</p>";
+}
+
+$("play").onclick = playDialogue;
+$("playq").onclick = () => { const my = ++seqToken; speak(cur.question, () => { if (my === seqToken) playDialogue(); }); };
+document.querySelectorAll(".rate").forEach(b => b.onclick = () => {
+  rate = Number(b.dataset.rate);
+  document.querySelectorAll(".rate").forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  playDialogue();
+});
+$("next").onclick = () => { idx++; if (idx >= lv.items.length) finish(); else startRound(); };
+$("again").onclick = () => { $("result").classList.add("hide"); $("menu").classList.remove("hide"); };
+
+/* ===== 启动 ===== */
+(async () => {
+  levels = await loadLevels();
+  $("loadnote").textContent = levels === FALLBACK
+    ? "当前是双击模式：file:// 下读不到 levels/，只显示内置一关。开 Pages 或本地 http server 可加载全部关卡。"
+    : "已加载 " + levels.length + " 个关卡，共 " + levels.reduce((n, l) => n + l.items.length, 0) + " 题。";
+  levels.forEach((l, i) => {
+    const d = document.createElement("div"); d.className = "lv";
+    const no = document.createElement("div"); no.className = "no"; no.textContent = "LEVEL " + String(i + 1).padStart(2, "0");
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = l.title;
+    const sc = document.createElement("div"); sc.className = "sc"; sc.textContent = l.scene + " · " + l.items.length + " 题";
+    d.append(no, nm, sc); d.onclick = () => startLevel(l);
+    $("lvlist").appendChild(d);
+  });
+})();
+</script>
+</body>
+</html>

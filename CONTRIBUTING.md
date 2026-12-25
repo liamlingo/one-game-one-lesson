@@ -9,9 +9,9 @@
 | 加一个新关卡 / 新场景 | 改当期 `games/0N-xxx/levels/` → 见下方「提关卡」 |
 | 发现题目有误、游戏有 bug | [报 bug 模板](.github/ISSUE_TEMPLATE/bug.yml) |
 | 想看下一期做什么 | [想法模板](.github/ISSUE_TEMPLATE/idea.yml) |
-| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01、02、03、04 期四个区） |
+| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01、02、03、04、05 期五个区） |
 
-**先选当期目录**，四期格式不一样：
+**先选当期目录**，五期格式不一样：
 
 | 期 | 游戏目录 | 关卡字段 | 提示词 | 教程 |
 |---|---|---|---|---|
@@ -19,6 +19,7 @@
 | 02 | `games/02-sentence-scramble/` | `sentences[]`：`sentence` / `tokens` / `note` | [02-批量造排序题.md](prompts/02-批量造排序题.md) | [02-教程.md](docs/02-教程.md) |
 | 03 | `games/03-audio-choice/` | `sentences[]`：`sentence` / `options` / `answer` / `note` | [03-生成听音选句关卡.md](prompts/03-生成听音选句关卡.md) | [03-教程.md](docs/03-教程.md) |
 | 04 | `games/04-dictation-fill/` | `sentences[]`：`sentence` / `blank` / `note` | [04-生成听写挖空题.md](prompts/04-生成听写挖空题.md) | [04-教程.md](docs/04-教程.md) |
+| 05 | `games/05-dialogue-quiz/` | `items[]`：`dialogue[]` / `question` / `options` / `answer` / `note` | [05-生成情景问答对话.md](prompts/05-生成情景问答对话.md) | [05-教程.md](docs/05-教程.md) |
 
 ## 提关卡（最常见的 PR）
 
@@ -118,6 +119,34 @@
 - 只挖「必须听清才有」的词（数字、序数、星期、方向、形容词等），不要挖 `the` / `a` / `to` 这类功能词；`note` 用中文大白话、不超过 40 字。
 - 一关建议 8 句，用 [04 号提示词](prompts/04-生成听写挖空题.md)一次生成，检查 8 个 `blank` 互不重复。
 
+### 关卡 JSON 格式（第 05 期 · 情景问答）
+
+```json
+{
+  "id": "05",
+  "title": "机场值机",
+  "scene": "赶早班机，在值机柜台办托运",
+  "items": [
+    {
+      "dialogue": [
+        {"who": "Clerk", "text": "May I see your passport?"},
+        {"who": "Passenger", "text": "Here you are. I have one bag to check in."},
+        {"who": "Clerk", "text": "Does it have a battery inside?"},
+        {"who": "Passenger", "text": "Yes, but I'll take it out and put it in my carry-on."}
+      ],
+      "question": "What will the passenger do with the battery?",
+      "options": ["Check it in", "Leave it at home", "Move it to the carry-on", "Give it to the clerk"],
+      "answer": 2,
+      "note": "先说包里有电池，最后一句 take it out + carry-on 才是最终处理。"
+    }
+  ]
+}
+```
+
+- 每题 `dialogue` 4 句、两人交替，`who` 只做左右气泡标签、`text` 才是朗读内容；`options` 4 个互不重复，`answer` 为 0–3 的下标。
+- **答案不能只靠某一句选出来**：每题安排一次「改口 / 补充 / 限制」，3 个干扰项必须来自对话里的中途信息，不能凭空编。
+- `note` 用中文大白话、不超过 50 字，点明前后哪两句连起来看才对；用 [05 号提示词](prompts/05-生成情景问答对话.md) 生成。
+
 ### 内容底线
 
 - 场景要具体（「酒店入住」优于「日常对话」），句子要真能用。
@@ -128,9 +157,9 @@
 
 - [ ] `python3 -m json.tool levels/你的文件.json` 能通过（JSON 合法）
 - [ ] 当期 `levels/index.json` 里登记了文件名
-- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复
+- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充
 - [ ] 双击 `index.html`，关卡出现在列表里，能选、能答、能看结算
-- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词
+- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词；05 期：`note` ≤50 字、答案下标打散、干扰项来自对话中途信息
 
 ## PR 会被怎么处理
 

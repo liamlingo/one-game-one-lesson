@@ -12,6 +12,7 @@
 - 在线试玩 02：https://liamlingo.github.io/one-game-one-lesson/games/02-sentence-scramble/
 - 在线试玩 03：https://liamlingo.github.io/one-game-one-lesson/games/03-audio-choice/
 - 在线试玩 04：https://liamlingo.github.io/one-game-one-lesson/games/04-dictation-fill/
+- 在线试玩 05：https://liamlingo.github.io/one-game-one-lesson/games/05-dialogue-quiz/
   （GitHub Pages 已开启，main / root）
 - 本地运行：
 
@@ -22,9 +23,10 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 # 或第 02 期：open games/02-sentence-scramble/index.html
 # 或第 03 期：open games/03-audio-choice/index.html
 # 或第 04 期：open games/04-dictation-fill/index.html
+# 或第 05 期：open games/05-dialogue-quiz/index.html
 ```
 
-不需要 npm、不需要构建、不需要联网（第 03、04 期朗读走浏览器自带语音合成，也不需要 API key）。
+不需要 npm、不需要构建、不需要联网（第 03、04、05 期朗读走浏览器自带语音合成，也不需要 API key）。
 
 ## 第一期：Word Quest · 英语场景闯关
 
@@ -61,7 +63,7 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 批量造听辨题提示词 | `prompts/03-生成听音选句关卡.md` |
 | 公众号文章 | `articles/03-公众号文章.html` |
 
-四期关卡格式不同（`rounds[]` vs `sentences[]` + `tokens` vs `sentences[]` + `options`/`answer` vs `sentences[]` + `blank`），提 PR 前先看 [CONTRIBUTING.md](CONTRIBUTING.md) 的当期对照表。
+五期关卡格式不同（`rounds[]` vs `sentences[]` + `tokens` vs `sentences[]` + `options`/`answer` vs `sentences[]` + `blank` vs `items[]` + `dialogue[]`），提 PR 前先看 [CONTRIBUTING.md](CONTRIBUTING.md) 的当期对照表。
 
 ## 第四期：Dictation Fill · 听写填空
 
@@ -75,6 +77,18 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 批量造听写题提示词 | `prompts/04-生成听写挖空题.md` |
 | 公众号文章 | `articles/04-公众号文章.html` |
 
+## 第五期：Dialogue Quiz · 情景问答
+
+读四句对话，再答一道必须连着前后句才能选对的理解题。朗读用 `u.onend` 逐句接力，`seqToken` 防止连点串台，答案由前端判定；关卡从 `sentences[]` 升级为 `items[]` + `dialogue[]` / `question` / `options` / `answer`。
+
+| 内容 | 位置 |
+|---|---|
+| 游戏本体（单文件） | `games/05-dialogue-quiz/index.html` |
+| 关卡数据（PR 主要改这里） | `games/05-dialogue-quiz/levels/*.json` |
+| 图文教程 | `docs/05-教程.md` |
+| 多轮对话题提示词 | `prompts/05-生成情景问答对话.md` |
+| 公众号文章 | `articles/05-公众号文章.html` |
+
 ## 目录结构
 
 ```
@@ -87,11 +101,12 @@ one-game-one-lesson/
 │   ├── 01-word-quest/        # 第 01 期：四选一
 │   ├── 02-sentence-scramble/ # 第 02 期：句子排序
 │   ├── 03-audio-choice/      # 第 03 期：听音选句
-│   └── 04-dictation-fill/    # 第 04 期：听写填空
+│   ├── 04-dictation-fill/    # 第 04 期：听写填空
+│   └── 05-dialogue-quiz/     # 第 05 期：情景问答
 │       ├── index.html        # 双击即玩
 │       └── levels/           # 关卡 JSON + index.json 清单
 ├── docs/
-│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md
+│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md
 │   ├── SYNC.md              # 四件套同步契约与发布清单
 │   └── GOOD-FIRST-ISSUES.md
 ├── prompts/                 # 读者整段复制的提示词原文（各期一份）
@@ -102,7 +117,7 @@ one-game-one-lesson/
 
 ## 怎么参与
 
-1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（四期格式不同，见 CONTRIBUTING）。
+1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（五期格式不同，见 CONTRIBUTING）。
 2. **报 bug / 提想法**：用 Issue 模板，[选一个 `good first issue`](docs/GOOD-FIRST-ISSUES.md) 也行。
 3. 被合并的关卡会写进下一期文章，并署上你的 GitHub ID。
 

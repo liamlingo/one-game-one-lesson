@@ -1,0 +1,123 @@
+{
+  "id": "01",
+  "title": "咖啡店改单",
+  "scene": "点完又改主意，店员确认支付方式",
+  "items": [
+    {
+      "dialogue": [
+        {
+          "who": "Barista",
+          "text": "What can I get for you today?"
+        },
+        {
+          "who": "Customer",
+          "text": "Could I get an iced americano to go?"
+        },
+        {
+          "who": "Barista",
+          "text": "Sure. Anything else?"
+        },
+        {
+          "who": "Customer",
+          "text": "Actually, make it hot, please. It's chilly outside."
+        }
+      ],
+      "question": "What does the customer want in the end?",
+      "options": [
+        "An iced americano",
+        "A hot americano",
+        "A hot latte",
+        "A cold tea"
+      ],
+      "answer": 1,
+      "note": "先说 iced，最后用 make it hot 改了主意；答案要连着前后句看。"
+    },
+    {
+      "dialogue": [
+        {
+          "who": "Barista",
+          "text": "That'll be four fifty. Cash or card?"
+        },
+        {
+          "who": "Customer",
+          "text": "Card, please."
+        },
+        {
+          "who": "Barista",
+          "text": "Would you like a receipt?"
+        },
+        {
+          "who": "Customer",
+          "text": "Yes, could you email it to me?"
+        }
+      ],
+      "question": "How does the customer pay?",
+      "options": [
+        "In cash",
+        "With a gift card",
+        "By card",
+        "With a phone app"
+      ],
+      "answer": 2,
+      "note": "Cash or card 之后选了 Card；email 的是小票，不是付款方式。"
+    },
+    {
+      "dialogue": [
+        {
+          "who": "Barista",
+          "text": "Would you like a cake with that?"
+        },
+        {
+          "who": "Customer",
+          "text": "The chocolate cake looks great."
+        },
+        {
+          "who": "Barista",
+          "text": "One slice, then?"
+        },
+        {
+          "who": "Customer",
+          "text": "Actually, no dessert today, thanks. I'm watching my sugar."
+        }
+      ],
+      "question": "What does the customer decide about the cake?",
+      "options": [
+        "They skip it",
+        "They buy one slice",
+        "They take two slices",
+        "They come back for it later"
+      ],
+      "answer": 0,
+      "note": "中间夸了蛋糕好吃，但最后 no dessert 才是决定；别只听一半。"
+    },
+    {
+      "dialogue": [
+        {
+          "who": "Customer",
+          "text": "Is it ready yet?"
+        },
+        {
+          "who": "Barista",
+          "text": "Almost. It'll be ready in about five minutes."
+        },
+        {
+          "who": "Customer",
+          "text": "No rush. I'll wait here by the window."
+        },
+        {
+          "who": "Barista",
+          "text": "I'll bring it over when it's done."
+        }
+      ],
+      "question": "Where will the customer wait?",
+      "options": [
+        "Outside the shop",
+        "At the counter",
+        "At home",
+        "By the window in the shop"
+      ],
+      "answer": 3,
+      "note": "五分钟是等待时长，by the window 才是地点，两个信息别混。"
+    }
+  ]
+}

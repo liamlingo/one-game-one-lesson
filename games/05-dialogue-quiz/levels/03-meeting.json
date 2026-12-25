@@ -1,0 +1,123 @@
+{
+  "id": "03",
+  "title": "会议改期",
+  "scene": "改时间、补材料、确认参会方式",
+  "items": [
+    {
+      "dialogue": [
+        {
+          "who": "Manager",
+          "text": "Can we move Thursday's meeting to Friday?"
+        },
+        {
+          "who": "Assistant",
+          "text": "Friday morning is full, but Friday at three works."
+        },
+        {
+          "who": "Manager",
+          "text": "Let's do that and keep the same room."
+        },
+        {
+          "who": "Assistant",
+          "text": "I'll update the calendar invite."
+        }
+      ],
+      "question": "When will the meeting take place now?",
+      "options": [
+        "Thursday at three",
+        "Friday morning",
+        "Friday at three",
+        "Thursday afternoon"
+      ],
+      "answer": 2,
+      "note": "周四被改掉，周五上午又满，最终定在 Friday at three。"
+    },
+    {
+      "dialogue": [
+        {
+          "who": "Manager",
+          "text": "I'll send the slides before lunch."
+        },
+        {
+          "who": "Assistant",
+          "text": "Could you add the budget table? Last version was missing it."
+        },
+        {
+          "who": "Manager",
+          "text": "Good catch. I'll put it on the second slide."
+        },
+        {
+          "who": "Assistant",
+          "text": "Thanks, that's all we need."
+        }
+      ],
+      "question": "What does the assistant ask the manager to add?",
+      "options": [
+        "A budget table",
+        "A photo of the office",
+        "A list of guests",
+        "A lunch order"
+      ],
+      "answer": 0,
+      "note": "before lunch 是发材料时间，要补的内容是 budget table。"
+    },
+    {
+      "dialogue": [
+        {
+          "who": "Manager",
+          "text": "Is Sam joining us?"
+        },
+        {
+          "who": "Assistant",
+          "text": "He's on a flight all afternoon, so he'll call in instead."
+        },
+        {
+          "who": "Manager",
+          "text": "Make sure he gets the dial-in link."
+        },
+        {
+          "who": "Assistant",
+          "text": "Already sent it to him."
+        }
+      ],
+      "question": "How will Sam attend the meeting?",
+      "options": [
+        "In person in the room",
+        "He will skip it",
+        "He will watch a recording",
+        "By phone"
+      ],
+      "answer": 3,
+      "note": "on a flight 说明人到不了，call in + dial-in link 是电话接入。"
+    },
+    {
+      "dialogue": [
+        {
+          "who": "Manager",
+          "text": "Let's keep the meeting to thirty minutes."
+        },
+        {
+          "who": "Assistant",
+          "text": "Got it. And should I share the notes right after?"
+        },
+        {
+          "who": "Manager",
+          "text": "Yes, send them to the whole team as soon as it ends."
+        },
+        {
+          "who": "Assistant",
+          "text": "I'll do that."
+        }
+      ],
+      "question": "What happens right after the meeting?",
+      "options": [
+        "The room is booked again",
+        "The notes are shared with the team",
+        "The team has lunch",
+        "The slides are printed"
+      ],
+      "answer": 1,
+      "note": "thirty minutes 是时长，结束后的动作是 share the notes。"
+    }
+  ]
+}
