@@ -9,9 +9,9 @@
 | 加一个新关卡 / 新场景 | 改当期 `games/0N-xxx/levels/` → 见下方「提关卡」 |
 | 发现题目有误、游戏有 bug | [报 bug 模板](.github/ISSUE_TEMPLATE/bug.yml) |
 | 想看下一期做什么 | [想法模板](.github/ISSUE_TEMPLATE/idea.yml) |
-| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01、02、03、04、05 期五个区） |
+| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01–07 期七个区） |
 
-**先选当期目录**，五期格式不一样：
+**先选当期目录**，七期格式不一样：
 
 | 期 | 游戏目录 | 关卡字段 | 提示词 | 教程 |
 |---|---|---|---|---|
@@ -20,6 +20,8 @@
 | 03 | `games/03-audio-choice/` | `sentences[]`：`sentence` / `options` / `answer` / `note` | [03-生成听音选句关卡.md](prompts/03-生成听音选句关卡.md) | [03-教程.md](docs/03-教程.md) |
 | 04 | `games/04-dictation-fill/` | `sentences[]`：`sentence` / `blank` / `note` | [04-生成听写挖空题.md](prompts/04-生成听写挖空题.md) | [04-教程.md](docs/04-教程.md) |
 | 05 | `games/05-dialogue-quiz/` | `items[]`：`dialogue[]` / `question` / `options` / `answer` / `note` | [05-生成情景问答对话.md](prompts/05-生成情景问答对话.md) | [05-教程.md](docs/05-教程.md) |
+| 06 | `games/06-timed-challenge/` | `items[]`：`dialogue[]` / `seconds` / `question` / `options` / `answer` / `note` | [06-生成计时闯关题.md](prompts/06-生成计时闯关题.md) | [06-教程.md](docs/06-教程.md) |
+| 07 | `games/07-wrong-book/` | `items[]`：`dialogue[]` / `seconds` / `question` / `options` / `answer` / `note` / `trap` | [07-生成错题辨析题.md](prompts/07-生成错题辨析题.md) | [07-教程.md](docs/07-教程.md) |
 
 ## 提关卡（最常见的 PR）
 
@@ -176,6 +178,36 @@
 - 每题仍安排一次「改口 / 补充 / 限制」，3 个干扰项来自对话里的中途信息；`options` 4 个互不重复，`answer` 为 0–3 的下标，`note` ≤50 字。
 - 用 [06 号提示词](prompts/06-生成计时闯关题.md) 一次生成 4 题，再逐题核对；最高分由引擎按 `ogol06.best.<level.id>` 存在本机 `localStorage`，关卡 JSON 不需要写分数字段。
 
+### 关卡 JSON 格式（第 07 期 · 错题本）
+
+```json
+{
+  "id": "07",
+  "title": "图书馆借还",
+  "scene": "借书、续借、还书改预约，先听到的那句常不是结论",
+  "items": [
+    {
+      "seconds": 18,
+      "dialogue": [
+        {"who": "Student", "text": "Can I borrow this book for two weeks?"},
+        {"who": "Librarian", "text": "It's on hold, so three days only."},
+        {"who": "Librarian", "text": "Actually, your account allows a week. Take it."}
+      ],
+      "question": "How long can the student keep the book?",
+      "options": ["Two weeks", "Three days", "One week", "One day"],
+      "answer": 2,
+      "note": "先说两周，被告知只借三天，最后账户权限改为一周。",
+      "trap": "three days 是中途限制，Actually 之后的一周才是定论。"
+    }
+  ]
+}
+```
+
+- 在第 06 期 `items[]` 基础上给每题加 `trap`（中文，点明最容易抢答哪条中途信息、为什么错，≤40 字），其余字段与含义不变。
+- `answer` 是**从 0 开始**的正确选项下标；`options` 固定 4 个互不重复，3 个干扰项必须来自对话里真实出现过的中途信息（旧时间、旧地点、旧要求）。
+- **答案不能在第一句里**：每题安排一次「先说 A 后改 B」，用 Actually / Sorry / Instead / But 等自然说法；`note` ≤50 字、`trap` ≤40 字。
+- 用 [07 号提示词](prompts/07-生成错题辨析题.md) 一次生成 4 题，再逐题核对；错题本由引擎按 `ogol07.wrong` 存在本机 `localStorage`，题号取自「`level.id` + 题号」，关卡 JSON 不需要写任何错题字段；**新关卡请追加在 `levels/index.json` 的 `files` 末尾**，避免老读者的错题记录错位。
+
 ### 内容底线
 
 - 场景要具体（「酒店入住」优于「日常对话」），句子要真能用。
@@ -186,9 +218,9 @@
 
 - [ ] `python3 -m json.tool levels/你的文件.json` 能通过（JSON 合法）
 - [ ] 当期 `levels/index.json` 里登记了文件名
-- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；06 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句且每句 5–10 词、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充
+- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；06 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句且每句 5–10 词、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；07 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且答案不在第一句里、确有「先说后改」、`trap` ≤40 字
 - [ ] 双击 `index.html`，关卡出现在列表里，能选、能答、能看结算
-- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词；05 期：`note` ≤50 字、答案下标打散、干扰项来自对话中途信息；06 期：`note` ≤50 字、答案下标打散、倒计时内读得完
+- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词；05 期：`note` ≤50 字、答案下标打散、干扰项来自对话中途信息；06 期：`note` ≤50 字、答案下标打散、倒计时内读得完；07 期：`note` ≤50 字、`trap` ≤40 字、答案下标打散、3 个干扰项均来自中途信息
 
 ## PR 会被怎么处理
 

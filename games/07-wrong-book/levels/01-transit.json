@@ -1,0 +1,59 @@
+{
+  "id": "01",
+  "title": "地铁改道",
+  "scene": "问路、换乘、改签，最后定的和开头不一样",
+  "items": [
+    {
+      "seconds": 18,
+      "dialogue": [
+        {"who": "Traveler", "text": "Does this train go to Central?"},
+        {"who": "Driver", "text": "Line 4 does, but it's delayed today."},
+        {"who": "Driver", "text": "Take Line 6 to Market, then change."}
+      ],
+      "question": "What does the driver suggest in the end?",
+      "options": ["Line 4 to Central", "Line 6 to Market, then change", "Stay on this train", "Walk to Central"],
+      "answer": 1,
+      "note": "4 号线延误，最后改乘 6 号线到 Market 换乘。",
+      "trap": "先听到的 Central 和 Line 4 是中途信息，别停在上一句。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Staff", "text": "The bus stop is right outside the door."},
+        {"who": "Staff", "text": "Sorry, it moved to the corner this morning."},
+        {"who": "Staff", "text": "Look for the blue sign."}
+      ],
+      "question": "Where is the bus stop now?",
+      "options": ["Right outside the door", "Under the blue sign at the door", "Across the street", "At the corner"],
+      "answer": 3,
+      "note": "站台今早搬到街角，蓝牌子只是辨认标记。",
+      "trap": "「right outside the door」最容易抢答，注意 moved。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Traveler", "text": "Can I change my ticket to the 9 o'clock train?"},
+        {"who": "Clerk", "text": "That one is full."},
+        {"who": "Clerk", "text": "I can put you on the 10 o'clock, but to North Bay."}
+      ],
+      "question": "What does the clerk offer?",
+      "options": ["The 9 o'clock train", "The 10 o'clock to North Bay", "A refund", "The 10 o'clock to Central"],
+      "answer": 1,
+      "note": "9 点满座，改到 10 点且终点是 North Bay。",
+      "trap": "答案不只是时间，终点站也换了，别漏听 North Bay。"
+    },
+    {
+      "seconds": 18,
+      "dialogue": [
+        {"who": "A", "text": "Let's grab a taxi to the station."},
+        {"who": "B", "text": "Rush hour — the bridge is jammed."},
+        {"who": "B", "text": "The subway is faster. Let's take that."}
+      ],
+      "question": "How will they get to the station?",
+      "options": ["By subway", "By taxi", "By bus over the bridge", "On foot"],
+      "answer": 0,
+      "note": "桥堵车，最后改坐地铁，taxi 只是起意。",
+      "trap": "首句 taxi 是典型「先说后改」陷阱。"
+    }
+  ]
+}

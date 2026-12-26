@@ -1,0 +1,59 @@
+{
+  "id": "02",
+  "title": "商场退换",
+  "scene": "换货、退款、取件，结论常藏在最后一句",
+  "items": [
+    {
+      "seconds": 18,
+      "dialogue": [
+        {"who": "Guest", "text": "I'd like to exchange this jacket for a larger size."},
+        {"who": "Clerk", "text": "We're out of large."},
+        {"who": "Guest", "text": "Then I'll just get a refund, please."}
+      ],
+      "question": "What does the guest want in the end?",
+      "options": ["A larger jacket", "A smaller jacket", "A refund", "Store credit"],
+      "answer": 2,
+      "note": "大码没货，最后改成退款。",
+      "trap": "exchange 反复出现，别被「换货」带跑，看结尾。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Clerk", "text": "Cash or card?"},
+        {"who": "Guest", "text": "Card, please. And could I get a receipt?"},
+        {"who": "Clerk", "text": "Our printer is down, so I'll email it instead."}
+      ],
+      "question": "How will the guest get the receipt?",
+      "options": ["Printed at the counter", "By email", "In cash", "No receipt at all"],
+      "answer": 1,
+      "note": "打印机坏了，收据改发邮件。",
+      "trap": "「get a receipt」不是拿到纸收据，注意 instead。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Clerk", "text": "Your shoes are ready. You can pick them up today."},
+        {"who": "Guest", "text": "I'm at work until five."},
+        {"who": "Clerk", "text": "No problem. Tomorrow afternoon works too."}
+      ],
+      "question": "When will the guest pick up the shoes?",
+      "options": ["Today before five", "Tomorrow morning", "Right now", "Tomorrow afternoon"],
+      "answer": 3,
+      "note": "今天五点前走不开，改到明天下午取。",
+      "trap": "「are ready」容易被听成「今天就能拿」。"
+    },
+    {
+      "seconds": 18,
+      "dialogue": [
+        {"who": "Guest", "text": "Can you repair the zipper?"},
+        {"who": "Clerk", "text": "It's still under warranty, so repair is free."},
+        {"who": "Guest", "text": "Actually, it's brand new — could I swap it for a new one?"}
+      ],
+      "question": "What does the guest ask for finally?",
+      "options": ["A new item", "A free repair", "A partial refund", "A coupon"],
+      "answer": 0,
+      "note": "虽然有免费维修，但最后要求换一件新的。",
+      "trap": "free repair 是中途信息，Actually 后才定下来。"
+    }
+  ]
+}

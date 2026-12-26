@@ -1,0 +1,59 @@
+{
+  "id": "03",
+  "title": "诊所改期",
+  "scene": "预约、带什么、怎么吃药，先听的那句常不是结论",
+  "items": [
+    {
+      "seconds": 18,
+      "dialogue": [
+        {"who": "Receptionist", "text": "We have Thursday morning at 10."},
+        {"who": "Patient", "text": "I have a meeting then."},
+        {"who": "Receptionist", "text": "Friday afternoon at 3 is open."}
+      ],
+      "question": "Which slot does the patient end up with?",
+      "options": ["Thursday at 10", "Thursday afternoon", "Friday at 3", "Friday morning"],
+      "answer": 2,
+      "note": "周四上午有会，改约周五下午三点。",
+      "trap": "第一个时间 Thursday at 10 最容易误选。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Receptionist", "text": "Please bring your insurance card."},
+        {"who": "Patient", "text": "I left it at home."},
+        {"who": "Receptionist", "text": "That's fine. Your ID is enough for this visit."}
+      ],
+      "question": "What does the patient need to bring?",
+      "options": ["Only the ID", "Insurance card and ID", "Only the insurance card", "Nothing at all"],
+      "answer": 0,
+      "note": "忘带医保卡也没关系，这次只要身份证。",
+      "trap": "首句 insurance card 是陷阱，看 That's fine 后一句。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Doctor", "text": "Stop taking this medicine for now."},
+        {"who": "Patient", "text": "But the pain comes back at night."},
+        {"who": "Doctor", "text": "Okay, take half a pill before bed instead."}
+      ],
+      "question": "What should the patient do at night?",
+      "options": ["Stop all medicine", "Take a full pill", "Take two pills", "Take half a pill"],
+      "answer": 3,
+      "note": "从停药改成睡前吃半片，不是全片。",
+      "trap": "「Stop taking」被推翻，half 是关键限定词。"
+    },
+    {
+      "seconds": 18,
+      "dialogue": [
+        {"who": "Patient", "text": "Is the lab on the third floor?"},
+        {"who": "Nurse", "text": "It used to be, but it moved."},
+        {"who": "Nurse", "text": "Go to Building B, right by the gate."}
+      ],
+      "question": "Where is the lab now?",
+      "options": ["Third floor", "Building B by the gate", "Second floor", "Building A"],
+      "answer": 1,
+      "note": "检验科已搬走，现在在大门旁的 B 栋。",
+      "trap": "「used to be」说明三楼是旧位置，别选。"
+    }
+  ]
+}

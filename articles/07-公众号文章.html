@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/></head>
+<body style="margin:0;padding:0;background:#faf4ec;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#2b1418;line-height:1.9;">
+
+<!-- 封面：单独生图 + v2 杂志海报式文字层合成 -->
+<div style="padding:0;"><img src="images/07/01_封面.png" style="width:100%;display:block;"/></div>
+
+<!-- 课程报头 -->
+<div style="margin:24px 20px 0;border-top:4px solid #8c2f22;padding-top:16px;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="font-size:12px;font-weight:700;letter-spacing:2px;color:#8c2f22;">第 07 课 · 一个游戏一节课</td>
+    <td style="font-size:12px;letter-spacing:1px;color:#7b6365;text-align:right;">NO. 067 / 2026.12</td>
+  </tr></table>
+</div>
+<div style="margin:18px 20px 0;">
+  <div style="font-size:28px;font-weight:900;line-height:1.35;letter-spacing:-0.5px;color:#2b1418;">5 步做一个错题本页：<br/>答错的题自己记下来，下次只练没过关的</div>
+  <div style="font-size:15px;color:#7b6365;margin-top:12px;line-height:1.7;">第 06 课把错题回顾放在结算页，关掉页面就没了。这一课把错题记进 localStorage：下次打开只练没过关的那几道，答对才移出；仍然零 API、单文件。</div>
+</div>
+<div style="margin:20px 20px 0;background:#f7e5dd;border-radius:8px;padding:14px 16px;">
+  <table style="width:100%;border-collapse:collapse;font-size:13px;color:#2b1418;">
+    <tr><td style="width:76px;font-weight:800;color:#8c2f22;">学习目标</td><td>看懂稳定题号、错题本存储与双模式队列怎么落地，避开刷新对不上与存储异常</td></tr>
+    <tr><td style="font-weight:800;color:#8c2f22;">预计耗时</td><td>15 分钟（一个浏览器＋任意 AI，不需要 npm、不需要 API key）</td></tr>
+    <tr><td style="font-weight:800;color:#8c2f22;">本期成果</td><td>3 个场景、12 道错题辨析题的可玩游戏，含本机错题本与「只练错题」模式</td></tr>
+  </table>
+</div>
+<div style="margin:20px 20px 0;height:1px;background:#e5d6ca;"></div>
+
+<!-- 先看成果 -->
+<div style="margin:26px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#8c2f22;">先看成果 · 再讲原理</div>
+  <p style="font-size:15px;margin:12px 0 14px;color:#2b1418;">前六课从四选一、句子排序、听音选句、听写填空、情景问答一路做到计时闯关，练的都是<strong>当场答对</strong>；错题回顾只在结算页看一眼，关掉页面就没了。这一课往上加一层记忆：<strong>答错（含超时）自动记进本机错题本；菜单标出每关还有几道没过关、顶部一键「只练错题」；在错题模式答对，才从本子里移出</strong>。<strong>先点开玩一遍，再往下看它怎么做出来的</strong>，比先读原理快得多。</p>
+  <div style="background:#2b1418;border-radius:10px;padding:16px 18px;">
+    <div style="font-size:12px;letter-spacing:1px;color:#ff8e70;margin-bottom:8px;">在线试玩 / 本地运行</div>
+    <div style="font-size:14px;line-height:1.9;color:#faf4ec;word-break:break-all;">https://liamlingo.github.io/one-game-one-lesson/games/07-wrong-book/<br/><br/>git clone https://github.com/liamlingo/one-game-one-lesson.git<br/>open games/07-wrong-book/index.html</div>
+  </div>
+  <img src="images/07/02_先看成果.png" style="width:calc(100% - 40px);display:block;border-radius:8px;margin:20px 20px 0;"/>
+</div>
+
+<!-- 导语 -->
+<div style="margin:28px 20px 0;border-left:5px solid #e46b4c;padding:4px 0 4px 18px;">
+  <div style="font-size:16px;line-height:1.85;color:#2b1418;">这一课想证明的不是「错题本多高级」，而是<strong>localStorage 这一格浏览器本来就有的抽屉，配上一个稳定的题号，就够让练习接着上次的进度走</strong>：不联网、不建账号、不填 key，仍然沿用「改一个 JSON 就能提 PR」的规矩。</div>
+</div>
+<div style="margin:16px 20px 0;font-size:15px;line-height:1.9;color:#2b1418;">照旧，<strong>代码、步骤、提示词、这篇文章，四样东西是同步的</strong>：文章里贴的代码就是仓库里那一行，提示词就是 <code>prompts/</code> 里那一份，五个 STEP 就是教程里的五步。改一处，其余三处一起改，你照着做才不会卡在「怎么和文章里不一样」。</div>
+
+<!-- 五步路径总览 -->
+<img src="images/07/03_五步路径.png" style="width:100%;display:block;border-radius:8px;margin:24px 0 0;"/>
+
+<!-- STEP 01 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#8c2f22;line-height:1;">01</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#7b6365;">STEP 01 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2b1418;margin-top:3px;line-height:1.4;">沿用 items[]，每题只加一个 trap，并给每题一个稳定 key</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#e5d6ca;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2b1418;">先定字段表，再改提示词，最后改引擎。第 06 课的 <code>items[]</code> 一个字段都不用删（<code>seconds</code>、<code>dialogue[]</code>、<code>question</code>、<code>options[]</code>、<code>answer</code>、<code>note</code>），只给每题加一个 <code>trap</code>（中文，点明最容易抢答哪条中途信息，≤40 字）。</p>
+  <p style="font-size:15px;margin:0 0 14px;color:#2b1418;">题号则不能沿用上一课的单局数组：<strong>拿题目对象当标识，每次 <code>fetch</code> 完 JSON 都是新对象，存进 <code>localStorage</code> 的字符串根本对不上；只存数组下标也不行，两关的第 1 题会撞车</strong>。正确做法是「关卡 id + 题号」拼一个稳定字符串，比如 <code>"02/1"</code> 表示第 2 关第 2 题；再用 <code>buildIndex()</code> 把全部关卡拍平成一个索引，两种练习模式共用。</p>
+  <div style="border-left:4px solid #e46b4c;background:#f7e5dd;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>七期关卡格式一脉相承：01 课 <code>rounds[]</code> + <code>fix</code>、02 课 <code>sentences[]</code> + <code>tokens</code>、03 课 <code>sentences[]</code> + <code>options</code>/<code>answer</code>、04 课 <code>sentences[]</code> + <code>blank</code>、05 课 <code>items[]</code> + <code>dialogue[]</code>、06 课 <code>items[]</code> + <code>seconds</code>，这一课只给 <code>items[]</code> 每题多一个 <code>trap</code>，并把题号固定成「关卡 id + 题号」。<strong>先改这张表，再改提示词，最后改引擎</strong>，顺序反了就会来回返工。</div>
+  <!-- CODE-BEGIN: 01-stable-key -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function itemKey(level, i){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return level.id + "/" + i;</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function buildIndex(list){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const map = {};</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>list.forEach(l =&gt; l.items.forEach((it, i) =&gt; {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const k = itemKey(l, i);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>map[k] = { key: k, level: l, item: it, qIndex: i };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}));</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return map;</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/07-wrong-book/index.html</div>
+<!-- CODE-END: 01-stable-key -->
+  <div style="font-size:13px;color:#7b6365;">✓ 验收：能说清「为什么错题本里存的是 <code>"02/1"</code>，而不是题目对象或数组下标」—— 刷新后对象是新的、下标会撞车，只有纯字符串对得上。</div>
+</div>
+
+<!-- STEP 02 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#8c2f22;line-height:1;">02</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#7b6365;">STEP 02 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2b1418;margin-top:3px;line-height:1.4;">用 AI 造「先说后改、干扰项都在中途」的错题题</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#e5d6ca;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2b1418;">错题本好不好用，取决于题本身有没有「值得错一次」的陷阱。所以这一课的提示词把规则写死：<strong>每题 3–4 句、每句 5–10 个词、每题必须安排一次「先说 A，后改成 B」的转折（Actually / Sorry / Instead / But）、答案不能在第一句里、三个干扰项必须来自对话中途的旧信息</strong>；再多要一个 <code>trap</code> 字段，把「最容易抢答哪句、为什么错」直接写出来，结算页的错题回顾就不用读者自己猜。下面这段就是提示词全文，整段复制给任意 AI：</p>
+  <div style="background:#fff8e8;border:1px solid #f0d79a;border-radius:10px;padding:16px 18px;font-size:13.5px;line-height:1.9;color:#3b2f18;white-space:pre-wrap;">你是英语错题辨析教练。请为一个「答错自动进错题本、只练错题模式」的游戏批量生成一关 JSON，
+场景是【在图书馆借还书并改预约】。
+
+要求：
+1. 输出严格合法的 JSON，不要 markdown 代码块，不要解释文字。
+2. 结构：{"id":"07","title":"场景名","scene":"一句场景描述",
+   "items":[{"seconds":18,"dialogue":[{"who":"角色英文名","text":"英文台词"}],
+   "question":"英文理解题","options":["选项A","选项B","选项C","选项D"],
+   "answer":0,"note":"中文大白话，点明最后哪两句连起来看才对",
+   "trap":"中文大白话，点明最容易错在中途哪条信息"}]}
+3. 一次给 4 题，同一个场景，按时间顺序推进；每题 3 到 4 句对话，两人一问一答。
+4. "seconds" 取 18 或 20：每题 3–4 句，每句 5 到 10 个词，短到能在倒计时内读完并答完。
+5. "who" 用简短英文角色名（如 Student / Librarian、Customer / Clerk），同一题里两人交替出现；
+   "text" 必须是母语者真实会说的话，不要生僻词、复杂从句或需要背景知识才能懂的梗。
+6. 核心规则（错题辨析）：每题必须设计一次「先说 A，后改成 B」的转折或补充，
+   用 Actually / Sorry / Instead / It used to be / But 这类自然说法；
+   问题问「最终定了什么 / 实际怎么做 / 哪项说法正确」，确保答案不在第一句里。
+7. "options" 给 4 个互不重复的英文短语，其中 3 个干扰项必须来自对话里真实出现过的
+   中途信息、旧时间、旧地点或旧要求，不能凭空编造；"answer" 是正确选项下标（0–3），
+   4 题下标尽量打散，不要全是同一个数字。
+8. "note" 用中文大白话点明「最后哪两句连起来看才对」，不出现语法术语，不超过 50 字；
+   "trap" 用中文大白话点明「最容易抢答成哪个中途信息、为什么错」，不超过 40 字；
+   两者都不要复述整段对话。
+9. 生成后自查：每题都能用一句话说清「错选项来自哪句、正确结论来自哪句」。</div>
+  <div style="font-size:13px;color:#7b6365;margin-top:10px;">校验：<code>python3 -m json.tool levels/07-你的主题.json</code>；再逐题确认 <code>seconds</code> 在 18–20、<code>dialogue</code> 3–4 句、<code>options</code> 4 个互不重复、<code>answer</code> 在 0–3 之间、<code>note</code> ≤50 字、<code>trap</code> ≤40 字，且答案确实不在第一句里。</div>
+  <p style="font-size:15px;margin:20px 0 8px;color:#2b1418;">生成出来的一题长这样（摘自 <code>levels/01-transit.json</code> 第 1 题，与仓库逐字一致）：</p>
+  <pre style="background:#f3e9de;border-radius:8px;padding:14px 16px;margin:10px 0 0;font-size:12.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:#2b1418;font-family:Consolas,Monaco,Menlo,monospace;">{
+  "seconds": 18,
+  "dialogue": [
+    {"who": "Traveler", "text": "Does this train go to Central?"},
+    {"who": "Driver", "text": "Line 4 does, but it's delayed today."},
+    {"who": "Driver", "text": "Take Line 6 to Market, then change."}
+  ],
+  "question": "What does the driver suggest in the end?",
+  "options": ["Line 4 to Central", "Line 6 to Market, then change", "Stay on this train", "Walk to Central"],
+  "answer": 1,
+  "note": "4 号线延误，最后改乘 6 号线到 Market 换乘。",
+  "trap": "先听到的 Central 和 Line 4 是中途信息，别停在上一句。"
+}</pre>
+  <img src="images/07/05_提示词.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+</div>
+
+<!-- STEP 03 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#8c2f22;line-height:1;">03</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#7b6365;">STEP 03 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2b1418;margin-top:3px;line-height:1.4;">错题本：读要校验、写要兜底，答错入库、错题模式答对才出库</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#e5d6ca;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2b1418;">键名 <code>ogol07.wrong</code>，值是一个字符串数组，按答错顺序排列。<code>loadWrong()</code> 要防三件事：没存过（<code>null</code>）、内容不是 JSON、存进去的不是字符串数组；<code>saveWrong()</code> 在隐私模式或禁用存储时会直接抛异常，包一层 <code>try/catch</code> 就好，失败就当本次不落盘，游戏照常能玩。<code>markWrong()</code> 先查重再写入，<code>clearWrong()</code> 只在存在时删并落盘。</p>
+  <!-- CODE-BEGIN: 02-wrong-store -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">const WRONG_KEY = "ogol07.wrong";</span><span leaf=""><br/></span><span leaf="">function loadWrong(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const raw = localStorage.getItem(WRONG_KEY);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!raw) return [];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const arr = JSON.parse(raw);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return Array.isArray(arr) ? arr.filter(x =&gt; typeof x === "string") : [];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) { return []; }</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function saveWrong(keys){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try { localStorage.setItem(WRONG_KEY, JSON.stringify(keys)); } catch (e) {}</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function markWrong(key){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!wrongKeys.includes(key)){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>wrongKeys.push(key);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>saveWrong(wrongKeys);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function clearWrong(key){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const i = wrongKeys.indexOf(key);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (i &gt; -1){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>wrongKeys.splice(i, 1);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>saveWrong(wrongKeys);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/07-wrong-book/index.html</div>
+<!-- CODE-END: 02-wrong-store -->
+  <p style="font-size:15px;margin:18px 0 12px;color:#2b1418;">再把两条规则写进同一个 <code>choose()</code> 的分支里：<strong>任意模式答错或超时 → <code>markWrong(curCard.key)</code>；只有 <code>mode === "wrong"</code> 且答对 → <code>clearWrong(curCard.key)</code></strong>。答对后立刻更新 HUD 的「错题本剩余」并给出「已从错题本移出」的反馈：</p>
+  <!-- CODE-BEGIN: 03-two-rules -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function choose(i, btn){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (answered) return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!started) beginRound();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (i === curCard.item.answer){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>stopTimer();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>answered = true;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>btn.classList.add("right");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>[...$("opts").children].forEach(b =&gt; b.disabled = true);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const gain = award();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (mode === "wrong") clearWrong(curCard.key);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>fb.className = "good";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>fb.textContent = "✓ 答对 +" + gain + " 分" +</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>(mode === "wrong" ? "，已从错题本移出。" : "。") + curCard.item.note;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("timerLbl").textContent = "本题完成 · 剩余时间不计额外分";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("hudLeft").textContent = wrongKeys.length + " 题";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>next.classList.remove("hide");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} else {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>btn.classList.add("wrong"); btn.disabled = true;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>streak = 0;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("hudStreak").textContent = 0;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!roundWrong.includes(curCard.key)) roundWrong.push(curCard.key);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>markWrong(curCard.key);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("hudLeft").textContent = wrongKeys.length + " 题";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>fb.className = "bad";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>fb.textContent = "再回看上面那两句，排除一个选项后再选；这题已记进错题本。";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/07-wrong-book/index.html</div>
+<!-- CODE-END: 03-two-rules -->
+  <div style="border-left:4px solid #e46b4c;background:#f7e5dd;padding:12px 14px;margin:16px 0;font-size:14px;line-height:1.8;"><strong>照着做：</strong>① 超时走 <code>onTimeout()</code>，和答错一样调用 <code>markWrong()</code>；② <code>stopTimer()</code> 与 <code>seqToken++</code> 照旧保留，别让上一题未播完的朗读回调串到下一题；③ 只有错题模式答对才 <code>clearWrong()</code>，完整闯关答对不动 —— 容易连蒙带猜，把「过关」限定在只练错题，规则简单也更接近「真会了」。</div>
+  <div style="font-size:13px;color:#7b6365;">✓ 验收：故意答错两题后刷新页面，控制台能看到 <code>localStorage</code> 里的 <code>["01/0","01/1"]</code>；只练错题里答对一题，再刷新只剩一题；同一题反复答错也不会出现重复记录。</div>
+</div>
+
+<!-- STEP 04 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#8c2f22;line-height:1;">04</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#7b6365;">STEP 04 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2b1418;margin-top:3px;line-height:1.4;">把全部关卡拍平成一个题卡索引</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#e5d6ca;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2b1418;"><code>buildIndex(levels)</code>（见 STEP 01 第二个函数）把 3 关 12 题拍平为 <code>index[key] = {key, level, item, qIndex}</code>，于是两种模式可以<strong>共用同一套播放引擎</strong>，只换 <code>queue</code>：</p>
+  <div style="background:#f7e5dd;border-radius:8px;padding:12px 16px;margin:0 0 14px;font-size:13.5px;line-height:1.9;color:#2b1418;">
+    · 完整闯关：<code>queue = l.items.map((it, i) =&gt; ({ key: itemKey(l, i), level: l, item: it, qIndex: i }))</code><br/>
+    · 只练错题：<code>queue = loadWrong().filter(k =&gt; index[k]).map(k =&gt; index[k])</code>
+  </div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2b1418;"><code>filter(k =&gt; index[k])</code> 是防脏数据的一层保险：关卡被删或题号变了，旧记录里对不上的 key 直接跳过，不会让页面崩掉。<code>startRound()</code> / <code>beginRound()</code> / <code>finish()</code> 完全不改，读的都是 <code>queue[qIdx]</code>。</p>
+  <div style="font-size:13px;color:#7b6365;">✓ 验收：在错题本里手动塞一条不存在的 key（如 <code>"99/9"</code>），菜单题数不计它、「只练错题」也不会崩；把 <code>levels/index.json</code> 删掉一行，页面仍能打开并回退正常。</div>
+  <img src="images/07/04_关键代码.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+</div>
+
+<!-- STEP 05 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#8c2f22;line-height:1;">05</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#7b6365;">STEP 05 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2b1418;margin-top:3px;line-height:1.4;">结算页一键「只练错题」，然后双模式验收</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#e5d6ca;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2b1418;">结算页先读一次 <code>loadWrong()</code>：还有错题就亮出「只练错题 →」按钮，一点 <code>startWrongMode()</code> 直接开练；清零了就显示「错题本已清零」。菜单顶部横幅同步显示题数与按钮（0 题时按钮禁用），每关卡片标出「错题 N 题」。这是把第 06 期那条体验 Issue「结算页加错题重练」真正落了地。</p>
+  <div style="border-left:4px solid #e46b4c;background:#f7e5dd;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>想看完整 3 关，在仓库根目录跑 <code>python3 -m http.server 8899</code>，再打开 <code>http://127.0.0.1:8899/games/07-wrong-book/</code>；双击 <code>index.html</code> 会走内置一关，也能演示完整闭环。跨设备或隐私模式下 <code>localStorage</code> 可能不可用：读写都包 <code>try/catch</code>，失败就当错题为空，游戏照常能玩。</div>
+  <div style="font-size:13px;color:#7b6365;">✓ 验收：故意答错两题 → 刷新页面，错题数和关卡徽章还在；点「只练错题」只跑那两题；答对一题立刻移出，再刷新剩一题；全对后结算页显示「错题本已清零」 —— 四样齐了再提 PR。</div>
+</div>
+
+<!-- 做法参考：引用这个 -->
+<div style="margin:32px 20px 0;background:#f7e5dd;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#8c2f22;">做法参考 · 本期代码框怎么排的</div>
+  <p style="font-size:14.5px;margin:10px 0 0;color:#2b1418;line-height:1.9;">上面三个代码区用的是 <strong>mdnice 编辑器的代码块结构</strong>：<code>&lt;pre data-tool="mdnice编辑器"&gt;</code> 加 <code>&lt;code&gt;</code>，左上角 mac 红黄绿三圆点是一张公共 SVG 背景图，不是 CSS 画出来的。关键是「必须是编辑器认识的 <code>&lt;pre&gt;&lt;code&gt;</code>」—— 用普通段落拼出来的深色框只是看起来像，复制、换行、缩进都会出问题。<br/>这个做法参考了这篇：<a href="https://mp.weixin.qq.com/s/q9UjF53OG0rQVQu92UOKlQ" style="color:#8c2f22;">公众号文章（mdnice 代码块实例）</a><br/><span style="font-size:13px;color:#7b6365;word-break:break-all;">https://mp.weixin.qq.com/s/q9UjF53OG0rQVQu92UOKlQ</span></p>
+</div>
+
+<!-- 动手任务 -->
+<div style="margin:32px 20px 0;background:#f7e5dd;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#8c2f22;">动手任务 · 改一处就能提 PR</div>
+  <p style="font-size:15px;margin:10px 0 0;color:#2b1418;line-height:1.9;">最小可合并的改动只有两处：<strong>用 STEP 02 的提示词生成 4 道图书馆借还错题，存成 <code>levels/04-library.json</code></strong>（<code>id</code> 改 <code>"04"</code>、<code>title</code> 改「图书馆借还」、<code>scene</code> 改成一句场景描述，逐题核对 <code>seconds</code>、<code>dialogue</code> 3–4 句、选项 4 个、<code>answer</code> 0–3、<code>note</code> ≤50 字、<code>trap</code> ≤40 字）；再<strong>在 <code>levels/index.json</code> 的 <code>files</code> 数组末尾加一行</strong>。<code>index.html</code> 一行都不用动。改数据，不改引擎。</p>
+  <img src="images/07/06_提交PR.png" style="width:100%;display:block;border-radius:8px;margin:20px 0 0;"/>
+</div>
+
+<!-- 常见坑 -->
+<div style="margin:32px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#8c2f22;">常见坑 · 来自真实测试</div>
+  <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;">
+    <tr style="border-bottom:1px solid #e5d6ca;"><td style="padding:11px 0;width:44%;font-weight:700;color:#2b1418;vertical-align:top;">拿题目对象当题号</td><td style="padding:11px 0;color:#2b1418;">每次 <code>fetch</code> JSON 都是新对象，存进 <code>localStorage</code> 的字符串对不上；用 <code>level.id + "/" + i</code> 拼稳定 key（STEP 01）</td></tr>
+    <tr style="border-bottom:1px solid #e5d6ca;"><td style="padding:11px 0;font-weight:700;color:#2b1418;vertical-align:top;">两关第 1 题撞车</td><td style="padding:11px 0;color:#2b1418;">只用数组下标当 key 会跨关重复，必须带上关卡 id</td></tr>
+    <tr style="border-bottom:1px solid #e5d6ca;"><td style="padding:11px 0;font-weight:700;color:#2b1418;vertical-align:top;">刷新后错题本清空</td><td style="padding:11px 0;color:#2b1418;">只 <code>push</code> 了内存数组、忘了 <code>saveWrong()</code>；Playwright 实测抓到过漏存这一处</td></tr>
+    <tr style="border-bottom:1px solid #e5d6ca;"><td style="padding:11px 0;font-weight:700;color:#2b1418;vertical-align:top;">隐私模式下报存储错</td><td style="padding:11px 0;color:#2b1418;"><code>localStorage</code> 可能被禁用或直接抛异常；读写都包 <code>try/catch</code>，失败当空数组继续玩（STEP 03）</td></tr>
+    <tr style="border-bottom:1px solid #e5d6ca;"><td style="padding:11px 0;font-weight:700;color:#2b1418;vertical-align:top;">完整闯关蒙对就清错题</td><td style="padding:11px 0;color:#2b1418;">只有「只练错题」模式答对才 <code>clearWrong()</code>；完整闯关答对不动，规则更接近「真会了」</td></tr>
+    <tr style="border-bottom:1px solid #e5d6ca;"><td style="padding:11px 0;font-weight:700;color:#2b1418;vertical-align:top;">旧错题记录拖垮页面</td><td style="padding:11px 0;color:#2b1418;">关卡删了或题号变了，旧 key 找不到题；用 <code>filter(k =&gt; index[k])</code> 跳过（STEP 04）</td></tr>
+    <tr><td style="padding:11px 0;font-weight:700;color:#2b1418;vertical-align:top;">双击只看到内置一关</td><td style="padding:11px 0;color:#2b1418;">浏览器在 <code>file://</code> 下禁止 <code>fetch</code> 本地 JSON，属正常；开 Pages 或本地 http server 就能加载全部关卡</td></tr>
+  </table>
+</div>
+
+<!-- 本期 good first issue -->
+<div style="margin:28px 20px 0;font-size:14px;line-height:1.9;color:#2b1418;">
+  想上手但不知道改啥：<strong>12 个第 07 期 good first issue</strong> 已经铺好（<code>docs/GOOD-FIRST-ISSUES.md</code> 的「第 07 期」区），分错题关卡、校对、体验三类，前 6 条只改或只加一个 JSON 文件。挑一个认领，不用在评论区占坑，直接提 PR 就行；报 bug、提想法也有现成模板。被合并的关卡会写进下一期并署上你的 GitHub ID。
+</div>
+
+<!-- 下期预告 -->
+<div style="margin:28px 20px 0;border-top:1px solid #e5d6ca;padding-top:18px;font-size:15px;line-height:1.9;color:#2b1418;">
+  <strong>下一课：</strong>08 · 练习小结与「本周练了多少」：把每次得分、答对数、错题数记成本机周报，打开就能看见这周哪几关进步了、哪几题还卡着；仍然零 API、单文件，讲怎么让数据自己说话。想优先看哪块，去仓库的 Idea Issue 说一声。
+</div>
+
+<!-- 引导三件套 -->
+<div style="margin:30px 20px 0;background:#2b1418;border-radius:12px;padding:20px 22px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#ff8e70;margin-bottom:12px;">一起把这个系列做下去</div>
+  <div style="font-size:14.5px;line-height:2;color:#faf4ec;">
+    ① 这篇如果省了你一点时间，<strong>点赞 / 在看</strong>，让我知道这类教程值得继续做。<br/>
+    ② <strong>关注本号</strong>，第 08 课讲练习小结与「本周练了多少」，不追更也不会错过。<br/>
+    ③ 更想看你做的：<strong>把自己的页面 / 关卡提交到 GitHub</strong> —— github.com/liamlingo/one-game-one-lesson，改一个 JSON 就能提 PR（见 <code>CONTRIBUTING.md</code>）；不知道改啥就从 <code>docs/GOOD-FIRST-ISSUES.md</code> 挑一个，报 bug 或提想法也有现成模板。被合并的会署上你的 GitHub ID。
+  </div>
+  <div style="font-size:12px;color:#c3a4a4;margin-top:14px;line-height:1.8;">源码、教程、提示词全部直接公开，不需要关注、回复关键词或转发截图。</div>
+</div>
+
+<!-- 好物推荐（广告）区块由 render-product-reco.js 注入到免责之前 -->
+
+<!-- 好物推荐（广告） -->
+<div style="margin:26px 20px 0;padding:18px 18px 16px;border-radius:10px;background:#faf4ec;border-top:3px solid #8c2f22;">
+  <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#2b1418;margin-bottom:10px;">广告 · 好物推荐</div>
+  <div style="font-size:15px;font-weight:800;line-height:1.6;color:#1a2a33;margin-bottom:10px;">把反复错的句子顺手抄进活页本，抽一页就能随时重背</div>
+  <div style="font-size:14px;line-height:1.75;color:#3d525e;"><strong style="color:#2b1418;">活页错题本</strong> — 这一课用错题本模式练错过的题，手边放一本活页错题本能把反复错的句子抄下来，随时抽页重背、按科目分册，按需自取。</div>
+  <div style="margin-top:14px;padding:14px;border:1px dashed #8c2f22;border-radius:8px;text-align:center;font-size:13px;color:#2b1418;">
+    【此处插入微信小店商品卡：活页错题本】
+  </div>
+  <div style="font-size:11px;color:#8a9aa4;margin-top:10px;line-height:1.6;">按需自取，不构成购买建议；请确认橱窗商品与描述一致，商品信息以橱窗页面为准。</div>
+</div>
+
+<!-- 免责 -->
+<div style="margin:24px 20px 40px;font-size:12px;color:#7b6365;line-height:1.8;">
+  本文含广告标识的推荐区块，按需自取，不构成购买建议。代码与内容均以 MIT 许可证公开，可带走、可修改、可商用。
+</div>
+
+</body></html>
