@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>第 15 课 · 对话接龙 Dialogue Relay</title>
+<style>
+:root{
+  --bg:#f5f1e8; --ink:#122b25; --sub:#5d736c;
+  --deep:#102a24; --deep2:#194036;
+  --gold:#f2b84b; --coral:#e8836b; --line:#e0d8c7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  line-height:1.65}
+.wrap{max-width:840px;margin:0 auto;padding:0 16px 56px}
+header{background:var(--deep);color:#f7f3ea;padding:22px 0 18px}
+header .wrap{padding-bottom:0}
+.kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--gold)}
+h1{font-size:23px;margin:6px 0 4px;letter-spacing:-.3px}
+.sub{font-size:13px;color:#bdd2ca;margin:0}
+.tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.tab{border:1px solid #3d6a5d;background:transparent;color:#d8e6e0;
+  border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer}
+.tab.on{background:var(--gold);border-color:var(--gold);color:#122b25;font-weight:800}
+.hud{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 12px}
+.pill{background:#fff;border:1px solid var(--line);border-radius:8px;
+  padding:8px 12px;font-size:13px;color:var(--sub)}
+.pill b{color:var(--ink);font-size:15px;margin-left:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{border:0;border-radius:8px;padding:9px 14px;font-size:13.5px;cursor:pointer;
+  background:var(--deep);color:#fff;font-weight:700}
+.btn.alt{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--sub);
+  font-size:12px;padding:7px 10px;font-weight:600}
+.chat{background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:16px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:88%;padding:10px 14px;border-radius:12px;font-size:14.5px;line-height:1.6}
+.bubble.a{align-self:flex-start;background:#eef5f1;color:var(--ink)}
+.bubble.b{align-self:flex-end;background:var(--deep);color:#f7f3ea}
+.bubble .who{display:block;font-size:10.5px;font-weight:800;letter-spacing:1px;
+  opacity:.65;margin-bottom:3px}
+.ask{background:#fff7e6;border:1px solid var(--gold);border-radius:12px;
+  padding:13px 15px;margin:14px 0 10px;font-size:15px;font-weight:700}
+.ask .lab{font-size:11px;color:#9a6b16;letter-spacing:1px;margin-bottom:4px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+  border-radius:10px;padding:13px 14px;font:inherit;font-size:14.5px;color:var(--ink);
+  cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.opt:hover{border-color:var(--gold)}
+.opt .key{flex:0 0 24px;height:24px;border-radius:6px;background:#eef5f1;
+  color:var(--deep);font-size:12px;font-weight:800;display:flex;align-items:center;
+  justify-content:center}
+.opt.good{border-color:#4aa884;background:#eefaf4}
+.opt.bad{border-color:var(--coral);background:#fff3f0}
+.opt.good .key{background:#4aa884;color:#fff}
+.opt.bad .key{background:var(--coral);color:#fff}
+.tip{margin-top:14px;background:#fff;border:1px solid var(--line);
+  border-left:4px solid var(--gold);border-radius:8px;padding:11px 14px;
+  font-size:13.5px;min-height:44px}
+.tip.good{border-left-color:#4aa884}
+.tip.bad{border-left-color:var(--coral)}
+.result{margin-top:16px;background:var(--deep);color:#f7f3ea;border-radius:12px;
+  padding:18px 20px;display:none}
+.result.show{display:block}
+.result h2{font-size:19px;margin:0 0 8px;color:var(--gold)}
+.result p{font-size:14px;color:#d6e3dd;margin:5px 0}
+.result .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.result .btn.alt{background:#f7f3ea;border-color:#f7f3ea;color:#122b25}
+.foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--sub);line-height:1.85}
+.foot code{background:#e9e2d3;padding:1px 5px;border-radius:4px;color:var(--deep)}
+@media(max-width:480px){h1{font-size:20px}.bubble,.opt{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">一个游戏一节课 · 第 15 课</div>
+    <h1>对话接龙 · Dialogue Relay</h1>
+    <p class="sub">给上一句挑最得体的下一句：语法都对，但只有一句接得顺。</p>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="hud">
+    <div class="pill">场景<b id="hName">—</b></div>
+    <div class="pill">接龙<b id="hStep">0 / 5</b></div>
+    <div class="pill">连对<b id="hStreak">0</b></div>
+    <div class="pill">失误<b id="hMiss">0</b></div>
+    <div class="pill">用时<b id="hSec">0.0s</b></div>
+    <div class="pill">本关最佳<b id="hBest">—</b></div>
+  </div>
+  <div class="bar">
+    <button class="btn alt" id="btnRetry">重练本场景</button>
+    <button class="btn ghost" id="btnWipe">清空最佳</button>
+  </div>
+  <div class="chat" id="chat"></div>
+  <div class="ask" id="askBox"></div>
+  <div class="opts" id="opts"></div>
+  <div class="tip" id="tip">读懂上一句在问什么、在什么场合说，再挑下一句。选错不要紧，会告诉你为什么那句接不上。</div>
+  <div class="result" id="result">
+    <h2 id="resTitle">接完了！</h2>
+    <p id="resStat"></p>
+    <p id="resLine"></p>
+    <div class="row">
+      <button class="btn" id="btnNext">下一场景 →</button>
+      <button class="btn alt" id="btnAgain">再练一次</button>
+    </div>
+  </div>
+  <div class="foot">
+    单文件、零 API，最佳只存在本机 <code>ogol15.best</code>。源码与教程：
+    <a href="https://github.com/liamlingo/one-game-one-lesson" target="_blank">one-game-one-lesson</a>。
+  </div>
+</div>
+<script>
+const SCENES = [
+  {
+    name: "咖啡店加单",
+    start: "Hi, could I get a large black coffee, please?",
+    turns: [
+      {
+        ask: "Hi, could I get a large black coffee, please?",
+        options: [
+          "Sure. Would you like it for here or to go?",
+          "Yes, I am.",
+          "No, I don't like coffee.",
+          "It costs five dollars."
+        ],
+        answer: 0,
+        why: "先接住点单，再问堂食还是外带，是店员最自然的下一句",
+        reasons: [
+          "",
+          "上一句不是一般疑问句，不能用 Yes, I am 接",
+          "顾客刚点了咖啡，这句自相矛盾",
+          "还没确认堂食外带就报价格，顺序跳了"
+        ]
+      },
+      {
+        ask: "To go, please.",
+        options: [
+          "Great. Anything else to go with that?",
+          "Here or to go?",
+          "Sorry, we are closed.",
+          "What is your name?"
+        ],
+        answer: 0,
+        why: "顾客答了外带，店员顺势问要不要加点别的",
+        reasons: [
+          "",
+          "顾客已经说了 To go，再问一遍是没听",
+          "正在接单却说打烊，前后矛盾",
+          "点单流程里先确认餐品，不是先问名字"
+        ]
+      },
+      {
+        ask: "Yes, could I add a croissant?",
+        options: [
+          "Of course. That'll be one coffee and one croissant.",
+          "Sorry, we only sell tea.",
+          "I'll wait by the window.",
+          "See you tomorrow."
+        ],
+        answer: 0,
+        why: "答应加单并复述两样东西，让顾客确认没错",
+        reasons: [
+          "",
+          "刚接了咖啡订单，说只卖茶自相矛盾",
+          "等餐的是顾客，不是店员",
+          "对话还在进行，直接道别接不上"
+        ]
+      },
+      {
+        ask: "Thanks. How long will it take?",
+        options: [
+          "About three minutes. I'll call your name.",
+          "It's on the second floor.",
+          "You're welcome, bye.",
+          "Do you have cash?"
+        ],
+        answer: 0,
+        why: "问的是等多久，先给时间再说怎么取餐",
+        reasons: [
+          "",
+          "问的是时间，答楼层是答非所问",
+          "只道别没回答等多久",
+          "还没到结账取餐，跳到付款太突兀"
+        ]
+      },
+      {
+        ask: "Great, I'll wait over there.",
+        options: [
+          "No problem — I'll let you know when it's ready.",
+          "Please order again from the start.",
+          "Sorry, we don't have a menu.",
+          "What time is it now?"
+        ],
+        answer: 0,
+        why: "顾客说去等着，店员答应好了会叫人，自然收尾",
+        reasons: [
+          "",
+          "订单已经记下了，不用从头再点",
+          "顾客已经点完，提菜单接不上",
+          "与「我过去等」没有关系"
+        ]
+      }
+    ]
+  },
+  {
+    name: "酒店入住",
+    start: "Hi, I have a reservation under the name Lin.",
+    turns: [
+      {
+        ask: "Hi, I have a reservation under the name Lin.",
+        options: [
+          "Let me check... yes, a room for two nights, right?",
+          "Do you have a reservation?",
+          "What is your name?",
+          "Here is your key."
+        ],
+        answer: 0,
+        why: "查到预订后复述核对，再往下走入住流程",
+        reasons: [
+          "",
+          "顾客刚说了有预订，再问一遍是没听",
+          "顾客刚报了姓 Lin，再问名字多余",
+          "没核对证件和天数就给房卡，跳步了"
+        ]
+      },
+      {
+        ask: "Yes, two nights. Is breakfast included?",
+        options: [
+          "Yes, it's included from 7 to 10 in the morning.",
+          "The elevator is on your left.",
+          "Sorry, we only have rooms for one night.",
+          "Please sign your name here."
+        ],
+        answer: 0,
+        why: "正面回答含不含早餐，并顺手补上供应时间",
+        reasons: [
+          "",
+          "问早餐答电梯，答非所问",
+          "顾客已确认两晚，这句推翻前文",
+          "签名是下一步，还没回答早餐问题"
+        ]
+      },
+      {
+        ask: "Great. Could I get a quiet room?",
+        options: [
+          "Of course. I'll put you on the top floor away from the lift.",
+          "Would you like tea or coffee?",
+          "The lift is on your left.",
+          "Here is your breakfast ticket."
+        ],
+        answer: 0,
+        why: "答应安静房，并说明怎么安排，把「安静」落实了",
+        reasons: [
+          "",
+          "没回应安静房的需求就岔开话题",
+          "只说电梯位置，没回答能不能换房",
+          "早餐前面已确认，此时递早餐券跳步"
+        ]
+      },
+      {
+        ask: "That sounds perfect. What time is check-out?",
+        options: [
+          "Check-out is at 12 noon, and you can leave your bags after that.",
+          "Check-in starts at 3 p.m.",
+          "It's on the second floor.",
+          "Do you have a credit card?"
+        ],
+        answer: 0,
+        why: "直接答退房时间，再补一句行李寄存，很贴合入住场景",
+        reasons: [
+          "",
+          "问退房答入住，搞反了",
+          "问时间答楼层，答非所问",
+          "此时改问付款方式，话题跳了"
+        ]
+      },
+      {
+        ask: "Thanks. One more thing — is there Wi-Fi in the room?",
+        options: [
+          "Yes, the password is on the card in your room.",
+          "Wi-Fi is down today.",
+          "Room 402 is on the fourth floor.",
+          "Breakfast ends at ten."
+        ],
+        answer: 0,
+        why: "答有 Wi-Fi，并告诉去哪找密码，一句说清",
+        reasons: [
+          "",
+          "入住时没提断网，凭空添故障信息",
+          "问 Wi-Fi 答房号位置，答非所问",
+          "早餐时间刚才已说过，且和 Wi-Fi 无关"
+        ]
+      }
+    ]
+  },
+  {
+    name: "约医生改期",
+    start: "Hello, I'd like to reschedule my appointment with Dr. Chen.",
+    turns: [
+      {
+        ask: "Hello, I'd like to reschedule my appointment with Dr. Chen.",
+        options: [
+          "Certainly. May I have your appointment date and name?",
+          "Dr. Chen is in surgery now.",
+          "What seems to be the problem?",
+          "Your appointment is confirmed."
+        ],
+        answer: 0,
+        why: "先接下改期请求，再要原预约信息来查档",
+        reasons: [
+          "",
+          "只说医生在做手术，没接改期这件事",
+          "问病情跳过了查预约，顺序不对",
+          "你说要改期，它却说原预约已确认，矛盾"
+        ]
+      },
+      {
+        ask: "It was on Tuesday at 2 p.m., under the name Lin.",
+        options: [
+          "I found it. Would next Thursday at 10 a.m. work for you?",
+          "Tuesday at 2 p.m. is fine.",
+          "Please pay the fee first.",
+          "Dr. Chen doesn't take calls."
+        ],
+        answer: 0,
+        why: "查到原预约后给一个新时段，并征求意见",
+        reasons: [
+          "",
+          "顾客正是要改掉周二两点，这句等于没改",
+          "没给新时间就先收费，流程跳了",
+          "双方正在通话，这句自相矛盾"
+        ]
+      },
+      {
+        ask: "Thursday morning is a bit tight. Do you have anything later?",
+        options: [
+          "How about Thursday at 3:30 p.m.?",
+          "We only have Tuesday at 2 p.m.",
+          "Then I'll cancel your appointment.",
+          "Please call back next week."
+        ],
+        answer: 0,
+        why: "顺着「上午紧、要晚点」给同日下午的时段",
+        reasons: [
+          "",
+          "又推回顾客本来要改掉的周二两点",
+          "顾客只是想换时间，直接取消过度反应",
+          "手上有时段却不给，把人打发走"
+        ]
+      },
+      {
+        ask: "3:30 works. Can I still bring my test results?",
+        options: [
+          "Yes, please bring them — Dr. Chen will review them.",
+          "No, we never look at test results.",
+          "The clinic closes at 5 p.m.",
+          "Your appointment is at 10 a.m."
+        ],
+        answer: 0,
+        why: "肯定带报告，并说明医生会看，回答完整",
+        reasons: [
+          "",
+          "诊所拒看检查报告，不合常理也接不上",
+          "问能不能带报告，答营业时间",
+          "刚定的是 3:30，这句把时间改错了"
+        ]
+      },
+      {
+        ask: "Got it. Thanks for your help.",
+        options: [
+          "You're welcome. See you Thursday at 3:30.",
+          "Please hold, I'll transfer you.",
+          "I'm sorry, I didn't catch that.",
+          "Do you need a receipt now?"
+        ],
+        answer: 0,
+        why: "回应道谢并复述最终时间，干净收尾",
+        reasons: [
+          "",
+          "事情已办完，再转接别人接不上",
+          "对方明明在道谢，说没听清矛盾",
+          "改期场景不问收据，话题跳了"
+        ]
+      }
+    ]
+  }
+];
+
+const $ = id => document.getElementById(id);
+const BEST_KEY = "ogol15.best";
+let si = 0, chat = [], step = 0, miss = 0, streak = 0;
+let bestStreak = 0, started = 0, done = false, picked = -1;
+let wipeArm = 0, wipeTimer = null;
+
+function fmtBest(b){
+  return b ? b.miss + " 失误 · " + b.sec.toFixed(1) + "s" : "—";
+}
+function loadBest(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(BEST_KEY) || "{}");
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+    const out = {};
+    for (const k of Object.keys(raw)){
+      const v = raw[k], n = Number(k);
+      if (!/^\d+$/.test(k) || n < 0 || n >= SCENES.length) continue;
+      if (!v || typeof v !== "object") continue;
+      const sec = v.sec, m = v.miss, bs = v.bestStreak;
+      if (typeof sec !== "number" || !isFinite(sec) || sec < 0 || sec > 3600) continue;
+      if (!Number.isInteger(m) || m < 0 || !Number.isInteger(bs) || bs < 0) continue;
+      out[k] = { sec: Math.round(sec * 10) / 10, miss: m, bestStreak: bs };
+    }
+    return out;
+  } catch (e) { return {}; }
+}
+function saveBest(b){
+  try {
+    localStorage.setItem(BEST_KEY, JSON.stringify(b));
+    return true;
+  } catch (e) { return false; }
+}
+function better(a, b){
+  if (!b) return true;
+  if (a.miss !== b.miss) return a.miss < b.miss;
+  return a.sec < b.sec;
+}
+function secNow(){
+  return started ? (Date.now() - started) / 1000 : 0;
+}
+function startClock(){
+  if (!started) started = Date.now();
+}
+function setTip(text, kind){
+  const el = $("tip");
+  el.textContent = text;
+  el.className = "tip" + (kind ? " " + kind : "");
+}
+function pick(k){
+  if (done) return;
+  startClock();
+  const scene = SCENES[si], turn = scene.turns[step];
+  const chosen = turn.options[k], ok = k === turn.answer;
+  picked = k;
+  if (ok){
+    chat.push({ who: "B", text: chosen });
+    step++;
+    picked = -1;
+    streak++;
+    if (streak > bestStreak) bestStreak = streak;
+    if (step >= scene.turns.length){
+      finish();
+      return;
+    }
+    setTip("接得顺：" + turn.why, "good");
+  } else {
+    miss++;
+    streak = 0;
+    setTip("这句接不上：" + turn.reasons[k] + "。再挑一句。", "bad");
+  }
+  render();
+}
+function finish(){
+  done = true;
+  const sec = Math.round(secNow() * 10) / 10;
+  const all = loadBest(), key = String(si);
+  const rec = { sec: sec, miss: miss, bestStreak: bestStreak };
+  const isBest = better(rec, all[key]);
+  let saved = true;
+  if (isBest){ all[key] = rec; saved = saveBest(all); }
+  $("resTitle").textContent = "接完了 · " + SCENES[si].name;
+  $("resStat").textContent = "用时 " + sec.toFixed(1) + " 秒，失误 " + miss +
+                             " 次，最长连对 " + bestStreak + " 句。" +
+                             (isBest ? (saved ? "刷新了本关最佳。" : "刷新了成绩，但本机存不了，刷新会丢。") : "未超过本关最佳。");
+  $("resLine").textContent = "这一场景的 5 句靠的是「顺着上一句问什么、别跳步、别自相矛盾」接起来的。";
+  $("result").classList.add("show");
+  $("btnNext").textContent = "下一场景：" + SCENES[(si + 1) % SCENES.length].name + " →";
+  setTip("这一场景接完了，看下面结算。", "good");
+  render();
+}
+function startRound(next){
+  if (next) si = (si + 1) % SCENES.length;
+  chat = [{ who: "A", text: SCENES[si].start }];
+  step = 0; miss = 0; streak = 0; bestStreak = 0;
+  started = 0; done = false; picked = -1;
+  $("result").classList.remove("show");
+  setTip("读懂上一句在问什么、在什么场合说，再挑下一句。选错不要紧，会告诉你为什么那句接不上。");
+  render();
+}
+function render(){
+  const scene = SCENES[si];
+  const shown = done ? chat : chat.slice(0, -1);
+  $("chat").innerHTML = shown.map(m =>
+    '<div class="bubble ' + m.who + '"><span class="who">' +
+    (m.who === "A" ? "对方" : "我") + '</span>' + m.text + '</div>').join("");
+  if (done){
+    $("askBox").style.display = "none";
+    $("opts").innerHTML = "";
+  } else {
+    const turn = scene.turns[step];
+    $("askBox").style.display = "block";
+    $("askBox").innerHTML = '<div class="lab">上一句 · 该你接</div>' + turn.ask;
+    $("opts").innerHTML = turn.options.map((t, k) => {
+      let cls = "opt";
+      if (picked === k) cls += (k === turn.answer ? " good" : " bad");
+      return '<button class="' + cls + '" data-k="' + k + '">' +
+             '<span class="key">' + "ABCD"[k] + '</span><span>' + t + '</span></button>';
+    }).join("");
+  }
+  const best = loadBest()[String(si)];
+  $("hName").textContent = scene.name;
+  $("hStep").textContent = step + " / " + scene.turns.length;
+  $("hStreak").textContent = String(streak);
+  $("hMiss").textContent = String(miss);
+  $("hSec").textContent = secNow().toFixed(1) + "s";
+  $("hBest").textContent = fmtBest(best);
+  $("btnRetry").disabled = done;
+  $("tabs").innerHTML = SCENES.map((s, k) =>
+    '<button class="tab' + (k === si ? " on" : "") + '" data-si="' + k + '">' +
+    (k + 1) + ' · ' + s.name + '</button>').join("");
+}
+function bind(){
+  $("tabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-si]");
+    if (!b) return;
+    si = Number(b.dataset.si);
+    startRound(false);
+  });
+  $("opts").addEventListener("click", e => {
+    const b = e.target.closest("[data-k]");
+    if (b) pick(Number(b.dataset.k));
+  });
+  $("btnRetry").addEventListener("click", () => {
+    startRound(false);
+    setTip("已重练本场景，计时和失误归零，最佳成绩保留。");
+  });
+  $("btnNext").addEventListener("click", () => startRound(true));
+  $("btnAgain").addEventListener("click", () => startRound(false));
+  $("btnWipe").addEventListener("click", () => {
+    if (!wipeArm){
+      wipeArm = 1;
+      $("btnWipe").textContent = "再点一次确认清空";
+      clearTimeout(wipeTimer);
+      wipeTimer = setTimeout(() => {
+        wipeArm = 0; $("btnWipe").textContent = "清空最佳";
+      }, 3000);
+      return;
+    }
+    wipeArm = 0; clearTimeout(wipeTimer);
+    $("btnWipe").textContent = "清空最佳";
+    saveBest({});
+    startRound(false);
+    setTip("本关最佳已清空，重新练一遍吧。");
+  });
+}
+bind();
+startRound(false);
+setInterval(() => { if (!done && started) $("hSec").textContent = secNow().toFixed(1) + "s"; }, 100);
+</script>
+</body>
+</html>

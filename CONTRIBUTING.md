@@ -9,9 +9,9 @@
 | 加一个新关卡 / 新场景 | 改当期 `games/0N-xxx/levels/` → 见下方「提关卡」 |
 | 发现题目有误、游戏有 bug | [报 bug 模板](.github/ISSUE_TEMPLATE/bug.yml) |
 | 想看下一期做什么 | [想法模板](.github/ISSUE_TEMPLATE/idea.yml) |
-| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01–14 期十四个区） |
+| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01–15 期十五个区） |
 
-**先选当期目录**，十四期格式不一样：
+**先选当期目录**，十五期格式不一样：
 
 | 期 | 游戏目录 | 关卡字段 | 提示词 | 教程 |
 |---|---|---|---|---|
@@ -29,6 +29,7 @@
 | 12 | `games/12-daily-question/` | 无关卡 JSON：题池 `POOL[]`（`id`/`tag`/`prompt`/`options`/`answer`/`note`）+ 本机打卡本 `ogol12.log`（日期 → `{qid,pick,ok,at}`） | [12-生成每日一题.md](prompts/12-生成每日一题.md) | [12-教程.md](docs/12-教程.md) |
 | 13 | `games/13-pair-match/` | 无关卡 JSON：三关题库 `LEVELS[]`（`name` + `pairs[]` 8 对 `[英文, 中文]`）+ 本机最佳 `ogol13.best`（关卡号 → `{sec, miss}`） | [13-生成配对题.md](prompts/13-生成配对题.md) | [13-教程.md](docs/13-教程.md) |
 | 14 | `games/14-sentence-queue/` | 无关卡 JSON：三关 `LEVELS[]`（`id`/`title`/`scene` + `lines[]` 6 句 `{id,link,role,en,zh,why}`）+ 本机最佳 `ogol14.best`（关卡号 → `{sec, miss}`） | [14-生成对话排队题.md](prompts/14-生成对话排队题.md) | [14-教程.md](docs/14-教程.md) |
+| 15 | `games/15-dialogue-relay/` | 无关卡 JSON：三场景 `SCENES[]`（`name`/`start`/`turns[]` 5 轮，每轮 `ask`/`options[]`/`answer`/`why`/`reasons[]`）+ 本机最佳 `ogol15.best`（场景号 → `{sec, miss, bestStreak}`） | [15-生成对话接龙.md](prompts/15-生成对话接龙.md) | [15-教程.md](docs/15-教程.md) |
 
 ## 提关卡（最常见的 PR）
 
@@ -349,6 +350,18 @@
 - 本机最佳 `ogol14.best`：键 `01`–`09`，值 `{sec, miss}`（`sec` 0–36000、`miss` 0–999 整数）；先比失误、失误一样再比用时；读回逐条校验，坏数据当空。
 - 用 [14 号提示词](prompts/14-生成对话排队题.md) 让 AI 再出一关，核对 `link` 前缀与 `en` 一致、六句之间没有换着站也通顺的歧义位置，再在 `LEVELS` 里加一个 `{ id, title, scene, lines }`。
 
+### 对话接龙题库与最佳格式（第 15 期 · 对话接龙）
+
+```json
+{"name":"咖啡店加单","start":"Hi, could I get a large black coffee, please?","turns":[{"ask":"Hi, could I get a large black coffee, please?","options":["Sure. Would you like it for here or to go?","Yes, I am.","No, I don't like coffee.","It costs five dollars."],"answer":0,"why":"先接住点单，再问堂食还是外带","reasons":["","上一句不是一般疑问句，不能用 Yes, I am 接","顾客刚点了咖啡，这句自相矛盾","还没确认堂食外带就报价格，顺序跳了"]}]}
+```
+
+- 一个场景一个对象：`name`（页签中文名，2–5 字）+ `start`（开场第一句）+ `turns`（恰好 5 轮）。每轮 6 个字段：`ask`（上一句）、`options`（4 个候选）、`answer`（正确下标 0–3）、`why`（正确理由，≤30 字）、`reasons`（4 条错因，正确那条留空字符串）。
+- 4 个候选必须语法全对；3 个错项各用不同错法（答非所问、自相矛盾、跳步、重复提问、语气不合场合），不许拿语法错凑数。把 4 个候选分别接在 `ask` 后面读一遍，只能有 `answer` 那一句自然。
+- 加一关：在 `SCENES` 末尾追加 `{ name, start, turns: [...] }`，页签、轮次总数、结算都会跟着变；场景号就是数组下标（0 起），`ogol15.best` 按这个号存——想插在中间，记得提醒老记录里后面几关的最佳会错位。
+- 本机最佳 `ogol15.best`：`{ "0": { "sec": 23.4, "miss": 1, "bestStreak": 4 } }`。`sec` 0–3600 保留一位小数，`miss`/`bestStreak` 非负整数；先比 `miss` 少，再比 `sec` 短。读回来逐条校验，坏 JSON / 非对象 / 越界键 / 超范围值一律当空。
+- 用 [15 号提示词](prompts/15-生成对话接龙.md) 让 AI 出一整个新场景：把主题换成你的，输出严格合法的 JSON 对象；拿回来核对 `turns` 是否 5 轮、`reasons` 是否和 `options` 一一对上，再整段贴进 `SCENES` 末尾。
+
 ### 内容底线
 
 - 场景要具体（「酒店入住」优于「日常对话」），句子要真能用。
@@ -359,7 +372,7 @@
 
 - [ ] `python3 -m json.tool levels/你的文件.json` 能通过（JSON 合法）
 - [ ] 当期 `levels/index.json` 里登记了文件名
-- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；06 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句且每句 5–10 词、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；07 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且答案不在第一句里、确有「先说后改」、`trap` ≤40 字；08 期额外：逐题确认 `prompt` ≤24 字、`options` 4 个互不重复、`answer` 在 0–3 之间并打散、`note` ≤40 字、`tag` 只有 2 个字且至少覆盖 2 个；09 期额外：用关卡工坊打开导出的 JSON 校验计数全过（示例 16 / 16、4 题 28 / 28），`title` ≤10 字、`scene` ≤18 字、`prompt` ≤40 字、选项互不重复且 ≤60 字符、`tag` ≤4 字、`note` ≤50 字，并点「试玩这关」答一遍；11 期额外：新徽章只用 7 个统计字段之一 + 一个整数 `goal`，`id` 不重复，`name` 2–4 字、`desc` ≤14 字；改完打开页面确认能亮、刷新还在、顶部计数跟着变；换题则 4 个选项互不重复、`answer` 0–3 且 `note` ≤50 字；12 期额外：`prompt` 正好一处 `____` 且 ≤14 词、`tag` 在那 5 个里、`options` 4 个互不重复、`answer` 0–3、`note` ≤26 字；改完打开页面确认今天已锁、刷新还在、`ogol12.log` 只有今天一格、08 周报今天多 1 题；14 期额外：`link` 与 `en` 开头逐字一致、`why` ≤26 汉字且不含「第 N 句」、`role` 在 8 类里、六句无歧义可互换；改完打开页面确认待排池 6 句、能入队微调、排错标红讲理由、排对写进 `ogol14.best`；13 期额外：`pairs` 恰好 8 对、每对 `[英文, 中文]` 两条非空字符串、英文 ≤32 字符且是整句、中文 ≤14 汉字、同关没有两对能互换、同一开头句式 ≤2 对；改完打开页面确认 8 对都能配、清台结算出现、重开能重新洗牌、`ogol13.best` 记下 `{sec, miss}`
+- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；06 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句且每句 5–10 词、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；07 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且答案不在第一句里、确有「先说后改」、`trap` ≤40 字；08 期额外：逐题确认 `prompt` ≤24 字、`options` 4 个互不重复、`answer` 在 0–3 之间并打散、`note` ≤40 字、`tag` 只有 2 个字且至少覆盖 2 个；09 期额外：用关卡工坊打开导出的 JSON 校验计数全过（示例 16 / 16、4 题 28 / 28），`title` ≤10 字、`scene` ≤18 字、`prompt` ≤40 字、选项互不重复且 ≤60 字符、`tag` ≤4 字、`note` ≤50 字，并点「试玩这关」答一遍；11 期额外：新徽章只用 7 个统计字段之一 + 一个整数 `goal`，`id` 不重复，`name` 2–4 字、`desc` ≤14 字；改完打开页面确认能亮、刷新还在、顶部计数跟着变；换题则 4 个选项互不重复、`answer` 0–3 且 `note` ≤50 字；12 期额外：`prompt` 正好一处 `____` 且 ≤14 词、`tag` 在那 5 个里、`options` 4 个互不重复、`answer` 0–3、`note` ≤26 字；改完打开页面确认今天已锁、刷新还在、`ogol12.log` 只有今天一格、08 周报今天多 1 题；14 期额外：`link` 与 `en` 开头逐字一致、`why` ≤26 汉字且不含「第 N 句」、`role` 在 8 类里、六句无歧义可互换；改完打开页面确认待排池 6 句、能入队微调、排错标红讲理由、排对写进 `ogol14.best`；13 期额外：`pairs` 恰好 8 对、每对 `[英文, 中文]` 两条非空字符串、英文 ≤32 字符且是整句、中文 ≤14 汉字、同关没有两对能互换、同一开头句式 ≤2 对；改完打开页面确认 8 对都能配、清台结算出现、重开能重新洗牌、`ogol13.best` 记下 `{sec, miss}`；15 期额外：`turns` 恰好 5 轮、`options` 恰好 4 个且都是语法正确的英文整句、`answer` 0–3、`reasons` 恰好 4 条且只有 `answer` 那条为空、每句 ≤70 字符、只有 `answer` 能自然接上 `ask`；改完打开页面确认答错不推进且给出 `reasons[k]`、答对才追加进 `chat`、通关结算出现、`ogol15.best` 记下 `{sec, miss, bestStreak}`
 - [ ] 双击 `index.html`，关卡出现在列表里，能选、能答、能看结算
 - [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词；05 期：`note` ≤50 字、答案下标打散、干扰项来自对话中途信息；06 期：`note` ≤50 字、答案下标打散、倒计时内读得完；07 期：`note` ≤50 字、`trap` ≤40 字、答案下标打散、3 个干扰项均来自中途信息；08 期：`note` ≤40 字、`tag` 2 字、答案下标打散、选项互不重复；09 期：`note` ≤50 字、`tag` ≤4 字、答案下标打散、选项互不重复、导出前试玩一遍；11 期：`goal` 1–12、`prog` 只读快照不改数据、解锁后刷新仍亮、脏名单只留合法 id、清空要连点两下
 
