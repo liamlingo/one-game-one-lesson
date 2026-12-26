@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Practice Summary · 练习小结与本周打卡</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px 16px 60px;background:#f6f2fa;color:#1c1229;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:720px;margin:0 auto}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:3px;color:#7a4bd0}
+  .head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .step{font-size:12px;font-weight:800;letter-spacing:2px;color:#5b2ea6}
+  .scene{font-size:14px;color:#6f6480}
+  h1{font-size:30px;font-weight:900;margin:8px 0 4px;letter-spacing:-.5px}
+  .sub{font-size:14px;color:#6f6480;margin-bottom:22px}
+  .weekbar{background:#1c1229;border-radius:12px;padding:16px 18px;color:#f6f2fa;margin-bottom:16px;
+           display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .weekbar .stat{font-size:13px;line-height:1.45}
+  .weekbar .stat b{display:block;font-size:22px;color:#ffd166;line-height:1.25}
+  .weekbar .stat b.cy{color:#79d5e8}
+  .weekbar .stat small{font-size:11px;color:#b3a7c7}
+  .weekbtn{margin-left:auto;background:#ffd166;color:#1c1229;border:0;border-radius:999px;
+           padding:10px 18px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit}
+  .lv{background:#fffdf9;border:1px solid #e3d9ef;border-radius:12px;padding:16px 18px;margin-bottom:12px;cursor:pointer;transition:.15s}
+  .lv:hover{border-color:#7a4bd0;transform:translateY(-2px)}
+  .lv .no{font-size:11px;font-weight:800;letter-spacing:2px;color:#7a4bd0}
+  .lv .nm{font-size:19px;font-weight:800;margin-top:2px}
+  .lv .sc{font-size:13px;color:#6f6480;margin-top:4px}
+  .lv .best{font-size:12px;font-weight:700;color:#5b2ea6;margin-top:4px}
+  .lv .badge{display:inline-block;margin-left:8px;background:#efe5fb;color:#5b2ea6;border-radius:999px;padding:1px 8px;font-size:11px}
+  .card{background:#fffdf9;border:1px solid #e3d9ef;border-radius:14px;padding:20px;margin-top:16px}
+  .hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+       background:#1c1229;border-radius:10px;padding:12px 16px;color:#f6f2fa;margin-bottom:14px}
+  .hud .item{font-size:13px;line-height:1.5}
+  .hud .item b{display:block;font-size:20px;color:#ffd166;line-height:1.25}
+  .hud .item b.cy{color:#79d5e8}
+  .hud .item small{font-size:11px;color:#b3a7c7}
+  .question{font-size:17px;font-weight:800;margin:0 0 6px;line-height:1.6}
+  .qtag{display:inline-block;background:#efe5fb;color:#5b2ea6;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:700;margin-bottom:12px}
+  .opt{display:block;width:100%;text-align:left;background:#fffdf9;border:1.5px solid #dcd0ea;border-radius:10px;padding:11px 14px;margin:8px 0;
+       font-size:14.5px;font-family:inherit;color:#1c1229;cursor:pointer;transition:.12s;line-height:1.55}
+  .opt:hover:not(:disabled){border-color:#7a4bd0;background:#f7f1fe}
+  .opt.wrong{background:#fde6e3;border-color:#d1603f;color:#9a3120;cursor:not-allowed}
+  .opt.right{background:#e6f4ec;border-color:#2f7a5a;color:#2f7a5a;cursor:not-allowed}
+  #fb{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14px;display:none}
+  #fb.good{background:#e6f4ec;color:#24634a;display:block}
+  #fb.bad{background:#fde6e3;color:#9a3120;display:block}
+  button.pri{background:#5b2ea6;color:#fff;font-family:inherit;font-size:14px;font-weight:700;border:0;border-radius:8px;padding:10px 18px;cursor:pointer;margin:4px 6px 4px 0}
+  button.pri.alt{background:#ffd166;color:#1c1229}
+  button.link{background:none;border:0;color:#7a4bd0;font-family:inherit;font-size:12px;cursor:pointer;text-decoration:underline;padding:0;margin-top:14px}
+  .foot{font-size:12px;color:#8d829f;margin-top:18px;line-height:1.8}
+  .hide{display:none}
+  /* 周报面板 */
+  .whead{font-size:11px;font-weight:800;letter-spacing:2px;color:#7a4bd0}
+  .wtitle{font-size:20px;font-weight:900;margin:4px 0 14px}
+  .wstats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  .wstat{flex:1;min-width:120px;background:#f3ecfb;border-radius:10px;padding:10px 12px}
+  .wstat b{display:block;font-size:22px;line-height:1.25;color:#5b2ea6}
+  .wstat small{font-size:11px;color:#6f6480}
+  .bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding:0 2px;margin:6px 0 4px}
+  .bcol{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+  .bval{font-size:11px;color:#6f6480;line-height:1.2;margin-bottom:2px;min-height:14px}
+  .bar{width:100%;background:#cdb9ea;border-radius:6px 6px 2px 2px;min-height:2px;transition:height .3s}
+  .bcol.today .bar{background:#7a4bd0}
+  .bcol.today .blbl{font-weight:900;color:#1c1229}
+  .blbl{font-size:11px;color:#8d829f;margin-top:5px}
+  .wweak{font-size:13px;color:#4b3f5e;line-height:1.9;background:#f7f1fe;border-radius:10px;padding:10px 14px;margin-top:12px}
+  .wweak b{color:#5b2ea6}
+  .wnote{font-size:12px;color:#8d829f;margin-top:8px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">ONE GAME ONE LESSON · 第 08 课</div>
+  <h1>Practice Summary</h1>
+  <div class="sub">每答完一题，自动记一笔「今天练了几题、对了几题」。本周练了多少、打卡几天、哪类还弱，打开就看到——全存在本机，不联网、不登录。</div>
+
+  <div id="menu">
+    <div class="weekbar" id="weekbar"></div>
+    <div id="lvlist"></div>
+    <div id="weekPanel"></div>
+    <button class="link hide" id="clearLog">清空本机练习记录</button>
+    <div class="foot" id="loadnote"></div>
+  </div>
+
+  <div id="game" class="hide">
+    <div class="card">
+      <div class="hud">
+        <div class="item">进度<b id="hudStep">1 / 4</b><small>本组题目</small></div>
+        <div class="item">答对<b class="cy" id="hudRight">0</b><small>本组</small></div>
+        <div class="item">本周<b id="hudWeek">0</b><small>已练题数</small></div>
+        <div class="item">打卡<b class="cy" id="hudDays">0</b><small>本周天数</small></div>
+      </div>
+      <div class="head"><span class="step" id="step"></span><span class="scene" id="scene"></span></div>
+      <div style="margin-top:14px"><span class="qtag" id="qtag"></span></div>
+      <div class="question" id="question"></div>
+      <div id="opts"></div>
+      <div id="fb"></div>
+      <button class="pri hide" id="next">下一题 →</button>
+    </div>
+  </div>
+
+  <div id="result" class="hide">
+    <div class="card">
+      <div class="kicker">结算 · 本组完成</div>
+      <h1 id="score" style="font-size:26px"></h1>
+      <div id="bestnote" style="font-size:14px;color:#6f6480;margin:8px 0 14px"></div>
+      <button class="pri" id="replay">再来一局 ↻</button>
+      <button class="pri" id="again">返回关卡列表</button>
+    </div>
+    <div class="card" id="resultWeek"></div>
+  </div>
+</div>
+
+<script>
+/* ===== 内置一关：保证 file:// 双击也能玩、也能演示周报 ===== */
+const FALLBACK = [{
+  id: "00", title: "内置样例", scene: "先练两句看看周报",
+  items: [
+    {
+      prompt: "想说你这边做完了，接下来做接口",
+      options: ["I'm done with my part. Next up is the API.", "I finish my part yesterday, now do API.", "My part is finished already, then I will doing the API.", "I have finish my part, next I do API."],
+      answer: 0,
+      tag: "进度",
+      note: "Next up is… 最自然；别说 will doing。"
+    },
+    {
+      prompt: "想问对方现在卡在哪一步",
+      options: ["Where you are stuck?", "Where are you stuck?", "Where do you blocked?", "What place are you stucked?"],
+      answer: 1,
+      tag: "卡点",
+      note: "stuck / blocked 用过去分词；Where 后倒装 are you。"
+    }
+  ]
+}];
+
+/* ===== ① 本地日期 key 与本周 7 天：不用 toISOString，避免时区差一天 ===== */
+function dayKey(d){
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return y + "-" + m + "-" + day;
+}
+function weekDays(base){
+  const d = new Date(base.getFullYear(), base.getMonth(), base.getDate());
+  const offset = (d.getDay() + 6) % 7; // 周一当一周第一天
+  d.setDate(d.getDate() - offset);
+  const out = [];
+  for (let i = 0; i < 7; i++){
+    out.push(new Date(d.getFullYear(), d.getMonth(), d.getDate() + i));
+  }
+  return out;
+}
+
+/* ===== ② 练习记录：读要校验、写要兜底，一天一格 ===== */
+const LOG_KEY = "ogol08.log";
+function emptyDay(){ return { total: 0, right: 0, tags: {} }; }
+function loadLog(){
+  try {
+    const raw = localStorage.getItem(LOG_KEY);
+    if (!raw) return {};
+    const obj = JSON.parse(raw);
+    return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+  } catch (e) { return {}; }
+}
+function saveLog(log){
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); } catch (e) {}
+}
+function record(item, ok){
+  const log = loadLog();
+  const k = dayKey(new Date());
+  if (!log[k]) log[k] = emptyDay();
+  const day = log[k];
+  day.total++;
+  if (ok) day.right++;
+  day.tags = day.tags || {};
+  const t = item.tag || "其他";
+  if (!day.tags[t]) day.tags[t] = { total: 0, right: 0 };
+  day.tags[t].total++;
+  if (ok) day.tags[t].right++;
+  saveLog(log);
+}
+
+/* ===== ③ 本周汇总：题数、正确率、打卡天数、连续天数、薄弱场景 ===== */
+function summarize(log, now){
+  now = now || new Date();
+  const ds = weekDays(now);
+  const keys = ds.map(dayKey);
+  const todayKey = dayKey(now);
+  const s = { total: 0, right: 0, days: 0, streak: 0, today: 0, tags: {}, bars: [] };
+  keys.forEach((k, i) => {
+    const d = log[k] || emptyDay();
+    s.total += d.total;
+    s.right += d.right;
+    if (d.total > 0) s.days++;
+    if (k === todayKey) s.today = d.total;
+    s.bars.push({
+      key: k, total: d.total, right: d.right, today: k === todayKey,
+      lbl: "一二三四五六日".charAt(i)
+    });
+    Object.keys(d.tags || {}).forEach(t => {
+      if (!s.tags[t]) s.tags[t] = { total: 0, right: 0 };
+      s.tags[t].total += d.tags[t].total;
+      s.tags[t].right += d.tags[t].right;
+    });
+  });
+  // 连续打卡：今天练了从今天数，今天还没练从昨天数
+  let p = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (!(log[dayKey(p)] && log[dayKey(p)].total > 0)) p.setDate(p.getDate() - 1);
+  while (log[dayKey(p)] && log[dayKey(p)].total > 0){
+    s.streak++;
+    p.setDate(p.getDate() - 1);
+  }
+  s.rate = s.total ? Math.round(s.right / s.total * 100) : 0;
+  s.weak = Object.keys(s.tags)
+    .filter(t => s.tags[t].total > 0)
+    .map(t => ({ tag: t, total: s.tags[t].total, rate: Math.round(s.tags[t].right / s.tags[t].total * 100) }))
+    .sort((a, b) => a.rate - b.rate)
+    .slice(0, 2);
+  return s;
+}
+
+/* ===== ④ 渲染周报面板：7 根柱子 + 4 个数字 + 薄弱场景 ===== */
+function renderWeek(el, s){
+  const max = Math.max(1, ...s.bars.map(b => b.total));
+  const bars = s.bars.map(b =>
+    '<div class="bcol' + (b.today ? " today" : "") + '">' +
+      '<div class="bval">' + (b.total || "") + '</div>' +
+      '<div class="bar" style="height:' + (b.total ? Math.max(6, Math.round(b.total / max * 88)) : 2) + 'px"></div>' +
+      '<div class="blbl">' + b.lbl + '</div>' +
+    '</div>').join("");
+  const weak = s.weak.length
+    ? s.weak.map(w => "<b>" + w.tag + "</b>（" + w.total + " 题，正确率 " + w.rate + "%）").join("、")
+    : "暂无数据";
+  el.innerHTML =
+    '<div class="whead">THIS WEEK · 本周小结</div>' +
+    '<div class="wtitle">本周练了 ' + s.total + ' 题，正确率 ' + s.rate + '%</div>' +
+    '<div class="wstats">' +
+      '<div class="wstat"><b>' + s.total + '</b><small>本周题数</small></div>' +
+      '<div class="wstat"><b>' + s.rate + '%</b><small>本周正确率</small></div>' +
+      '<div class="wstat"><b>' + s.days + ' / 7</b><small>本周打卡</small></div>' +
+      '<div class="wstat"><b>' + s.streak + ' 天</b><small>连续打卡</small></div>' +
+    '</div>' +
+    '<div class="bars">' + bars + '</div>' +
+    '<div class="wweak">最该补的：' + weak + '</div>' +
+    '<div class="wnote">数据只存在这台设备的浏览器里（localStorage），换设备不同步、清缓存会丢；日期按本机日历，周一算一周的开始。</div>';
+}
+
+/* ===== 状态与 DOM ===== */
+let levels = [], lv = null, qIdx = 0, answered = false, roundRight = 0;
+const $ = id => document.getElementById(id);
+const fb = $("fb"), next = $("next");
+
+function renderMenu(){
+  const log = loadLog();
+  const s = summarize(log);
+  $("weekbar").innerHTML =
+    '<div class="stat">本周已练<b>' + s.total + ' 题</b><small>其中今天 ' + s.today + ' 题</small></div>' +
+    '<div class="stat">本周正确率<b class="cy">' + s.rate + '%</b><small>' + s.right + ' / ' + s.total + ' 对</small></div>' +
+    '<div class="stat">已打卡<b>' + s.days + ' / 7 天</b><small>连续 ' + s.streak + ' 天</small></div>' +
+    '<button class="weekbtn" id="goWeek">看本周小结 ↓</button>';
+  $("goWeek").onclick = () => {
+    $("weekPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  $("weekPanel").innerHTML = '<div class="card">' + '<div id="wp"></div>' + '</div>';
+  renderWeek($("wp"), s);
+  $("clearLog").classList.toggle("hide", s.total === 0 && Object.keys(log).length === 0);
+  $("lvlist").innerHTML = "";
+  levels.forEach((l, i) => {
+    const d = document.createElement("div"); d.className = "lv";
+    const no = document.createElement("div"); no.className = "no"; no.textContent = "LEVEL " + String(i + 1).padStart(2, "0");
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = l.title;
+    const sc = document.createElement("div"); sc.className = "sc"; sc.textContent = l.scene + " · " + l.items.length + " 题";
+    const tags = [...new Set(l.items.map(it => it.tag))].join(" / ");
+    const bt = document.createElement("div"); bt.className = "best";
+    bt.textContent = "本关标签：" + tags;
+    d.append(no, nm, sc, bt);
+    d.onclick = () => startLevel(l);
+    $("lvlist").appendChild(d);
+  });
+}
+
+function startLevel(l){
+  lv = l;
+  qIdx = 0; answered = false; roundRight = 0;
+  $("menu").classList.add("hide"); $("result").classList.add("hide"); $("game").classList.remove("hide");
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = lv.items[qIdx];
+  answered = false;
+  const s = summarize(loadLog());
+  $("step").textContent = "第 " + (qIdx + 1) + " / " + lv.items.length + " 题";
+  $("scene").textContent = lv.scene;
+  $("hudStep").textContent = (qIdx + 1) + " / " + lv.items.length;
+  $("hudRight").textContent = roundRight;
+  $("hudWeek").textContent = s.total;
+  $("hudDays").textContent = s.days;
+  $("qtag").textContent = "# " + q.tag;
+  $("question").textContent = q.prompt;
+  $("opts").innerHTML = "";
+  q.options.forEach((o, i) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = o;
+    b.onclick = () => choose(i, b);
+    $("opts").appendChild(b);
+  });
+  fb.className = ""; fb.style.display = "none"; next.classList.add("hide");
+}
+
+function choose(i, btn){
+  if (answered) return;
+  answered = true;
+  const q = lv.items[qIdx];
+  const ok = i === q.answer;
+  record(q, ok);
+  [...$("opts").children].forEach(b => b.disabled = true);
+  if (ok) {
+    roundRight++;
+    btn.classList.add("right");
+    fb.className = "good";
+    fb.textContent = "✓ 答对，已记入今天。" + q.note;
+  } else {
+    btn.classList.add("wrong");
+    $("opts").children[q.answer].classList.add("right");
+    fb.className = "bad";
+    fb.textContent = "× 已记入今天。" + q.note;
+  }
+  const s = summarize(loadLog());
+  $("hudRight").textContent = roundRight;
+  $("hudWeek").textContent = s.total;
+  $("hudDays").textContent = s.days;
+  next.classList.remove("hide");
+}
+
+function finish(){
+  $("game").classList.add("hide"); $("result").classList.remove("hide");
+  const s = summarize(loadLog());
+  $("score").textContent = "本组答对 " + roundRight + " / " + lv.items.length + " 题";
+  $("bestnote").textContent = "本组已记入今天；看看它把本周数据推到了多少 ↓";
+  renderWeek($("resultWeek"), s);
+}
+
+next.onclick = () => { qIdx++; if (qIdx >= lv.items.length) finish(); else renderQuestion(); };
+$("replay").onclick = () => startLevel(lv);
+$("again").onclick = () => { $("result").classList.add("hide"); $("menu").classList.remove("hide"); renderMenu(); };
+$("clearLog").onclick = () => {
+  if (!confirm("清空这台设备上的全部练习记录？清后本周小结归零，不能恢复。")) return;
+  try { localStorage.removeItem(LOG_KEY); } catch (e) {}
+  renderMenu();
+};
+
+/* ===== 启动：http 下读 levels/，file:// 回退内置一关 ===== */
+(async () => {
+  let files = ["01-standup.json", "02-reschedule.json", "03-smalltalk.json"];
+  try {
+    const r = await fetch("levels/index.json");
+    if (r.ok) files = (await r.json()).files;
+  } catch (e) { /* file:// 下 fetch 被拦，忽略 */ }
+  const out = [];
+  for (const f of files) {
+    try {
+      const r = await fetch("levels/" + f);
+      if (r.ok) {
+        const d = await r.json();
+        if (d && Array.isArray(d.items)) out.push(d);
+      }
+    } catch (e) {}
+  }
+  levels = out.length ? out : FALLBACK;
+  $("loadnote").textContent = levels === FALLBACK
+    ? "当前是双击模式：file:// 下读不到 levels/，只显示内置一关。开 Pages 或本地 http server 可加载全部关卡。"
+    : "已加载 " + levels.length + " 个关卡，共 " + levels.reduce((n, l) => n + l.items.length, 0) + " 题。";
+  renderMenu();
+})();
+</script>
+</body>
+</html>

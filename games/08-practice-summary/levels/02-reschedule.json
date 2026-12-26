@@ -1,0 +1,55 @@
+{
+  "id": "02",
+  "title": "改期与确认",
+  "scene": "约好的会冲突了，怎么说",
+  "items": [
+    {
+      "prompt": "想说明天不行，改到周四",
+      "options": [
+        "Tomorrow doesn't work for me — can we move it to Thursday?",
+        "Tomorrow I not free, change to Thursday.",
+        "Tomorrow is not OK for me, move to Thursday please.",
+        "Can we change tomorrow to Thursday?"
+      ],
+      "answer": 0,
+      "tag": "改期",
+      "note": "doesn't work for me 婉转；move it to… 改期常用。"
+    },
+    {
+      "prompt": "想确认时间是不是定在上午十点",
+      "options": [
+        "Is the time ten morning?",
+        "Confirm the time is ten o'clock AM?",
+        "Just to confirm — is it at 10 a.m.?",
+        "I confirm the time at 10?"
+      ],
+      "answer": 2,
+      "tag": "确认",
+      "note": "Just to confirm — is it…? 别用原形 confirm。"
+    },
+    {
+      "prompt": "想婉拒并建议改约下周",
+      "options": [
+        "I'm busy these days, next week?",
+        "I'm swamped this week — could we push it to next week?",
+        "I have many things, can change next week?",
+        "I'm not available this week, next week better."
+      ],
+      "answer": 1,
+      "tag": "婉拒",
+      "note": "swamped 是忙；push it to next week 改期口语常用。"
+    },
+    {
+      "prompt": "想请对方会前提醒你一下",
+      "options": [
+        "Remind me at that time.",
+        "You remind me when time comes.",
+        "Give me a reminder that time.",
+        "Can you send me a reminder before the meeting?"
+      ],
+      "answer": 3,
+      "tag": "改期",
+      "note": "send me a reminder before… 最完整自然。"
+    }
+  ]
+}

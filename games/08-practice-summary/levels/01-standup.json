@@ -1,0 +1,55 @@
+{
+  "id": "01",
+  "title": "站会发言",
+  "scene": "每天 10 点同步，4 句常用",
+  "items": [
+    {
+      "prompt": "想说你这边做完了，接下来做接口",
+      "options": [
+        "I'm done with my part. Next up is the API.",
+        "I finish my part yesterday, now do API.",
+        "My part is finished already, then I will doing the API.",
+        "I have finish my part, next I do API."
+      ],
+      "answer": 0,
+      "tag": "进度",
+      "note": "Next up is… 最自然；别说 will doing。"
+    },
+    {
+      "prompt": "想问对方现在卡在哪一步",
+      "options": [
+        "Where you are stuck?",
+        "Where are you stuck?",
+        "Where do you blocked?",
+        "What place are you stucked?"
+      ],
+      "answer": 1,
+      "tag": "卡点",
+      "note": "stuck / blocked 用过去分词；Where 后倒装 are you。"
+    },
+    {
+      "prompt": "主动说这个我来接手",
+      "options": [
+        "I can take it after.",
+        "Let me to pick this up.",
+        "I'll take this one.",
+        "I will receive this one."
+      ],
+      "answer": 2,
+      "tag": "接手",
+      "note": "接手说 take this one，不说 receive。"
+    },
+    {
+      "prompt": "想说这条先别动，等确认再继续",
+      "options": [
+        "Don't touch this one, wait to confirm.",
+        "Hold on this, wait confirm.",
+        "Let's keep this one, wait the confirm.",
+        "Let's hold off on this one until we confirm."
+      ],
+      "answer": 3,
+      "tag": "确认",
+      "note": "hold off on… until… 最自然；hold on 是「别挂电话」。"
+    }
+  ]
+}

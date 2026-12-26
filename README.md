@@ -113,6 +113,18 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 错题辨析题提示词 | `prompts/07-生成错题辨析题.md` |
 | 公众号文章 | `articles/07-公众号文章.html` |
 
+## 第八期：Practice Summary · 练习小结与本周打卡
+
+每答完一题自动记一笔「今天练了几题、对了几题、哪类题」，本周小结打开就能看：本周题数、正确率、打卡 N/7 天、连续打卡、7 根柱子和最该补的薄弱场景。日期按本机日历（周一算一周开始），记录只存本机 `localStorage`，仍然零 API、单文件。
+
+| 内容 | 位置 |
+|---|---|
+| 游戏本体（单文件） | `games/08-practice-summary/index.html` |
+| 关卡数据（PR 主要改这里） | `games/08-practice-summary/levels/*.json` |
+| 图文教程 | `docs/08-教程.md` |
+| 练习小结题提示词 | `prompts/08-生成练习小结题.md` |
+| 公众号文章 | `articles/08-公众号文章.html` |
+
 ## 目录结构
 
 ```
@@ -128,11 +140,12 @@ one-game-one-lesson/
 │   ├── 04-dictation-fill/    # 第 04 期：听写填空
 │   ├── 05-dialogue-quiz/     # 第 05 期：情景问答
 │   ├── 06-timed-challenge/   # 第 06 期：计时闯关
-│   └── 07-wrong-book/        # 第 07 期：错题本与只练错题
+│   ├── 07-wrong-book/        # 第 07 期：错题本与只练错题
+│   └── 08-practice-summary/  # 第 08 期：练习小结与本周打卡
 │       ├── index.html        # 双击即玩
 │       └── levels/           # 关卡 JSON + index.json 清单
 ├── docs/
-│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md
+│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md
 │   ├── SYNC.md              # 四件套同步契约与发布清单
 │   └── GOOD-FIRST-ISSUES.md
 ├── prompts/                 # 读者整段复制的提示词原文（各期一份）
@@ -143,7 +156,7 @@ one-game-one-lesson/
 
 ## 怎么参与
 
-1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（七期格式不同，见 CONTRIBUTING）。
+1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（八期格式不同，见 CONTRIBUTING）。
 2. **报 bug / 提想法**：用 Issue 模板，[选一个 `good first issue`](docs/GOOD-FIRST-ISSUES.md) 也行。
 3. 被合并的关卡会写进下一期文章，并署上你的 GitHub ID。
 

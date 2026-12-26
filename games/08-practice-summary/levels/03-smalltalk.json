@@ -1,0 +1,55 @@
+{
+  "id": "03",
+  "title": "电梯寒暄",
+  "scene": "30 秒，不尴尬",
+  "items": [
+    {
+      "prompt": "电梯里遇到不太熟的同事，想寒暄一句",
+      "options": [
+        "Morning! How's your week going so far?",
+        "Hi, are you fine in this week?",
+        "Hello, how do you do your week?",
+        "Morning, what is your week?"
+      ],
+      "answer": 0,
+      "tag": "开场",
+      "note": "How's your week going so far? 轻松自然。"
+    },
+    {
+      "prompt": "对方说「很忙」，想接住并回应",
+      "options": [
+        "Busy is good.",
+        "I am busy too every day.",
+        "Same here — lots of meetings this week?",
+        "Me too busy, and you?"
+      ],
+      "answer": 2,
+      "tag": "回应",
+      "note": "Same here 加一个具体追问，比空泛附和更能接话。"
+    },
+    {
+      "prompt": "对方说周末要去爬山，想礼貌回应",
+      "options": [
+        "That sounds like very good.",
+        "Nice! That sounds like a solid plan.",
+        "It is interesting for you.",
+        "Oh you like climb mountain?"
+      ],
+      "answer": 1,
+      "tag": "回应",
+      "note": "That sounds like a solid plan 是自然的口语认可。"
+    },
+    {
+      "prompt": "电梯到了，想自然收尾",
+      "options": [
+        "OK, I go now, bye.",
+        "Good luck to you, goodbye.",
+        "We finish, see you.",
+        "Anyway, good to chat — have a good one!"
+      ],
+      "answer": 3,
+      "tag": "收尾",
+      "note": "have a good one 是轻松收尾；别说 We finish。"
+    }
+  ]
+}
