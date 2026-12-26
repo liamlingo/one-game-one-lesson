@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Sentence Queue · 句子排队</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px 16px 60px;background:#f0edf8;color:#221a3d;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:860px;margin:0 auto}
+  .kicker{font-family:Consolas,Monaco,Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:3px;color:#7a4ea8}
+  h1{font-size:34px;font-weight:900;margin:8px 0 4px;letter-spacing:-.8px;line-height:1.25}
+  h1 em{font-style:normal;background:linear-gradient(transparent 62%,#ffb394 62%)}
+  .sub{font-size:14px;color:#5d5478;margin:0 0 20px;line-height:1.75}
+
+  .topbar{background:#1b1636;border-radius:12px;padding:14px 18px;color:#f4f0ff;margin-bottom:14px;
+          display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .topbar .stat{font-size:12px;line-height:1.45;color:#b4a8d4}
+  .topbar .stat b{display:block;font-size:20px;color:#ff9b73;line-height:1.3;font-variant-numeric:tabular-nums}
+  .topbar .stat b.cy{color:#8ed8f8;font-size:14px;line-height:1.9;font-weight:700}
+  .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:0;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;
+       background:#e6e0f5;color:#221a3d;transition:.12s}
+  .btn:hover:not(:disabled){filter:brightness(1.03)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.pri{background:#ff9b73;color:#2a1208}
+  .btn.pri:hover:not(:disabled){background:#ffad8c}
+  .btn.sm{background:#332a5c;color:#f4f0ff}
+  .btn.sm:hover:not(:disabled){background:#453a78}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{border:1px solid #d2cae8;background:#fff;color:#4a3f6b;border-radius:999px;padding:6px 14px;font-size:13px;
+       font-weight:700;cursor:pointer;font-family:inherit;transition:.12s}
+  .tab:hover{border-color:#7a4ea8;color:#3a1f5c}
+  .tab.on{background:#7a4ea8;border-color:#7a4ea8;color:#fff}
+
+  .bar{height:6px;background:#ded7ef;border-radius:999px;overflow:hidden;margin-bottom:12px}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,#7a4ea8,#ff9b73);border-radius:999px;transition:width .25s}
+
+  .toast{background:#fff;border:1px solid #ddd5ef;border-left:4px solid #ff9b73;border-radius:10px;padding:10px 15px;
+         font-size:13.5px;line-height:1.7;margin-bottom:14px;color:#3b305c}
+  .toast.info{border-left-color:#7a4ea8}
+
+  .panel{background:#faf8ff;border:1px solid #dfd8f0;border-radius:14px;padding:12px;margin-bottom:12px}
+  .phead{display:flex;align-items:center;gap:8px;margin:0 2px 10px;font-size:11px;font-weight:800;letter-spacing:2.5px;color:#7a4ea8}
+  .phead span{margin-left:auto;font-size:11px;letter-spacing:0;font-weight:600;color:#8a7fa8}
+  .stack{display:flex;flex-direction:column;gap:8px}
+  .card{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;text-align:left;
+        background:#fff;border:1.5px solid #d7cfe9;border-radius:11px;padding:9px 12px;
+        font-family:inherit;font-size:14.5px;line-height:1.5;color:#221a3d;cursor:pointer;transition:.12s}
+  .card:hover:not(.used){border-color:#9b73c8;transform:translateY(-1px);box-shadow:0 3px 10px rgba(40,20,80,.08)}
+  .card.used{opacity:.42;background:#f1edfa;cursor:default}
+  .card.hint{border-color:#ff9b73;background:#fff4ee;box-shadow:0 0 0 3px rgba(255,155,115,.32)}
+  .chip{flex:0 0 auto;font-family:Consolas,Monaco,Menlo,monospace;font-size:11px;font-weight:700;
+        background:#efe8fd;color:#6b3fa0;border-radius:6px;padding:2px 7px;white-space:nowrap}
+  .card.hint .chip{background:#ffd9c7;color:#8a3c15}
+  .txt{flex:1 1 auto;min-width:0;word-break:break-word}
+  .txt b{color:#7a4ea8;background:#f4ecff;border-radius:4px;padding:0 3px}
+
+  .slot{display:flex;align-items:center;gap:8px;min-height:48px;background:#fff;border:1.5px dashed #cfc5e8;
+        border-radius:11px;padding:8px 10px;font-size:13px;color:#a395c2}
+  .slot.filled{border-style:solid;border-color:#b9a9e0;color:#221a3d}
+  .slot .no{flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:#efe8fd;color:#6b3fa0;
+            font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+  .slot.ok{border-color:#4fb89b;background:#eaf9f4}
+  .slot.ok .no{background:#4fb89b;color:#fff}
+  .slot.bad{border-color:#d9533b;background:#fde8e3}
+  .slot.bad .no{background:#d9533b;color:#fff}
+  .sbtns{flex:0 0 auto;display:flex;gap:4px}
+  .mini{border:1px solid #d7cfe9;background:#f7f3ff;color:#4a3f6b;border-radius:7px;padding:3px 8px;
+        font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1.4}
+  .mini:hover:not(:disabled){background:#ebe2ff}
+  .mini:disabled{opacity:.35;cursor:not-allowed}
+
+  .rowacts{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 0}
+  .explain{background:#1b1636;border-radius:14px;padding:18px 20px;margin-top:14px;color:#f4f0ff}
+  .ekicker{font-family:Consolas,Monaco,Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:2px;color:#ff9b73}
+  .etitle{font-size:20px;font-weight:900;margin:6px 0 12px}
+  .elines{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+  .eline{background:#28214c;border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.65}
+  .eline .en{font-weight:700;color:#f4f0ff}
+  .eline .zh{color:#b4a8d4;font-size:12.5px}
+  .eline .why{display:block;color:#8ed8f8;font-size:12px;margin-top:3px}
+  .eline.mine{display:flex;align-items:center;gap:8px}
+  .eline.mine .tag{flex:0 0 auto;font-size:11px;font-weight:800;border-radius:5px;padding:1px 6px}
+  .eline.mine .tag.y{background:#2f7d69;color:#d9fff3}
+  .eline.mine .tag.n{background:#a83d2b;color:#ffe6e0}
+
+  .foot{font-size:12px;color:#7d719c;margin-top:26px;line-height:1.8}
+  .hide{display:none}
+  @media (max-width:560px){
+    h1{font-size:27px}
+    .panel{padding:9px}
+    .card{min-height:52px;padding:8px 9px;font-size:13.5px;gap:7px}
+    .chip{font-size:10px;padding:2px 5px}
+    .slot{min-height:52px;padding:7px 8px;font-size:12.5px;gap:6px}
+    .topbar{gap:14px;padding:12px 14px}
+    .acts{margin-left:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">ONE GAME ONE LESSON · 14</div>
+  <h1>Sentence Queue · <em>句子排队</em></h1>
+  <p class="sub">六句对话被打乱了。靠句首的衔接词和逻辑关系，把它们一句一句排回队列；排满提交，看看每句为什么该站在这儿。全部在本机浏览器里跑，零 API、单文件。</p>
+
+  <div class="topbar">
+    <div class="stat">已排<b id="hudDone">0 / 6</b></div>
+    <div class="stat">失误<b id="hudMiss">0</b></div>
+    <div class="stat">用时<b id="hudTime">0.0s</b></div>
+    <div class="stat">本关最佳<b class="cy" id="hudBest">还没通关</b></div>
+    <div class="acts">
+      <button class="btn sm" id="btnHint" type="button">给个提示</button>
+      <button class="btn sm" id="btnRestart" type="button">重开本关</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="bar"><div class="fill" id="barFill"></div></div>
+  <div class="toast info" id="toast"></div>
+
+  <div class="panel" id="poolPanel">
+    <div class="phead">待排池 <span>点一句，排到队列末尾</span></div>
+    <div class="stack" id="pool"></div>
+  </div>
+
+  <div class="panel">
+    <div class="phead">你的队列 <span>↑ ↓ 微调，× 退回待排池</span></div>
+    <div class="stack" id="queue"></div>
+    <div class="rowacts">
+      <button class="btn pri" id="btnCheck" type="button" disabled>提交排序</button>
+      <button class="btn" id="btnShow" type="button">看正确顺序与解释</button>
+    </div>
+  </div>
+
+  <div class="explain hide" id="explain">
+    <div class="ekicker" id="exKicker">ORDER CHECK</div>
+    <div class="etitle" id="exTitle"></div>
+    <div class="elines" id="exLines"></div>
+    <div class="racts"><button class="btn sm" id="btnContinue" type="button">继续调整顺序</button></div>
+  </div>
+
+  <div class="foot">一个游戏一节课 · 第 14 课配套页面。最佳成绩只存在本机浏览器 <code>ogol14.best</code>，换设备不带走；不需要联网，也不需要任何 API。</div>
+</div>
+<script>
+/* ===== ① 关卡数据：每关 6 句，link / role / why 三条线索 ===== */
+const LEVELS = [
+  { id:"01", title:"改期预约", scene:"Rescheduling", lines:[
+    { id:"a", link:"Hi", role:"开场", en:"Hi, I'd like to move my appointment to Thursday.", zh:"你好，我想把预约改到周四。", why:"开场先说目的：改期" },
+    { id:"b", link:"Actually", role:"转折", en:"Actually, Thursday morning is fully booked.", zh:"其实周四上午已经约满了。", why:"Actually 引出与预期相反的信息" },
+    { id:"c", link:"However", role:"转折", en:"However, we have a slot at 3 p.m. that day.", zh:"不过那天下午三点还有空位。", why:"However 把「约满」扭到「有空」" },
+    { id:"d", link:"So", role:"因果", en:"So, shall I put you down for 3 p.m.?", zh:"那我给您约下午三点可以吗？", why:"So 顺着新信息给出建议" },
+    { id:"e", link:"That works", role:"回应", en:"That works for me, thanks.", zh:"这个时间可以，谢谢。", why:"That works 回应上一句提议" },
+    { id:"f", link:"Great", role:"收尾", en:"Great, I've sent you the confirmation by email.", zh:"好的，确认邮件已经发给您了。", why:"Great 收尾，确认已办妥" }
+  ]},
+  { id:"02", title:"酒店报到", scene:"Hotel Check-in", lines:[
+    { id:"a", link:"Good evening", role:"开场", en:"Good evening, I have a reservation under the name Lin.", zh:"晚上好，我用林这个名字订了房。", why:"开场报姓名，交代来意" },
+    { id:"b", link:"First", role:"步骤", en:"First, could I see your ID, please?", zh:"首先，可以看一下您的证件吗？", why:"First 开启核对流程第一步" },
+    { id:"c", link:"Sure", role:"回应", en:"Sure, here you go.", zh:"当然，给您。", why:"Sure 直接回应上一句请求" },
+    { id:"d", link:"Then", role:"步骤", en:"Then, here is your key card for room 806.", zh:"然后，这是 806 房的房卡。", why:"Then 接在核对之后交付房卡" },
+    { id:"e", link:"By the way", role:"补充", en:"By the way, breakfast starts at 7 a.m. on the second floor.", zh:"顺便说一下，早餐七点在二楼开始。", why:"By the way 顺带补一条新信息" },
+    { id:"f", link:"Thanks", role:"收尾", en:"Thanks, I'll head up now.", zh:"谢谢，我现在上楼了。", why:"致谢并结束对话" }
+  ]},
+  { id:"03", title:"周末计划", scene:"Weekend Plan", lines:[
+    { id:"a", link:"Any plans", role:"开场", en:"Any plans for the weekend?", zh:"周末有什么安排吗？", why:"用问句开场" },
+    { id:"b", link:"Well", role:"引出", en:"Well, I was thinking of going hiking if the weather holds.", zh:"嗯，要是天气不坏，我想去徒步。", why:"Well 引出还没定下来的想法" },
+    { id:"c", link:"But", role:"转折", en:"But the forecast says rain on Saturday.", zh:"但预报说周六有雨。", why:"But 把计划拉回天气限制" },
+    { id:"d", link:"So", role:"因果", en:"So we might move it to Sunday instead.", zh:"那不如改到周日。", why:"So 顺着坏天气给出替代方案" },
+    { id:"e", link:"Sounds good", role:"回应", en:"Sounds good, I'll bring some snacks.", zh:"听起来不错，我带点零食。", why:"先认同方案，再补一句分工" },
+    { id:"f", link:"Perfect", role:"收尾", en:"Perfect, let's meet at the station at 8.", zh:"太好了，八点在车站见。", why:"Perfect 定下时间地点收尾" }
+  ]}
+];
+
+const BEST_KEY = "ogol14.best";
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function fmtSec(sec){ return sec.toFixed(1) + "s"; }
+function restOf(l){ const r = l.en.startsWith(l.link) ? l.en.slice(l.link.length).replace(/^[\s,]+/, "") : l.en; return r ? ", " + r : ""; }
+
+/* ===== ② 只洗副本：shuffle() 与 deal() ===== */
+function shuffle(a){
+  const r = a.slice();
+  for(let i = r.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = r[i]; r[i] = r[j]; r[j] = t;
+  }
+  return r;
+}
+function deal(li){
+  const pool = shuffle(li.lines);
+  // 万一洗完恰好就是原顺序，再洗一次，避免「不用排就对」
+  if(pool.every((x, i) => x.id === li.lines[i].id)) return shuffle(li.lines);
+  return pool;
+}
+
+/* ===== ③ 排队操作：入队 / 上移下移 / 退回 ===== */
+function enqueue(i){
+  if(state.done) return;
+  const line = state.pool[i];
+  if(!line || state.queue.some(x => x.id === line.id)) return;
+  startClock();
+  state.queue.push(line);
+  state.hintId = "";
+  render();
+  say("把「" + line.link + "」排到第 " + state.queue.length + " 位，还能用 ↑ ↓ 微调。", "info");
+}
+function move(pos, dir){
+  if(state.done) return;
+  const to = pos + dir;
+  if(to < 0 || to >= state.queue.length) return;
+  startClock();
+  const t = state.queue[pos]; state.queue[pos] = state.queue[to]; state.queue[to] = t;
+  render();
+}
+function removeAt(pos){
+  if(state.done) return;
+  const line = state.queue[pos];
+  if(!line) return;
+  state.queue.splice(pos, 1);
+  render();
+  say("「" + line.link + "」退回待排池了。", "info");
+}
+
+/* ===== ④ 提交判定：逐位比 id，展示每条衔接词的理由 ===== */
+function checkOrder(){
+  if(state.queue.length !== state.level.lines.length) return;
+  startClock();
+  const right = state.level.lines;
+  const flags = state.queue.map((x, i) => x.id === right[i].id);
+  const allOk = flags.every(Boolean);
+  if(allOk){
+    state.done = true;
+    stopClock();
+    const sec = state.sec;
+    const isNew = saveBest(state.level.id, sec, state.miss);
+    render();
+    showExplain(flags, true, isNew);
+    say("顺序全对！用时 " + fmtSec(sec) + "，失误 " + state.miss + " 次。" + (isNew ? "刷新了本关最佳。" : ""), "info");
+  } else {
+    state.miss += 1;
+    state.flags = flags;
+    render();
+    showExplain(flags, false, false);
+    say("有 " + flags.filter(x => !x).length + " 句站错了位置，按下面的衔接理由调一调再交。", "");
+  }
+}
+
+/* ===== ⑤ 本机最佳：ogol14.best，先比失误再比用时 ===== */
+function loadBest(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(BEST_KEY) || "{}");
+    if(!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+    const out = {};
+    for(const k of Object.keys(raw)){
+      if(!/^0[1-9]$/.test(k)) continue;
+      const v = raw[k];
+      if(!v || typeof v !== "object") continue;
+      const sec = Number(v.sec), miss = Number(v.miss);
+      if(Number.isFinite(sec) && sec >= 0 && sec < 36000 && Number.isInteger(miss) && miss >= 0 && miss < 1000){
+        out[k] = { sec, miss };
+      }
+    }
+    return out;
+  }catch(e){ return {}; }
+}
+function saveBest(lid, sec, miss){
+  const best = loadBest();
+  const old = best[lid];
+  if(old && (old.miss < miss || (old.miss === miss && old.sec <= sec))) return false;
+  best[lid] = { sec, miss };
+  try{ localStorage.setItem(BEST_KEY, JSON.stringify(best)); return true; }
+  catch(e){ return false; }
+}
+
+/* ===== ⑥ 状态、计时、提示与渲染 ===== */
+const state = { li:0, level:LEVELS[0], pool:[], queue:[], miss:0, sec:0, t0:0, timer:0,
+                done:false, flags:null, hintId:"", usedHint:false };
+function say(msg, cls){ const el = $("toast"); el.textContent = msg; el.className = "toast" + (cls === "info" ? " info" : ""); }
+function startClock(){ if(state.t0) return; state.t0 = Date.now(); state.timer = setInterval(() => { state.sec = (Date.now() - state.t0) / 1000; $("hudTime").textContent = fmtSec(state.sec); }, 100); }
+function stopClock(){ if(state.timer){ clearInterval(state.timer); state.timer = 0; } state.sec = (Date.now() - state.t0) / 1000; state.t0 = 0; $("hudTime").textContent = fmtSec(state.sec); }
+function bestText(){ const b = loadBest()[state.level.id]; return b ? fmtSec(b.sec) + " · " + b.miss + " 失误" : "还没通关"; }
+function startLevel(i){
+  stopClock();
+  state.li = i; state.level = LEVELS[i]; state.pool = deal(state.level);
+  state.queue = []; state.miss = 0; state.sec = 0; state.t0 = 0; state.timer = 0;
+  state.done = false; state.flags = null; state.hintId = ""; state.usedHint = false;
+  $("explain").classList.add("hide");
+  say("第 " + state.level.id + " 关「" + state.level.title + "」：看句首衔接词，先排最像开场的一句。", "info");
+  render();
+}
+function giveHint(){
+  if(state.done) return;
+  const n = state.queue.length;
+  if(n >= state.level.lines.length){ say("已经排满 6 句了，直接提交或微调吧。", "info"); return; }
+  const next = state.level.lines[n];
+  state.hintId = next.id;
+  state.usedHint = true;
+  say("提示：第 " + (n + 1) + " 句是「" + next.role + "」，找以 " + next.link + " 开头的那句。", "info");
+  render();
+}
+function render(){
+  $("hudDone").textContent = state.queue.length + " / " + state.level.lines.length;
+  $("hudMiss").textContent = String(state.miss);
+  $("hudTime").textContent = fmtSec(state.sec);
+  $("hudBest").textContent = bestText();
+  $("barFill").style.width = (state.queue.length / state.level.lines.length * 100) + "%";
+  $("btnCheck").disabled = state.queue.length !== state.level.lines.length || state.done;
+  $("btnHint").disabled = state.done;
+  $("btnShow").disabled = state.done;
+
+  $("tabs").innerHTML = LEVELS.map((l, i) =>
+    '<button class="tab' + (i === state.li ? ' on' : '') + '" data-li="' + i + '" type="button">' + l.id + ' · ' + l.title + '</button>'
+  ).join("");
+  $("pool").innerHTML = state.pool.map((l, i) => {
+    const used = state.queue.some(x => x.id === l.id);
+    const hi = state.hintId === l.id && !used;
+    return '<button class="card' + (used ? ' used' : '') + (hi ? ' hint' : '') + '" data-pi="' + i + '" type="button"' + (used ? ' disabled' : '') +
+      '><span class="chip">' + esc(l.link) + '</span><span class="txt">' + esc(restOf(l)) + '</span></button>';
+  }).join("");
+  $("queue").innerHTML = state.level.lines.map((_, pos) => {
+    const q = state.queue[pos];
+    if(!q) return '<div class="slot"><span class="no">' + (pos + 1) + '</span><span>等一句……</span></div>';
+    const cls = state.flags ? (state.flags[pos] ? ' ok' : ' bad') : '';
+    return '<div class="slot filled' + cls + '"><span class="no">' + (pos + 1) + '</span>' +
+      '<span class="txt"><span class="chip">' + esc(q.link) + '</span>' + esc(restOf(q)) + '</span>' +
+      '<span class="sbtns"><button class="mini" data-mv="' + pos + '" data-dir="-1" type="button"' + (pos === 0 || state.done ? ' disabled' : '') + '>↑</button>' +
+      '<button class="mini" data-mv="' + pos + '" data-dir="1" type="button"' + (pos === state.queue.length - 1 || state.done ? ' disabled' : '') + '>↓</button>' +
+      '<button class="mini" data-rm="' + pos + '" type="button"' + (state.done ? ' disabled' : '') + '>×</button></span></div>';
+  }).join("");
+}
+function showExplain(flags, allOk, isNew){
+  $("explain").classList.remove("hide");
+  $("exKicker").textContent = allOk ? "ORDER CLEAR · 排对了" : "ORDER CHECK · " + flags.filter(x => !x).length + " 句站错";
+  $("exTitle").textContent = allOk ? ("用时 " + fmtSec(state.sec) + " · 失误 " + state.miss + " 次" + (isNew ? " · 新最佳" : "") + (state.usedHint ? " · 用了提示" : "")) : "对着衔接理由，把错位的句子调一调";
+  const right = state.level.lines;
+  let html = "";
+  if(!allOk){
+    html += '<div class="eline"><span class="en">你刚才的顺序：</span><br>' +
+      state.queue.map((q, i) => '<span style="color:' + (flags[i] ? '#8ed8f8' : '#ff9b73') + '">' + (i + 1) + '. ' + esc(q.link) + '</span>').join("　→　") + '</div>';
+  }
+  html += right.map((l, i) =>
+    '<div class="eline"><span class="en">' + (i + 1) + '. ' + esc(l.en) + '</span>' +
+    (allOk ? '' : ' <span class="tag ' + (flags[i] ? 'y' : 'n') + '">' + (flags[i] ? '你排对了' : '位置不对') + '</span>') +
+    '<br><span class="zh">' + esc(l.zh) + '</span><span class="why">' + esc(l.role) + ' · ' + esc(l.why) + '（' + esc(l.link) + '）</span></div>'
+  ).join("");
+  $("exLines").innerHTML = html;
+  $("btnContinue").textContent = allOk ? "再玩一次本关" : "继续调整顺序";
+}
+$("pool").addEventListener("click", e => { const b = e.target.closest("[data-pi]"); if(b) enqueue(Number(b.dataset.pi)); });
+$("queue").addEventListener("click", e => {
+  const mv = e.target.closest("[data-mv]"); if(mv){ move(Number(mv.dataset.mv), Number(mv.dataset.dir)); return; }
+  const rm = e.target.closest("[data-rm]"); if(rm) removeAt(Number(rm.dataset.rm));
+});
+$("tabs").addEventListener("click", e => { const t = e.target.closest("[data-li]"); if(t) startLevel(Number(t.dataset.li)); });
+$("btnCheck").addEventListener("click", checkOrder);
+$("btnHint").addEventListener("click", giveHint);
+$("btnRestart").addEventListener("click", () => startLevel(state.li));
+$("btnShow").addEventListener("click", () => showExplain(state.level.lines.map(() => false), false, false));
+$("btnContinue").addEventListener("click", () => {
+  if(state.done){ startLevel(state.li); return; }
+  $("explain").classList.add("hide");
+  state.flags = null;
+  render();
+});
+startLevel(0);
+</script>
+</body>
+</html>

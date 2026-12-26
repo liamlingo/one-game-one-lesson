@@ -181,6 +181,17 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 配对题提示词 | `prompts/13-生成配对题.md` |
 | 公众号文章 | `articles/13-公众号文章.html` |
 
+## 第十四期：Sentence Queue · 句子排队
+
+三关 18 句短对话被打乱，靠句首衔接词（Actually / However / So / By the way）和「开场—转折—回应—收尾」的逻辑排回顺序。正确顺序只存在 `LEVELS[].lines`，洗牌只洗副本，玩家队列只动 `state.queue`；点句入队、↑↓ 微调、排满提交，排错标红并逐句讲出 `why`。仍然零 API、单文件。
+
+| 内容 | 位置 |
+|---|---|
+| 工具本体（单文件） | `games/14-sentence-queue/index.html` |
+| 图文教程 | `docs/14-教程.md` |
+| 对话排队题提示词 | `prompts/14-生成对话排队题.md` |
+| 公众号文章 | `articles/14-公众号文章.html` |
+
 ## 目录结构
 
 ```
@@ -209,10 +220,12 @@ one-game-one-lesson/
 │   │   └── index.html        # 双击即玩
 │   ├── 12-daily-question/    # 第 12 期：每日一题（日期题号 / 当天锁题 / 打卡日历）
 │   │   └── index.html        # 双击即玩
-│   └── 13-pair-match/        # 第 13 期：配对消消（左右两栏 / 同编号配对 / 锁定与最佳）
+│   ├── 13-pair-match/        # 第 13 期：配对消消（左右两栏 / 同编号配对 / 锁定与最佳）
+│   │   └── index.html        # 双击即玩
+│   └── 14-sentence-queue/    # 第 14 期：句子排队（衔接词 / 入队微调 / 逐句讲理由）
 │       └── index.html        # 双击即玩
 ├── docs/
-│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md / 11-教程.md / 12-教程.md / 13-教程.md
+│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md / 11-教程.md / 12-教程.md / 13-教程.md / 14-教程.md
 │   ├── SYNC.md              # 四件套同步契约与发布清单
 │   └── GOOD-FIRST-ISSUES.md
 ├── prompts/                 # 读者整段复制的提示词原文（各期一份）
@@ -223,7 +236,7 @@ one-game-one-lesson/
 
 ## 怎么参与
 
-1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（十三期格式不同，见 CONTRIBUTING）。
+1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（十四期格式不同，见 CONTRIBUTING）。
 2. **报 bug / 提想法**：用 Issue 模板，[选一个 `good first issue`](docs/GOOD-FIRST-ISSUES.md) 也行。
 3. 被合并的关卡会写进下一期文章，并署上你的 GitHub ID。
 
