@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Badge Wall · 成就墙</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px 16px 60px;background:#f4efe7;color:#221b15;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:780px;margin:0 auto}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:3px;color:#9a6a1e}
+  h1{font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-size:34px;font-weight:900;margin:8px 0 4px;letter-spacing:-.5px}
+  .sub{font-size:14px;color:#6d5f4e;margin-bottom:20px;line-height:1.75}
+  .topbar{background:#1d1814;border-radius:12px;padding:14px 18px;color:#f7f0e6;margin-bottom:14px;
+          display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .topbar .stat{font-size:12px;line-height:1.45;color:#d4c6b3}
+  .topbar .stat b{display:block;font-size:20px;color:#f0b43c;line-height:1.3}
+  .topbar .stat b.cy{color:#f0a08e;font-size:16px;line-height:1.65}
+  .topbar .stat small{font-size:10.5px;color:#a3937f}
+  .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:0;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;
+       background:#ece3d5;color:#221b15;transition:.12s}
+  .btn:hover:not(:disabled){filter:brightness(1.03)}
+  .btn.pri{background:#e0a12f;color:#1d1408}
+  .btn.pri:hover:not(:disabled){background:#f0b43c}
+  .btn.sm{background:#3a2f26;color:#f7f0e6}
+  .btn.sm:hover:not(:disabled){background:#53443a}
+  .btn.danger.armed{background:#b3392b;color:#fff}
+  .btn:disabled{background:#d8cdbd;color:#9c8f7e;cursor:not-allowed}
+  .toast{background:#1d1814;color:#f7efe0;border-left:4px solid #f0b43c;border-radius:10px;padding:11px 16px;
+         font-size:13.5px;line-height:1.7;margin-bottom:14px;transition:.2s}
+  .toast.info{border-left-color:#f0a08e}
+  .hide{display:none}
+  .card{background:#fffdf9;border:1px solid #e5dbcc;border-radius:14px;padding:18px 18px 16px;margin-bottom:14px}
+  .c2{color:#9a6a1e;letter-spacing:2px;font-weight:800;font-size:11px;margin-bottom:10px}
+  .ptag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;color:#9a6a1e;background:#f7ecd5;border-radius:999px;padding:2px 10px;margin-bottom:8px}
+  .ptag:empty{display:none}
+  .prompt{font-size:18px;font-weight:800;line-height:1.6;margin:0 0 14px}
+  .popt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #dcd1c0;border-radius:10px;padding:11px 14px;
+        margin:8px 0;font-size:14.5px;font-family:inherit;color:#221b15;cursor:pointer;transition:.12s;line-height:1.6}
+  .popt:hover:not(:disabled){border-color:#c48a25;background:#fcf5e6}
+  .popt:disabled{cursor:default}
+  .popt.wrong{background:#fbeae7;border-color:#b3392b;color:#8f2a1e}
+  .popt.right{background:#e9f4e9;border-color:#2f7a4b;color:#1c5233;font-weight:700}
+  .pfb{border-radius:10px;padding:12px 14px;margin:12px 0 0;font-size:14px;line-height:1.8}
+  .pfb.good{background:#e9f4e9;color:#1c5233}
+  .pfb.bad{background:#fbeae7;color:#8f2a1e}
+  .pfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .resgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  .res{background:#faf4e9;border:1px solid #ecdfc9;border-radius:10px;padding:9px 12px}
+  .res span{display:block;font-size:11px;color:#8a7b67}
+  .res b{display:block;font-size:19px;color:#221b15;line-height:1.4}
+  .resline{font-size:14px;color:#221b15;margin:0 0 4px;line-height:1.8}
+  /* 徽章墙 */
+  .wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(256px,1fr));gap:10px}
+  .badge{display:flex;gap:10px;align-items:flex-start;border:1.5px dashed #d6c9b4;border-radius:12px;padding:10px 12px;background:#fbf8f2}
+  .badge.on{border:1.5px solid #d99a2b;background:#fff8e6;box-shadow:0 2px 12px rgba(217,154,43,.16)}
+  .badge.just{animation:pop .6s ease}
+  @keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.045)}100%{transform:scale(1)}}
+  .bico{flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+        background:#ece4d6;color:#9a8f7f}
+  .badge.on .bico{background:#1d1814;color:#f0b43c;box-shadow:0 0 0 2px #d99a2b}
+  .btxt{flex:1;min-width:0}
+  .bname{font-size:13.5px;font-weight:800;color:#221b15;display:flex;align-items:center;gap:6px;line-height:1.5}
+  .bstate{font-size:10px;font-weight:800;letter-spacing:1px;border-radius:999px;padding:1px 7px;background:#e9e0d0;color:#8a7b67;flex:0 0 auto}
+  .badge.on .bstate{background:#d99a2b;color:#fffdf6}
+  .bdesc{font-size:11.5px;color:#84755f;line-height:1.6;margin-top:1px}
+  .bprog{height:4px;background:#e8dfd0;border-radius:99px;overflow:hidden;margin-top:6px}
+  .bprog i{display:block;height:100%;background:#d99a2b;border-radius:99px}
+  .bnum{font-size:10.5px;color:#9a8b75;margin-top:3px}
+  .foot{font-size:12px;color:#8a7b67;margin-top:16px;line-height:1.85}
+  code{font-family:Consolas,Monaco,Menlo,monospace;font-size:.92em;background:#efe7d8;border-radius:4px;padding:1px 5px}
+  @media(max-width:560px){.acts{margin-left:0}.resgrid{grid-template-columns:1fr 1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">ONE GAME ONE LESSON · 第 11 课</div>
+  <h1>Badge Wall</h1>
+  <div class="sub">答对、连对、满分、手速——每拿下一项，墙上就有一枚徽章亮起来。8 枚徽章的规则全写在一张表里，只把「已解锁名单」存进本机；换一局不丢，刷新还在。零 API、单文件、可带走。</div>
+
+  <div class="topbar">
+    <div class="stat">已解锁徽章<b id="badgeCount">0 / 8</b><small>localStorage · ogol11.badges</small></div>
+    <div class="stat">本局进度<b class="cy" id="stepCount">1 / 6</b><small>每局 6 题 · 四选一</small></div>
+    <div class="stat">当前连对<b id="streakNow">0</b><small>本局最高 <span id="bestNow">0</span></small></div>
+    <div class="acts">
+      <button class="btn sm" id="btnRestart">↻ 重开这局</button>
+      <button class="btn sm" id="btnWipe">清空徽章</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hide"></div>
+
+  <div class="card" id="playCard">
+    <div class="ptag" id="qTag"></div>
+    <div class="prompt" id="qPrompt"></div>
+    <div id="qOpts"></div>
+    <div id="qFb" class="pfb" style="display:none"></div>
+    <div class="pfoot"><button class="btn pri hide" id="qNext">下一题 →</button></div>
+  </div>
+
+  <div class="card hide" id="resultCard">
+    <div class="c2">本局结算 · 第 <span id="resRound">1</span> 局</div>
+    <div class="resgrid">
+      <div class="res"><span>答对</span><b id="resRight">0 / 6</b></div>
+      <div class="res"><span>最高连对</span><b id="resBest">0</b></div>
+      <div class="res"><span>最快答对</span><b id="resFast">--</b></div>
+    </div>
+    <p class="resline" id="resLine"></p>
+    <p class="resline" id="resNew"></p>
+    <div class="pfoot"><button class="btn pri" id="btnAgain">↻ 再来一局</button></div>
+  </div>
+
+  <div class="card">
+    <div class="c2">徽章墙 · 共 8 枚</div>
+    <div class="wall" id="wall"></div>
+  </div>
+
+  <div class="foot">徽章只存一份「已解锁 id 列表」（<code>ogol11.badges</code>）在你这台浏览器里，不联网、不上传；未解锁的进度按这一页算，刷新后从 0 攒起，已经亮的不会灭。「清空徽章」会把进度一起归零。</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* ===== ① 题库：一局 6 题，四选一，答案下标 0–3 打散 ===== */
+const BANK = [
+  { tag: "问路", prompt: "想问路：地铁站怎么走",
+    options: ["Excuse me, how do I get to the subway station?",
+              "Excuse me, how to get to the subway station?",
+              "Excuse me, where is the subway station goes?",
+              "Excuse me, the subway station how to go?"],
+    answer: 0,
+    note: "问路说 How do I get to…；how to get 少了主语，不是问句。" },
+  { tag: "加水", prompt: "在店里想再要一点水",
+    options: ["Can you give me more water again?",
+              "I want more water one more time.",
+              "Could I have some more water, please?",
+              "Please more water for me."],
+    answer: 2,
+    note: "要东西用 Could I have…, please；give me more 太生硬。" },
+  { tag: "道歉", prompt: "抱歉，让你久等了",
+    options: ["Sorry, I keep you waiting long time.",
+              "Sorry to keep you waiting.",
+              "Sorry for you wait so long.",
+              "Sorry, you waited me for a long time."],
+    answer: 1,
+    note: "让人久等说 Sorry to keep you waiting；不用补 for a long time。" },
+  { tag: "结账", prompt: "在餐厅想叫服务员结账",
+    options: ["Please give us the money bill.",
+              "Can I pay you the bill here?",
+              "I want to finish eating and pay.",
+              "Could we have the bill, please?"],
+    answer: 3,
+    note: "叫结账说 Could we have the bill；不必说 pay the money。" },
+  { tag: "营业", prompt: "问药店几点关门",
+    options: ["When the pharmacy is close?",
+              "What time the pharmacy closes the door?",
+              "What time does the pharmacy close?",
+              "When pharmacy closing time?"],
+    answer: 2,
+    note: "问几点关门用 What time does…close；do/does 别丢。" },
+  { tag: "改约", prompt: "想改约定：改到明天下午",
+    options: ["Can we change the time to tomorrow afternoon?",
+              "Could we move our meeting to tomorrow afternoon?",
+              "Can we postpone the time at tomorrow afternoon?",
+              "What about changing our meet to tomorrow afternoon?"],
+    answer: 1,
+    note: "改约定说 move … to + 时间；at tomorrow afternoon 介词不对。" }
+];
+
+/* ===== ② 图标与徽章表：一枚徽章 = 一条名字 + 一句人话 + 一个达标数字 + 一个进度函数 ===== */
+function svg(paths){
+  return '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+}
+const ICO = {
+  star:   svg('<polygon points="12 2.5 15 8.6 21.7 9.5 16.8 14.2 18 20.9 12 17.7 6 20.9 7.2 14.2 2.3 9.5 9 8.6"/>'),
+  bars:   svg('<line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="9"/><line x1="18" y1="20" x2="18" y2="4"/>'),
+  bolt:   svg('<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'),
+  up:     svg('<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/>'),
+  flag:   svg('<path d="M5 21V4"/><path d="M5 4h12l-2 4 2 4H5"/>'),
+  crown:  svg('<polygon points="3 8 8 12 12 5 16 12 21 8 19 19 5 19 3 8"/>'),
+  layers: svg('<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/>'),
+  medal:  svg('<circle cx="12" cy="8" r="6"/><polyline points="8.2 13.9 7 22 12 19 17 22 15.8 13.9"/>')
+};
+const BADGES = [
+  { id: "first", name: "开张大吉", icon: ICO.star, desc: "答对第一题",
+    goal: 1, prog: s => s.totalRight },
+  { id: "streak3", name: "三连对", icon: ICO.bars, desc: "一局里连对 3 题",
+    goal: 3, prog: s => s.bestStreak },
+  { id: "fast", name: "光速作答", icon: ICO.bolt, desc: "4 秒内答对一题",
+    goal: 1, prog: s => (s.fastest !== null && s.fastest <= 4 ? 1 : 0),
+    fmt: s => s.fastest === null ? "最快 --" : "最快 " + s.fastest.toFixed(1) + "s" },
+  { id: "comeback", name: "逆风翻盘", icon: ICO.up, desc: "答错后重新连对 3 题",
+    goal: 3, prog: s => s.maxComeback },
+  { id: "finish", name: "有始有终", icon: ICO.flag, desc: "打完一整局 6 题",
+    goal: 1, prog: s => Math.min(s.rounds, 1) },
+  { id: "perfect", name: "满分通关", icon: ICO.crown, desc: "一局 6 题全部答对",
+    goal: 1, prog: s => Math.min(s.perfectRounds, 1) },
+  { id: "rounds3", name: "三局老手", icon: ICO.layers, desc: "累计打完 3 局",
+    goal: 3, prog: s => s.rounds },
+  { id: "right12", name: "熟能生巧", icon: ICO.medal, desc: "累计答对 12 题",
+    goal: 12, prog: s => s.totalRight }
+];
+/* 判定只有这一行：进度够到 goal 就算拿到 */
+function met(b, s){ return b.prog(s) >= b.goal; }
+
+/* ===== ③ 原始数字：这一局放 round，跨局累计放 career，答题只调 record() ===== */
+let unlocked = [];
+let round = null;
+let career = null;
+let roundNew = [];
+function newRound(){
+  return { i: 0, right: 0, wrong: 0, streak: 0, bestStreak: 0,
+           comeback: 0, maxComeback: 0, fastest: null, locked: false, askedAt: 0 };
+}
+function newCareer(){ return { rounds: 0, totalRight: 0, perfectRounds: 0 }; }
+function snapshot(){
+  return {
+    totalRight: career.totalRight, rounds: career.rounds, perfectRounds: career.perfectRounds,
+    right: round.right, wrong: round.wrong, streak: round.streak, bestStreak: round.bestStreak,
+    fastest: round.fastest, maxComeback: round.maxComeback
+  };
+}
+function record(ok, secs){
+  if (ok){
+    round.right++; career.totalRight++;
+    round.streak++;
+    round.bestStreak = Math.max(round.bestStreak, round.streak);
+    if (round.wrong > 0) round.comeback++;
+    round.maxComeback = Math.max(round.maxComeback, round.comeback);
+    if (round.fastest === null || secs < round.fastest) round.fastest = secs;
+  } else {
+    round.wrong++; round.streak = 0; round.comeback = 0;
+  }
+}
+function closeRound(){
+  if (round.wrong === 0) career.perfectRounds++;
+  career.rounds++;
+}
+
+/* ===== ④ 判定：每次答题后只跑一遍，找出「这次新亮了哪几枚」 ===== */
+function newlyUnlocked(){
+  const s = snapshot();
+  return BADGES.filter(b => met(b, s) && !unlocked.includes(b.id));
+}
+function checkUnlocks(){
+  const fresh = newlyUnlocked();
+  if (!fresh.length) return [];
+  fresh.forEach(b => { unlocked.push(b.id); roundNew.push(b.name); });
+  const saved = saveUnlocked();
+  updateHud();
+  const note = saved ? "" : "（本机存不了，刷新会丢）";
+  const names = fresh.map(b => b.name).join("、");
+  toast(note + "新解锁 " + fresh.length + " 枚：" + names);
+  return fresh;
+}
+
+/* ===== ⑤ 存储：只存 id 列表，读回来先过滤不认识的、重复的 ===== */
+const STORE_KEY = "ogol11.badges";
+function loadUnlocked(){
+  try {
+    const arr = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+    if (!Array.isArray(arr)) return [];
+    return arr.filter((id, i) =>
+      typeof id === "string" && BADGES.some(b => b.id === id) && arr.indexOf(id) === i);
+  } catch (e) { return []; }
+}
+function saveUnlocked(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(unlocked)); return true; }
+  catch (e) { return false; }
+}
+
+/* ===== ⑥ 界面：题目、徽章墙、提示条，都只是上面数字的显示器 ===== */
+let toastTimer = null;
+function toast(text){
+  const el = $("toast");
+  el.textContent = text;
+  el.className = "toast";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add("hide"), 4200);
+}
+function updateHud(){
+  $("badgeCount").textContent = unlocked.length + " / " + BADGES.length;
+  $("streakNow").textContent = round.streak;
+  $("bestNow").textContent = round.bestStreak;
+  $("stepCount").textContent = (round.i + 1) + " / " + BANK.length;
+}
+function renderWall(just){
+  const s = snapshot();
+  const wall = $("wall");
+  wall.innerHTML = "";
+  BADGES.forEach(b => {
+    const on = unlocked.includes(b.id);
+    const p = on ? b.goal : Math.min(b.goal, Math.max(0, b.prog(s)));
+    const el = document.createElement("div");
+    el.className = "badge" + (on ? " on" : "") + (just && just.includes(b.id) ? " just" : "");
+    el.dataset.id = b.id;
+    el.innerHTML =
+      '<div class="bico">' + b.icon + '</div>' +
+      '<div class="btxt">' +
+        '<div class="bname">' + esc(b.name) + '<span class="bstate">' + (on ? "已解锁" : "未解锁") + '</span></div>' +
+        '<div class="bdesc">' + esc(b.desc) + '</div>' +
+        '<div class="bprog"><i style="width:' + Math.round(p / b.goal * 100) + '%"></i></div>' +
+        '<div class="bnum">' + (on ? "已达成" : esc(b.fmt ? b.fmt(s) : p + " / " + b.goal)) + '</div>' +
+      '</div>';
+    wall.appendChild(el);
+  });
+}
+
+function renderQ(){
+  const q = BANK[round.i];
+  round.locked = false;
+  round.askedAt = Date.now();
+  $("qTag").textContent = "#" + q.tag;
+  $("qPrompt").textContent = (round.i + 1) + ". " + q.prompt;
+  $("qFb").style.display = "none";
+  $("qNext").classList.add("hide");
+  $("qOpts").innerHTML = "";
+  q.options.forEach((o, k) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "popt";
+    b.textContent = "ABCD"[k] + ". " + o;
+    b.onclick = () => pick(k, b);
+    $("qOpts").appendChild(b);
+  });
+  updateHud();
+}
+function pick(k, btn){
+  if (round.locked) return;
+  round.locked = true;
+  const q = BANK[round.i];
+  const ok = k === q.answer;
+  const secs = Math.round((Date.now() - round.askedAt) / 100) / 10;
+  [...$("qOpts").children].forEach(b => { b.disabled = true; });
+  record(ok, secs);
+  const fb = $("qFb");
+  if (ok){
+    btn.classList.add("right");
+    fb.className = "pfb good";
+    fb.textContent = "✓ 答对了（用时 " + secs.toFixed(1) + "s）。" + q.note;
+  } else {
+    btn.classList.add("wrong");
+    $("qOpts").children[q.answer].classList.add("right");
+    fb.className = "pfb bad";
+    fb.textContent = "✗ 正确答案是 " + "ABCD"[q.answer] + "。" + q.note;
+  }
+  fb.style.display = "block";
+  $("qNext").textContent = round.i + 1 >= BANK.length ? "看本局结果 →" : "下一题 →";
+  $("qNext").classList.remove("hide");
+  const fresh = checkUnlocks();
+  renderWall(fresh.map(b => b.id));
+  updateHud();
+}
+function finishRound(){
+  closeRound();
+  const fresh = checkUnlocks();
+  renderWall(fresh.map(b => b.id));
+  const fast = round.fastest === null ? "--" : round.fastest.toFixed(1) + "s";
+  $("playCard").classList.add("hide");
+  $("resultCard").classList.remove("hide");
+  $("resRound").textContent = career.rounds;
+  $("resRight").textContent = round.right + " / " + BANK.length;
+  $("resBest").textContent = round.bestStreak;
+  $("resFast").textContent = fast;
+  $("resLine").textContent = round.wrong === 0
+    ? "6 题全对，这一局满分。"
+    : "答对 " + round.right + " / " + BANK.length + "，答错 " + round.wrong + " 题；错的那几题的 note 值得再看一眼。";
+  $("resNew").textContent = roundNew.length
+    ? "本局新解锁 " + roundNew.length + " 枚：" + roundNew.join("、")
+    : "这一局没有新徽章，墙上的进度已经往前走了一格。";
+  updateHud();
+}
+function startRound(){
+  round = newRound();
+  roundNew = [];
+  $("resultCard").classList.add("hide");
+  $("playCard").classList.remove("hide");
+  renderQ();
+  renderWall();
+  updateHud();
+}
+$("qNext").onclick = () => {
+  if (round.i + 1 >= BANK.length){ finishRound(); return; }
+  round.i++;
+  renderQ();
+};
+$("btnAgain").onclick = startRound;
+$("btnRestart").onclick = () => {
+  startRound();
+  toast("已重开这一局（跨局累计的解锁不动）。");
+};
+
+/* 清空徽章：连点两下才生效，删掉本机名单并把进度一起归零 */
+let wipeArmed = false, wipeTimer = null;
+function disarmWipe(){
+  wipeArmed = false;
+  clearTimeout(wipeTimer);
+  $("btnWipe").textContent = "清空徽章";
+  $("btnWipe").classList.remove("armed");
+}
+$("btnWipe").onclick = () => {
+  if (!wipeArmed){
+    wipeArmed = true;
+    $("btnWipe").classList.add("armed");
+    $("btnWipe").textContent = "再点一次确认";
+    wipeTimer = setTimeout(disarmWipe, 3000);
+    return;
+  }
+  disarmWipe();
+  unlocked = [];
+  career = newCareer();
+  saveUnlocked();
+  startRound();
+  toast("已清空本机徽章与进度，回到第一次打开的样子。");
+};
+
+(function init(){
+  unlocked = loadUnlocked();
+  career = newCareer();
+  round = newRound();
+  renderQ();
+  renderWall();
+})();
+</script>
+</body>
+</html>

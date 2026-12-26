@@ -9,9 +9,9 @@
 | 加一个新关卡 / 新场景 | 改当期 `games/0N-xxx/levels/` → 见下方「提关卡」 |
 | 发现题目有误、游戏有 bug | [报 bug 模板](.github/ISSUE_TEMPLATE/bug.yml) |
 | 想看下一期做什么 | [想法模板](.github/ISSUE_TEMPLATE/idea.yml) |
-| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01–10 期十个区） |
+| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01–11 期十一个区） |
 
-**先选当期目录**，十期格式不一样：
+**先选当期目录**，十一期格式不一样：
 
 | 期 | 游戏目录 | 关卡字段 | 提示词 | 教程 |
 |---|---|---|---|---|
@@ -25,6 +25,7 @@
 | 08 | `games/08-practice-summary/` | `items[]`：`prompt` / `options` / `answer` / `note` / `tag` | [08-生成练习小结题.md](prompts/08-生成练习小结题.md) | [08-教程.md](docs/08-教程.md) |
 | 09 | `games/09-level-workshop/` | `items[]`：`prompt` / `options` / `answer` / `tag` / `note`（同 08，带长度上限校验） | [09-生成关卡草稿.md](prompts/09-生成关卡草稿.md) | [09-教程.md](docs/09-教程.md) |
 | 10 | `games/10-record-mover/` | 无关卡 JSON：备份信封 `app` / `format` / `exportedAt` / `data`，`data` 里是 `ogol*` 本机记录 | [10-生成坏备份测试用例.md](prompts/10-生成坏备份测试用例.md) | [10-教程.md](docs/10-教程.md) |
+| 11 | `games/11-badge-wall/` | 无关卡 JSON：题库 `BANK[]`（`tag`/`prompt`/`options`/`answer`/`note`）+ 徽章表 `BADGES[]`（`id`/`name`/`desc`/`goal`/`prog`） | [11-生成徽章规则.md](prompts/11-生成徽章规则.md) | [11-教程.md](docs/11-教程.md) |
 
 ## 提关卡（最常见的 PR）
 
@@ -290,6 +291,24 @@
 - 要加一种新记录：在 `RULES` 里加一行 `{ test, label, check }`，再在 `sourceOf()` / `describe()` 补人话，不用改 `validateBackup()` / `applyBackup()` 主体。
 - 用 [10 号提示词](prompts/10-生成坏备份测试用例.md) 让 AI 出 5 份坏备份 + 1 份好备份，逐份贴进页面「检查备份」验证拦截。
 
+### 成就规则与题库格式（第 11 期 · 成就墙）
+
+```json
+{
+  "id": "right12",
+  "name": "熟能生巧",
+  "desc": "累计答对 12 题",
+  "goal": 12,
+  "rule": "totalRight"
+}
+```
+
+- 徽章只由「一个统计字段达到一个阈值」判定：`met(b, s)` 即 `b.prog(s) >= b.goal`。可用字段只有 7 个：`totalRight`（累计答对）、`bestStreak`（单局最高连对）、`fastest`（答对一题最短秒数，未答对为 `null`）、`maxComeback`（答错后连对最高题数）、`rounds`（打完的局数）、`perfectRounds`（满分次数）、`wrong`（本局答错数）。
+- 加一枚徽章：在 `BADGES` 里加一条 `{ id, name, icon, desc, goal, prog }`，`prog` 从快照 `s` 取上面某个字段（如 `s => s.bestStreak`）；需要特殊进度文案再加可选 `fmt: s => "最快 " + s.fastest.toFixed(1) + "s"`。不用碰界面。
+- 换一道题：改 `BANK` 里一条 `{ tag, prompt, options, answer, note }`——`tag` 2 字左右、`prompt` ≤24 字、`options` 4 个互不重复的英文整句、`answer` 0–3 打散、`note` ≤50 字。仍然 6 题一局。
+- 本机只存解锁名单 `ogol11.badges`（id 数组）；读回来会过滤不认识的 id、重复项与非字符串，坏 JSON 当空。不要往里存进度。
+- 用 [11 号提示词](prompts/11-生成徽章规则.md) 让 AI 按 7 个字段出 8 枚徽章草稿，把每条的 `rule` / `goal` 翻成 `prog` / `goal` 填进 `BADGES`，再打开页面逐枚试亮。
+
 ### 内容底线
 
 - 场景要具体（「酒店入住」优于「日常对话」），句子要真能用。
@@ -300,9 +319,9 @@
 
 - [ ] `python3 -m json.tool levels/你的文件.json` 能通过（JSON 合法）
 - [ ] 当期 `levels/index.json` 里登记了文件名
-- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；06 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句且每句 5–10 词、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；07 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且答案不在第一句里、确有「先说后改」、`trap` ≤40 字；08 期额外：逐题确认 `prompt` ≤24 字、`options` 4 个互不重复、`answer` 在 0–3 之间并打散、`note` ≤40 字、`tag` 只有 2 个字且至少覆盖 2 个；09 期额外：用关卡工坊打开导出的 JSON 校验计数全过（示例 16 / 16、4 题 28 / 28），`title` ≤10 字、`scene` ≤18 字、`prompt` ≤40 字、选项互不重复且 ≤60 字符、`tag` ≤4 字、`note` ≤50 字，并点「试玩这关」答一遍
+- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；06 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句且每句 5–10 词、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；07 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且答案不在第一句里、确有「先说后改」、`trap` ≤40 字；08 期额外：逐题确认 `prompt` ≤24 字、`options` 4 个互不重复、`answer` 在 0–3 之间并打散、`note` ≤40 字、`tag` 只有 2 个字且至少覆盖 2 个；09 期额外：用关卡工坊打开导出的 JSON 校验计数全过（示例 16 / 16、4 题 28 / 28），`title` ≤10 字、`scene` ≤18 字、`prompt` ≤40 字、选项互不重复且 ≤60 字符、`tag` ≤4 字、`note` ≤50 字，并点「试玩这关」答一遍；11 期额外：新徽章只用 7 个统计字段之一 + 一个整数 `goal`，`id` 不重复，`name` 2–4 字、`desc` ≤14 字；改完打开页面确认能亮、刷新还在、顶部计数跟着变；换题则 4 个选项互不重复、`answer` 0–3 且 `note` ≤50 字
 - [ ] 双击 `index.html`，关卡出现在列表里，能选、能答、能看结算
-- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词；05 期：`note` ≤50 字、答案下标打散、干扰项来自对话中途信息；06 期：`note` ≤50 字、答案下标打散、倒计时内读得完；07 期：`note` ≤50 字、`trap` ≤40 字、答案下标打散、3 个干扰项均来自中途信息；08 期：`note` ≤40 字、`tag` 2 字、答案下标打散、选项互不重复；09 期：`note` ≤50 字、`tag` ≤4 字、答案下标打散、选项互不重复、导出前试玩一遍
+- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词；05 期：`note` ≤50 字、答案下标打散、干扰项来自对话中途信息；06 期：`note` ≤50 字、答案下标打散、倒计时内读得完；07 期：`note` ≤50 字、`trap` ≤40 字、答案下标打散、3 个干扰项均来自中途信息；08 期：`note` ≤40 字、`tag` 2 字、答案下标打散、选项互不重复；09 期：`note` ≤50 字、`tag` ≤4 字、答案下标打散、选项互不重复、导出前试玩一遍；11 期：`goal` 1–12、`prog` 只读快照不改数据、解锁后刷新仍亮、脏名单只留合法 id、清空要连点两下
 
 ## PR 会被怎么处理
 

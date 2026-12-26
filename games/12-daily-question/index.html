@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Daily Question · 每日一题</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px 16px 60px;background:#eef3f7;color:#13212c;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:780px;margin:0 auto}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:3px;color:#23648b}
+  h1{font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-size:34px;font-weight:900;margin:8px 0 4px;letter-spacing:-.5px}
+  .sub{font-size:14px;color:#4f6577;margin-bottom:20px;line-height:1.75}
+  .topbar{background:#0f2233;border-radius:12px;padding:14px 18px;color:#eef6fb;margin-bottom:14px;
+          display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .topbar .stat{font-size:12px;line-height:1.45;color:#a9c1d3}
+  .topbar .stat b{display:block;font-size:20px;color:#ffb454;line-height:1.35}
+  .topbar .stat b.cy{color:#8fe0c8;font-size:16px;line-height:1.7}
+  .topbar .stat small{font-size:10.5px;color:#7f9ab0}
+  .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:0;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;
+       background:#dde8f0;color:#13212c;transition:.12s}
+  .btn:hover:not(:disabled){filter:brightness(1.03)}
+  .btn.pri{background:#1f6f9c;color:#f4fbff}
+  .btn.pri:hover:not(:disabled){background:#2a84b6}
+  .btn.sm{background:#26465c;color:#eaf4fa}
+  .btn.sm:hover:not(:disabled){background:#335c78}
+  .btn.danger.armed{background:#b3392b;color:#fff}
+  .btn:disabled{background:#cfdce6;color:#8fa2b1;cursor:not-allowed}
+  .toast{background:#0f2233;color:#eef6fb;border-left:4px solid #ffb454;border-radius:10px;padding:11px 16px;
+         font-size:13.5px;line-height:1.7;margin-bottom:14px;transition:.2s}
+  .toast.info{border-left-color:#8fe0c8}
+  .hide{display:none}
+  .card{background:#fbfdfe;border:1px solid #d7e3ec;border-radius:14px;padding:18px 18px 16px;margin-bottom:14px}
+  .c2{color:#23648b;letter-spacing:2px;font-weight:800;font-size:11px;margin-bottom:10px}
+  .qhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .ptag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;color:#1c5b80;background:#e2eef7;border-radius:999px;padding:2px 10px}
+  .qdate{font-size:11.5px;color:#6a8094;letter-spacing:.5px}
+  .prompt{font-size:18px;font-weight:800;line-height:1.7;margin:0 0 14px}
+  .prompt code{font-family:Consolas,Monaco,Menlo,monospace;background:#e6eff6;border-radius:4px;padding:0 4px;letter-spacing:0}
+  .popt{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;background:#fff;border:1.5px solid #d5e1ea;border-radius:10px;padding:11px 14px;
+        margin:8px 0;font-size:14.5px;font-family:inherit;color:#13212c;cursor:pointer;transition:.12s;line-height:1.6}
+  .popt .kk{flex:0 0 auto;font-size:11px;font-weight:800;color:#7d93a6;width:14px}
+  .popt:hover:not(:disabled){border-color:#2a84b6;background:#f2f8fc}
+  .popt:disabled{cursor:default}
+  .popt.wrong{background:#fceceb;border-color:#b3392b;color:#8f2a1e}
+  .popt.wrong .kk{color:#b3392b}
+  .popt.right{background:#e8f5ef;border-color:#2f7a5b;color:#175243;font-weight:700}
+  .popt.right .kk{color:#2f7a5b}
+  .popt.dim{opacity:.55}
+  .pfb{border-radius:10px;padding:12px 14px;margin:12px 0 0;font-size:14px;line-height:1.8}
+  .pfb.good{background:#e8f5ef;color:#175243}
+  .pfb.bad{background:#fceceb;color:#8f2a1e}
+  .pfb.tip{background:#eef4f8;color:#36505f}
+  .pfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;min-height:20px}
+  .hint{font-size:12.5px;color:#6a8094;line-height:1.7}
+  /* 打卡日历 */
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:4px}
+  .wd{text-align:center;font-size:11px;font-weight:800;color:#7d93a6;padding:2px 0 4px;letter-spacing:1px}
+  .day{position:relative;border:1.5px solid #e2ebf1;border-radius:9px;padding:7px 8px 6px;min-height:50px;background:#fff}
+  .day b{display:block;font-size:13px;font-weight:800;color:#33495a;line-height:1.3}
+  .day i{position:absolute;right:7px;bottom:7px;width:8px;height:8px;border-radius:50%;background:#e3ecf2}
+  .day.pad{border:0;background:transparent}
+  .day.future{background:#f7fafc;border-style:dashed}
+  .day.future b{color:#9fb2c1}
+  .day.done{background:#0f2233;border-color:#0f2233}
+  .day.done b{color:#ffb454}
+  .day.done i{background:#8fe0c8}
+  .day.done.fail i{background:#f0a08e}
+  .day.today{border-color:#1f6f9c;box-shadow:0 0 0 2px rgba(31,111,156,.22)}
+  .day.today b:after{content:" · 今天";font-size:9.5px;font-weight:700;color:#23648b;letter-spacing:0}
+  .day.done.today b:after{color:#ffb454}
+  .calleg{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:#5c7387}
+  .calleg span{display:inline-flex;align-items:center;gap:6px}
+  .calleg i{width:9px;height:9px;border-radius:50%;background:#e3ecf2;display:inline-block}
+  .calleg i.done{background:#0f2233;box-shadow:inset 0 0 0 2px #ffb454}
+  .calleg i.today{background:#fff;box-shadow:0 0 0 2px #1f6f9c}
+  .calnote{font-size:12px;color:#6a8094;margin-top:10px;line-height:1.8}
+  .foot{font-size:12px;color:#6a8094;margin-top:16px;line-height:1.85}
+  code{font-family:Consolas,Monaco,Menlo,monospace;font-size:.92em;background:#e6eff6;border-radius:4px;padding:1px 5px}
+  @media(max-width:560px){.acts{margin-left:0}.day{min-height:44px;padding:5px 6px}.day b{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">ONE GAME ONE LESSON · 第 12 课</div>
+  <h1>Daily Question</h1>
+  <div class="sub">日期就是题号：同一天在任何设备打开都是同一题，答过就锁，日历上留一格。连签只看你来没来，不看你答对没答对——零 API、单文件、可带走。</div>
+
+  <div class="topbar">
+    <div class="stat">连续打卡<b id="streak">0 天</b><small>今天没答从昨天数</small></div>
+    <div class="stat">累计打卡<b class="cy" id="totalDays">0 天</b><small>localStorage · ogol12.log</small></div>
+    <div class="stat">答对率<b id="rate">--</b><small>已答 <span id="done">0</span> 题</small></div>
+    <div class="acts">
+      <button class="btn sm" id="btnDemo">补 5 天示例</button>
+      <button class="btn sm" id="btnWipe">清空打卡</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hide"></div>
+
+  <div class="card" id="qCard">
+    <div class="qhead">
+      <span class="ptag" id="qTag"></span>
+      <span class="qdate" id="qDate"></span>
+    </div>
+    <div class="prompt" id="qPrompt"></div>
+    <div id="qOpts"></div>
+    <div id="qFb" class="pfb" style="display:none"></div>
+    <div class="pfoot"><span class="hint" id="qHint"></span></div>
+  </div>
+
+  <div class="card">
+    <div class="c2">打卡日历 · <span id="calTitle"></span></div>
+    <div class="cal" id="cal"></div>
+    <div class="calleg">
+      <span><i class="done"></i>已打卡</span>
+      <span><i class="today"></i>今天</span>
+      <span><i></i>未打卡</span>
+    </div>
+    <div class="calnote" id="calNote"></div>
+  </div>
+
+  <div class="foot">数据只存在这台设备的浏览器里：<code>ogol12.log</code> 记每天答了什么；答完顺手把这一笔并入 08 的周报 <code>ogol08.log</code>，答对时再给 11 的成就墙点亮「开张大吉」（<code>ogol11.badges</code>）。两处桥接都是「读旧值 → 加一笔 → 写回」，失败只提示、不影响打卡本身。「补 5 天示例」只写 12 的日历、不动另外两处；「清空打卡」只清 <code>ogol12.log</code>。</div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* ===== ① 日期就是题号：题池 12 题，按日期轮，同一天永远同一题 ===== */
+const POOL = [
+  { id: "d01", tag: "时态", prompt: "I ____ here since 2021.", options: ["live", "lived", "have lived", "am living"], answer: 2,
+    note: "since + 过去时间点，用现在完成时 have lived。" },
+  { id: "d02", tag: "介词", prompt: "She is good ____ solving problems.", options: ["at", "in", "on", "for"], answer: 0,
+    note: "be good at doing sth：擅长做某事。" },
+  { id: "d03", tag: "搭配", prompt: "Could you ____ me a favor?", options: ["do", "make", "take", "give"], answer: 0,
+    note: "固定搭配 do sb a favor：帮某人一个忙。" },
+  { id: "d04", tag: "口语", prompt: "— Thank you so much. — ____", options: ["No thanks.", "It's nothing.", "You're welcome.", "Never mind."], answer: 2,
+    note: "回应感谢用 You're welcome；Never mind 是回应道歉的。" },
+  { id: "d05", tag: "词义", prompt: "The meeting was ____ until next Monday.", options: ["put off", "put on", "put out", "put up"], answer: 0,
+    note: "put off 推迟；put on 穿上、上演。" },
+  { id: "d06", tag: "时态", prompt: "By the time we arrived, the train ____.", options: ["left", "has left", "was leaving", "had left"], answer: 3,
+    note: "过去之前就完成的动作，用过去完成时 had left。" },
+  { id: "d07", tag: "介词", prompt: "I'm looking forward ____ you again.", options: ["to see", "to seeing", "for seeing", "seeing"], answer: 1,
+    note: "look forward to 的 to 是介词，后面接动名词 to seeing。" },
+  { id: "d08", tag: "搭配", prompt: "Please ____ your time — we're not in a hurry.", options: ["take", "spend", "cost", "waste"], answer: 0,
+    note: "take your time：慢慢来，别着急。" },
+  { id: "d09", tag: "口语", prompt: "— Sorry I'm late. — ____", options: ["You're welcome.", "Never mind.", "Thank you.", "Good luck."], answer: 1,
+    note: "回应道歉用 Never mind / That's all right；You're welcome 是回应感谢。" },
+  { id: "d10", tag: "词义", prompt: "This app is free, but it ____ a lot of memory.", options: ["takes up", "takes off", "takes over", "takes in"], answer: 0,
+    note: "take up 占用（空间或时间）；take off 起飞、脱下。" },
+  { id: "d11", tag: "时态", prompt: "If it ____ tomorrow, we'll stay home.", options: ["rain", "rains", "will rain", "rained"], answer: 1,
+    note: "if 条件句「主将从现」：从句用一般现在时 rains。" },
+  { id: "d12", tag: "介词", prompt: "He apologized ____ being late.", options: ["of", "to", "for", "with"], answer: 2,
+    note: "apologize for doing sth：为某事道歉。" }
+];
+
+/* ===== ② 日期数学：只用「本机年月日」，不用 toISOString（那是 UTC，会差一天） ===== */
+const LOG_KEY = "ogol12.log";
+const KEYS = { week: "ogol08.log", badges: "ogol11.badges" };
+function pad2(n){ return n < 10 ? "0" + n : "" + n; }
+function keyOf(y, m, d){ return y + "-" + pad2(m) + "-" + pad2(d); }
+function todayKey(now){
+  now = now || new Date();
+  return keyOf(now.getFullYear(), now.getMonth() + 1, now.getDate());
+}
+function dayNum(key){                       // "2026-12-26" → 第几天
+  const p = key.split("-").map(Number);
+  return Math.floor(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000);
+}
+function keyOfNum(n){                       // 第几天 → "YYYY-MM-DD"
+  const d = new Date(n * 86400000);
+  return keyOf(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
+}
+function shiftKey(key, delta){ return keyOfNum(dayNum(key) + delta); }
+function pickFor(key){                      // 纯函数：同一天 → 同一题
+  const i = ((dayNum(key) % POOL.length) + POOL.length) % POOL.length;
+  return { q: POOL[i], no: i + 1 };
+}
+function weekdayCN(key){
+  const p = key.split("-").map(Number);
+  return "周" + "日一二三四五六".charAt(new Date(p[0], p[1] - 1, p[2]).getDay());
+}
+
+/* ===== ③ 打卡本：一天一格 { qid, pick, ok, at }，读回来先过滤脏数据 ===== */
+function loadLog(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(LOG_KEY) || "{}");
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+    const out = {};
+    Object.keys(raw).forEach(function(k){
+      const v = raw[k];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== "object" || Array.isArray(v)) return;
+      if (v.ok !== 0 && v.ok !== 1) return;
+      if (!Number.isInteger(v.pick) || v.pick < 0 || v.pick > 3) return;
+      out[k] = { qid: String(v.qid || ""), pick: v.pick, ok: v.ok, at: String(v.at || "") };
+    });
+    return out;
+  } catch (e) { return {}; }
+}
+function saveLog(log){
+  try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); return true; }
+  catch (e) { return false; }
+}
+
+/* ===== ④ 跨课桥接：读旧值 → 只加今天这一笔 → 写回；失败不拖垮主流程 ===== */
+function bridgeWeekly(q, ok){
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEYS.week) || "{}");
+    const log = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+    const k = todayKey();
+    const day = log[k] && typeof log[k] === "object" ? log[k] : {};
+    day.total = (Number(day.total) || 0) + 1;
+    day.right = (Number(day.right) || 0) + ok;
+    day.tags = day.tags && typeof day.tags === "object" ? day.tags : {};
+    const t = day.tags[q.tag] && typeof day.tags[q.tag] === "object" ? day.tags[q.tag] : {};
+    t.total = (Number(t.total) || 0) + 1;
+    t.right = (Number(t.right) || 0) + ok;
+    day.tags[q.tag] = t;
+    log[k] = day;
+    localStorage.setItem(KEYS.week, JSON.stringify(log));
+    return true;
+  } catch (e) { return false; }
+}
+function bridgeBadge(){
+  try {
+    const arr = JSON.parse(localStorage.getItem(KEYS.badges) || "[]");
+    const list = Array.isArray(arr) ? arr.filter(x => typeof x === "string") : [];
+    if (list.indexOf("first") < 0) list.push("first");
+    localStorage.setItem(KEYS.badges, JSON.stringify(list));
+    return true;
+  } catch (e) { return false; }
+}
+
+function commit(key, q, pick){
+  const log = loadLog();
+  if (log[key]) return { log: log, fresh: false };          // 今天答过，不覆盖、不刷分
+  const ok = pick === q.answer ? 1 : 0;
+  log[key] = { qid: q.id, pick: pick, ok: ok, at: new Date().toISOString() };
+  if (!saveLog(log)) return { log: log, fresh: false, error: "本机存不了（可能是隐私模式），这次只在页面上算" };
+  const week = bridgeWeekly(q, ok);                          // 记进 08 的周报
+  const badge = ok ? bridgeBadge() : null;                   // 答对 → 点亮 11 的「开张大吉」
+  return { log: log, fresh: true, ok: ok, week: week, badge: badge };
+}
+
+/* ===== ⑤ 统计：连签只看「来没来」 ===== */
+function summarize(log, today){
+  const keys = Object.keys(log);
+  let right = 0;
+  keys.forEach(k => { if (log[k].ok === 1) right++; });
+  let k = log[today] ? today : shiftKey(today, -1);
+  let streak = 0;
+  while (log[k]) { streak++; k = shiftKey(k, -1); }          // 断一天就停
+  return { days: keys.length, right: right, rate: keys.length ? Math.round(right / keys.length * 100) : null, streak: streak };
+}
+
+/* ===== 页面状态 ===== */
+let wipeArmed = false, wipeTimer = null;
+const TODAY = todayKey();
+const PICK = pickFor(TODAY);
+
+function toast(msg, info){
+  const t = $("toast");
+  t.className = "toast" + (info ? " info" : "");
+  t.textContent = msg;
+}
+
+function renderStats(log){
+  const s = summarize(log, TODAY);
+  $("streak").textContent = s.streak + " 天";
+  $("totalDays").textContent = s.days + " 天";
+  $("rate").textContent = s.rate === null ? "--" : s.rate + "%";
+  $("done").textContent = s.days;
+}
+
+function renderQuestion(log){
+  const q = PICK.q, rec = log[TODAY];
+  const p = TODAY.split("-").map(Number);
+  $("qTag").textContent = q.tag + " · 第 " + PICK.no + " / " + POOL.length + " 题";
+  $("qDate").textContent = TODAY + " · " + weekdayCN(TODAY);
+  $("qPrompt").innerHTML = esc(q.prompt).replace(/____/g, '<code>____</code>');
+  const FB = $("qFb");
+  $("qOpts").innerHTML = q.options.map(function(o, i){
+    let cls = "popt", dis = rec ? " disabled" : "";
+    if (rec){
+      if (i === q.answer) cls += " right";
+      else if (i === rec.pick) cls += " wrong";
+      else cls += " dim";
+    }
+    return '<button class="' + cls + '" data-i="' + i + '"' + dis + '><span class="kk">' + "ABCD".charAt(i) + '</span><span>' + esc(o) + '</span></button>';
+  }).join("");
+  if (rec){
+    FB.style.display = "";
+    FB.className = "pfb " + (rec.ok === 1 ? "good" : "bad");
+    FB.textContent = (rec.ok === 1 ? "✓ 今天答对了。" : "✗ 今天答错了，正确答案是 " + "ABCD".charAt(q.answer) + "。") + q.note;
+    $("qHint").textContent = "今天已打卡，明天再来。想先看日历效果，可以点上面的「补 5 天示例」。";
+  } else {
+    FB.style.display = "none";
+    FB.textContent = "";
+    $("qHint").textContent = "选一个答案就会锁到今天结束（答错也算打卡）。";
+  }
+}
+
+function renderCalendar(log){
+  const p = TODAY.split("-").map(Number);
+  const y = p[0], m = p[1], d = p[2];
+  $("calTitle").textContent = y + " 年 " + m + " 月";
+  const first = new Date(y, m - 1, 1).getDay();             // 0=周日
+  const lead = (first + 6) % 7;                              // 周一开头：空格数
+  const len = new Date(y, m, 0).getDate();
+  let html = ["一", "二", "三", "四", "五", "六", "日"].map(w => '<div class="wd">' + w + '</div>').join("");
+  for (let i = 0; i < lead; i++) html += '<div class="day pad"></div>';
+  for (let day = 1; day <= len; day++){
+    const k = keyOf(y, m, day), rec = log[k];
+    let cls = "day";
+    if (rec) cls += " done" + (rec.ok === 0 ? " fail" : "");
+    if (day === d) cls += " today";
+    if (day > d) cls += " future";
+    html += '<div class="' + cls + '" data-key="' + k + '"><b>' + day + '</b><i></i></div>';
+  }
+  $("cal").innerHTML = html;
+  let monthDone = 0;
+  for (let day = 1; day <= len; day++) if (log[keyOf(y, m, day)]) monthDone++;
+  $("calNote").textContent = "本月已打卡 " + monthDone + " / " + len + " 天；深色格=打卡（右下绿点答对、橙点答错），虚框是还没到的日子。";
+}
+
+function refresh(){
+  const log = loadLog();
+  renderStats(log);
+  renderQuestion(log);
+  renderCalendar(log);
+}
+
+$("qOpts").addEventListener("click", function(e){
+  const btn = e.target.closest ? e.target.closest(".popt") : null;
+  if (!btn || btn.disabled) return;
+  const pick = Number(btn.getAttribute("data-i"));
+  const res = commit(TODAY, PICK.q, pick);
+  if (!res.fresh){
+    refresh();
+    toast(res.error || "今天已经答过了，明天再来。", true);
+    return;
+  }
+  refresh();
+  const s = summarize(res.log, TODAY);
+  let msg = (res.ok === 1 ? "✓ 答对" : "✗ 答错，正确答案 " + "ABCD".charAt(PICK.q.answer)) +
+            " · 已打卡，连签 " + s.streak + " 天";
+  msg += res.week ? " · 已并入 08 周报（" + PICK.q.tag + "）" : " · 08 周报没写上（存储不可用或格式异常）";
+  if (res.ok === 1) msg += res.badge ? " · 11 的「开张大吉」已点亮" : " · 11 徽章没写上";
+  toast(msg);
+});
+
+$("btnDemo").addEventListener("click", function(){
+  const log = loadLog();
+  const added = [];
+  for (let i = 5; i >= 1; i--){
+    const k = shiftKey(TODAY, -i);
+    if (log[k]) continue;
+    const p = pickFor(k);
+    const ok = (i % 3 === 0) ? 0 : 1;                          // 5 天里错 1 天，看得见两种点
+    log[k] = { qid: p.q.id, pick: ok ? p.q.answer : (p.q.answer + 1) % 4, ok: ok, at: k + "T09:00:00.000Z" };
+    added.push(k.slice(5));
+  }
+  if (!added.length){ toast("前 5 天已经有记录了，没有可补的空位。", true); return; }
+  if (!saveLog(log)){ toast("本机存不了（可能是隐私模式），补不上。", true); return; }
+  refresh();
+  toast("已补 " + added.length + " 天示例打卡（" + added.join("、") + "），只写 12 的日历，不动 08 和 11；现在有连签了。", true);
+});
+
+$("btnWipe").addEventListener("click", function(){
+  const b = $("btnWipe");
+  if (!wipeArmed){
+    wipeArmed = true;
+    b.classList.add("armed");
+    b.textContent = "再点一次清空";
+    wipeTimer = setTimeout(function(){
+      wipeArmed = false; b.classList.remove("armed"); b.textContent = "清空打卡";
+    }, 3000);
+    return;
+  }
+  clearTimeout(wipeTimer);
+  wipeArmed = false; b.classList.remove("armed"); b.textContent = "清空打卡";
+  try { localStorage.removeItem(LOG_KEY); } catch (e) {}
+  refresh();
+  toast("已清空 ogol12.log：日历、连签、答对率全部归零。08 周报和 11 徽章里已经记过的不退。", true);
+});
+
+refresh();
+</script>
+</body>
+</html>

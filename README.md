@@ -148,6 +148,17 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 坏备份测试用例提示词 | `prompts/10-生成坏备份测试用例.md` |
 | 公众号文章 | `articles/10-公众号文章.html` |
 
+## 第十一期：Badge Wall · 成就墙
+
+6 道日常口语题一局，8 枚徽章——开张大吉、三连对、光速作答、逆风翻盘、有始有终、满分通关、三局老手、熟能生巧。每枚徽章在 `BADGES` 表里就是一条规则（`goal` + `prog(s)`），每答一题统一判一遍，达标当场点亮；本机只存一份「已解锁 id 列表」（`ogol11.badges`），读回来先过滤不认识的与重复的。仍然零 API、单文件。
+
+| 内容 | 位置 |
+|---|---|
+| 游戏本体（单文件） | `games/11-badge-wall/index.html` |
+| 图文教程 | `docs/11-教程.md` |
+| 徽章规则提示词 | `prompts/11-生成徽章规则.md` |
+| 公众号文章 | `articles/11-公众号文章.html` |
+
 ## 目录结构
 
 ```
@@ -170,10 +181,12 @@ one-game-one-lesson/
 │   ├── 09-level-workshop/    # 第 09 期：关卡工坊（填表校验导出 JSON）
 │   │   ├── index.html        # 双击即用
 │   │   └── levels/           # 示例关卡 + index.json 清单
-│   └── 10-record-mover/      # 第 10 期：记录搬家（备份导出 / 校验 / 恢复）
-│       └── index.html        # 双击即用
+│   ├── 10-record-mover/      # 第 10 期：记录搬家（备份导出 / 校验 / 恢复）
+│   │   └── index.html        # 双击即用
+│   └── 11-badge-wall/        # 第 11 期：成就墙（规则表 / 自动点亮 / 只存名单）
+│       └── index.html        # 双击即玩
 ├── docs/
-│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md
+│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md / 11-教程.md
 │   ├── SYNC.md              # 四件套同步契约与发布清单
 │   └── GOOD-FIRST-ISSUES.md
 ├── prompts/                 # 读者整段复制的提示词原文（各期一份）
@@ -184,7 +197,7 @@ one-game-one-lesson/
 
 ## 怎么参与
 
-1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（十期格式不同，见 CONTRIBUTING）。
+1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（十一期格式不同，见 CONTRIBUTING）。
 2. **报 bug / 提想法**：用 Issue 模板，[选一个 `good first issue`](docs/GOOD-FIRST-ISSUES.md) 也行。
 3. 被合并的关卡会写进下一期文章，并署上你的 GitHub ID。
 
