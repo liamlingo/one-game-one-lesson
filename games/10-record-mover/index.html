@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Record Mover · 记录搬家</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px 16px 60px;background:#f3eadc;color:#2a1d12;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:780px;margin:0 auto}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:3px;color:#b4551f}
+  h1{font-family:Georgia,"Songti SC","Noto Serif SC",serif;font-size:34px;font-weight:900;margin:8px 0 4px;letter-spacing:-.5px}
+  .sub{font-size:14px;color:#6b5642;margin-bottom:20px;line-height:1.75}
+  .topbar{background:#2b1a0f;border-radius:12px;padding:14px 18px;color:#f7efe2;margin-bottom:16px;
+          display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .topbar .stat{font-size:12px;line-height:1.45;color:#d8c6b0}
+  .topbar .stat b{display:block;font-size:20px;color:#ffb347;line-height:1.3}
+  .topbar .stat b.cy{color:#f3d9b0;font-size:15px;line-height:1.75}
+  .topbar .stat small{font-size:10.5px;color:#a8927c}
+  .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:0;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;
+       background:#efe4d2;color:#2a1d12;transition:.12s}
+  .btn:hover:not(:disabled){filter:brightness(1.04)}
+  .btn.pri{background:#e8642c;color:#fff8ee}
+  .btn.pri:hover:not(:disabled){background:#f3763f}
+  .btn.sm{background:#4a3322;color:#f7efe2}
+  .btn.sm:hover:not(:disabled){background:#61452f}
+  .btn.danger{background:#fff;border:1.5px solid #b3261e;color:#b3261e}
+  .btn.danger:hover{background:#fdeceb}
+  .btn.danger.armed{background:#b3261e;color:#fff}
+  .btn:disabled{background:#d8cbb8;color:#9c8d7b;cursor:not-allowed}
+  .card{background:#fffaf1;border:1px solid #e2d3bc;border-radius:14px;padding:18px 18px 16px;margin-bottom:14px}
+  .c2{color:#b4551f;letter-spacing:2px;font-weight:800;font-size:11px;margin-bottom:8px}
+  .desc2{font-size:13px;color:#6b5642;margin-bottom:12px;line-height:1.75}
+  .rec{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:9px 0;border-bottom:1px dashed #e6d8c2;font-size:13px}
+  .rec:last-child{border-bottom:0}
+  .rec .src{flex:0 0 auto;font-size:11px;font-weight:800;color:#7a3a12;background:#ffe9d2;border-radius:999px;padding:2px 9px}
+  .rec code{font-family:Consolas,Menlo,monospace;font-size:12px;color:#6b5642;background:#f4ead9;border-radius:5px;padding:1px 6px}
+  .rec .dsc{flex:1 1 200px;color:#2a1d12}
+  .rec .sz{font-size:11px;color:#9c8d7b;white-space:nowrap}
+  .empty{font-size:13px;color:#8a745c;padding:8px 0;line-height:1.8}
+  .pfoot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}
+  textarea{width:100%;min-height:112px;resize:vertical;border:1.5px solid #dccab0;border-radius:9px;padding:10px 12px;
+           font-family:Consolas,Menlo,monospace;font-size:12px;line-height:1.6;color:#2a1d12;background:#fff;outline:none}
+  textarea:focus{border-color:#b4551f;box-shadow:0 0 0 3px rgba(180,85,31,.12)}
+  .msg{font-size:13px;line-height:1.75;margin-top:10px;white-space:pre-line;word-break:break-word}
+  .msg.good{color:#1a6b45}
+  .msg.bad{color:#b3261e}
+  .plan{margin-top:12px;border:1px solid #e2d3bc;border-radius:10px;overflow:hidden;background:#fff}
+  .planline{display:flex;gap:10px;padding:9px 12px;border-bottom:1px dashed #e6d8c2;font-size:12.5px;line-height:1.7}
+  .planline:last-child{border-bottom:0}
+  .planline b{flex:0 0 136px;font-weight:800}
+  .planline span{flex:1;word-break:break-all;color:#6b5642;font-family:Consolas,Menlo,monospace;font-size:11.5px;padding-top:1px}
+  .planline.add b{color:#1a6b45}
+  .planline.over b{color:#b4551f}
+  .planline.same b{color:#8a745c}
+  .planline.keep b{color:#8a745c}
+  .foot{font-size:12px;color:#8a745c;margin-top:16px;line-height:1.85}
+  @media(max-width:560px){.acts{margin-left:0}.planline{flex-direction:column;gap:2px}.planline b{flex:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">ONE GAME ONE LESSON · 第 10 课</div>
+  <h1>Record Mover</h1>
+  <div class="sub">把 06–09 课留在本机的最高分、错题本、练习周报和关卡草稿，打包成一个带版本号的 JSON 带走；换台设备贴回来，先校验、先预览，坏文件不覆盖本机记录。零 API、单文件、可带走。</div>
+
+  <div class="topbar">
+    <div class="stat">本机记录<b id="hudCount">0</b><small>只认 ogol* 前缀</small></div>
+    <div class="stat">可打包体积<b class="cy" id="hudSize">0 B</b><small>JSON 文本大小</small></div>
+    <div class="stat">备份格式<b class="cy">format 1</b><small>app + format + data</small></div>
+    <div class="acts">
+      <button class="btn pri" id="btnDownload">↓ 下载备份 .json</button>
+      <button class="btn sm" id="btnCopy">⧉ 复制 JSON</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="c2">01 · 本机有什么</div>
+    <div id="localList"></div>
+    <div class="msg bad" id="localWarn"></div>
+  </div>
+
+  <div class="card">
+    <div class="c2">02 · 打包带走</div>
+    <div class="desc2">一键把本机 <code>ogol*</code> 记录收进一个信封：<code>app</code> 说明是谁的备份，<code>format</code> 是版本号，<code>exportedAt</code> 是打包时间，<code>data</code> 里是原始记录。下载和复制拿到的是同一份文本。</div>
+    <div class="pfoot">
+      <button class="btn pri" id="btnDownload2">↓ 下载备份 .json</button>
+      <span class="msg good" id="exportMsg"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="c2">03 · 搬进新设备</div>
+    <div class="desc2">把另一台设备导出的备份贴进来，或选文件。先点「检查备份」，全部通过才会亮「确认恢复」；改了输入框，上一次的校验结果就作废。</div>
+    <textarea id="importText" placeholder='{ "app": "one-game-one-lesson", "format": 1, "data": { ... } }'></textarea>
+    <div class="pfoot">
+      <button class="btn sm" id="btnCheck">检查备份</button>
+      <label class="btn sm" style="display:inline-block;cursor:pointer;">选择 .json 文件<input id="fileInput" type="file" accept=".json,application/json" style="display:none;"/></label>
+      <button class="btn sm" id="btnDemo">填入示例备份</button>
+      <button class="btn pri" id="btnRestore" disabled>确认恢复</button>
+    </div>
+    <div class="msg" id="checkMsg"></div>
+    <div id="preview"></div>
+    <div class="msg" id="restoreMsg"></div>
+  </div>
+
+  <div class="card">
+    <div class="c2">04 · 清空本机记录</div>
+    <div class="desc2">只删本机 <code>ogol*</code> 前缀的记录，不会动别的网站数据。清空前先导出一份；按钮要连点两下才真的删。</div>
+    <button class="btn danger" id="btnClear">清空本机记录</button>
+    <div class="msg" id="clearMsg"></div>
+  </div>
+
+  <div class="foot">数据只存在你这台设备的浏览器里（localStorage），换设备不同步、清缓存会丢，所以才有这一课。备份文件里是你的练习记录，别传到公开仓库。</div>
+</div>
+
+<script>
+(() => {
+const APP = "one-game-one-lesson";
+const FORMAT = 1;
+const PREFIX = "ogol";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const isObj = v => !!v && typeof v === "object" && !Array.isArray(v);
+const isInt = n => Number.isInteger(n) && n >= 0;
+
+/* ===== ① 收集与打包：只认 ogol 前缀，读不出来的不导出 ===== */
+function rawKeys(){
+  const keys = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (k && k.startsWith(PREFIX)) keys.push(k);
+    }
+  } catch (e) {}
+  return keys;
+}
+function scanLocal(){
+  const data = {}, bad = [];
+  rawKeys().forEach(k => {
+    try { data[k] = JSON.parse(localStorage.getItem(k)); }
+    catch (e) { bad.push(k); }
+  });
+  return { data, bad };
+}
+function buildBackup(){
+  const { data } = scanLocal();
+  return { app: APP, format: FORMAT, exportedAt: new Date().toISOString(), data };
+}
+
+/* ===== ② 校验：一张规则表管格式，一份计划管「动不动本机」 ===== */
+function checkBest(v){ return isObj(v) && isInt(v.score) && isInt(v.streak) && typeof v.at === "string"; }
+function checkWrong(v){ return Array.isArray(v) && v.every(k => typeof k === "string" && k.length > 0); }
+function checkLog(v){
+  return isObj(v) && Object.keys(v).every(d =>
+    /^\d{4}-\d{2}-\d{2}$/.test(d) && isObj(v[d]) &&
+    isInt(v[d].total) && isInt(v[d].right) && v[d].right <= v[d].total && isObj(v[d].tags));
+}
+function checkDraft(v){
+  return isObj(v) && typeof v.title === "string" && Array.isArray(v.items) &&
+    v.items.length >= 1 && v.items.length <= 6 &&
+    v.items.every(it => isObj(it) && typeof it.prompt === "string" &&
+      Array.isArray(it.options) && it.options.length === 4 &&
+      isInt(it.answer) && it.answer <= 3 && typeof it.tag === "string" && typeof it.note === "string");
+}
+const RULES = [
+  { test: /^ogol0[67]\.best\.[\w-]+$/, label: "最高分", check: checkBest },
+  { test: /^ogol07\.wrong$/, label: "错题本", check: checkWrong },
+  { test: /^ogol08\.log$/, label: "练习周报", check: checkLog },
+  { test: /^ogol09\.draft$/, label: "关卡草稿", check: checkDraft }
+];
+function validateBackup(b){
+  const errors = [], valid = {};
+  if (!isObj(b)) return { errors: ["顶层要是一个对象 { ... }"], valid };
+  if (b.app !== APP) errors.push("app 不是 " + APP + "，这不是本系列的备份");
+  if (!isInt(b.format)) errors.push("缺 format 版本号");
+  else if (b.format > FORMAT) errors.push("备份来自更新的版本（format " + b.format + "），本页只认到 " + FORMAT);
+  else if (b.format < 1) errors.push("format 要 ≥ 1");
+  if (!isObj(b.data)) errors.push("缺 data 对象");
+  else if (!Object.keys(b.data).length) errors.push("data 是空的，没有可恢复的记录");
+  if (isObj(b.data)) Object.keys(b.data).forEach(key => {
+    const rule = RULES.find(r => r.test.test(key));
+    if (!rule) { errors.push("不认识的记录：" + key); return; }
+    if (!rule.check(b.data[key])) { errors.push(rule.label + "格式不对：" + key); return; }
+    valid[key] = b.data[key];
+  });
+  return { errors, valid };
+}
+function planRestore(valid){
+  const { data: local } = scanLocal();
+  const plan = { add: [], overwrite: [], same: [], keep: [] };
+  Object.keys(valid).forEach(k => {
+    if (!(k in local)) plan.add.push(k);
+    else if (JSON.stringify(local[k]) === JSON.stringify(valid[k])) plan.same.push(k);
+    else plan.overwrite.push(k);
+  });
+  Object.keys(local).forEach(k => { if (!(k in valid)) plan.keep.push(k); });
+  return plan;
+}
+
+/* ===== ③ 恢复：先快照、再整批写，写一半失败就回滚 ===== */
+function applyBackup(valid){
+  const snap = {}, wrote = [];
+  Object.keys(valid).forEach(k => { snap[k] = localStorage.getItem(k); });
+  try {
+    Object.keys(valid).forEach(k => {
+      localStorage.setItem(k, JSON.stringify(valid[k]));
+      wrote.push(k);
+    });
+    return { ok: true, wrote: wrote.length };
+  } catch (e) {
+    wrote.forEach(k => {
+      if (snap[k] === null) localStorage.removeItem(k);
+      else localStorage.setItem(k, snap[k]);
+    });
+    return { ok: false, error: e.message };
+  }
+}
+
+/* ===== ④ 界面：列表 / 预览 / 两段式清空 ===== */
+function sourceOf(key){
+  if (key.startsWith("ogol06.")) return "06 计时闯关";
+  if (key.startsWith("ogol07.")) return "07 错题本";
+  if (key.startsWith("ogol08.")) return "08 练习周报";
+  if (key.startsWith("ogol09.")) return "09 关卡工坊";
+  return "其他记录";
+}
+function describe(key, v){
+  if (/^ogol0[67]\.best\./.test(key) && isObj(v) && isInt(v.score))
+    return "关卡 " + key.split(".").pop() + " · 最高 " + v.score + " 分 · 连对 " + v.streak;
+  if (key === "ogol07.wrong" && Array.isArray(v)) return "错题本 · " + v.length + " 题待重练";
+  if (key === "ogol08.log" && isObj(v)){
+    const days = Object.keys(v);
+    let total = 0, right = 0;
+    days.forEach(d => {
+      if (isObj(v[d]) && isInt(v[d].total)) { total += v[d].total; right += isInt(v[d].right) ? v[d].right : 0; }
+    });
+    return "记录 " + days.length + " 天 · 共 " + total + " 题 · 对 " + right;
+  }
+  if (key === "ogol09.draft" && isObj(v))
+    return "草稿「" + (v.title || "未命名") + "」· " + (Array.isArray(v.items) ? v.items.length : 0) + " 题";
+  return "已存记录";
+}
+const bytes = s => s.length < 1024 ? s.length + " B" : (s.length / 1024).toFixed(1) + " KB";
+
+function renderLocal(){
+  const { data, bad } = scanLocal();
+  const keys = Object.keys(data).sort();
+  let html = "";
+  keys.forEach(k => {
+    const raw = JSON.stringify(data[k]);
+    html += '<div class="rec"><span class="src">' + esc(sourceOf(k)) + '</span>' +
+            '<code>' + esc(k) + '</code><span class="dsc">' + esc(describe(k, data[k])) + '</span>' +
+            '<span class="sz">' + bytes(raw) + '</span></div>';
+  });
+  if (!keys.length) html = '<div class="empty">本机还没有 06–09 课的记录。先去玩一关、做次练习或存个草稿，再回来打包。</div>';
+  $("localList").innerHTML = html;
+  $("localWarn").textContent = bad.length ? ("有 " + bad.length + " 条记录解析不了，已跳过：" + bad.join("、")) : "";
+  $("hudCount").textContent = keys.length;
+  $("hudSize").textContent = bytes(JSON.stringify(buildBackup(), null, 2));
+  return { data, bad, keys };
+}
+
+function downloadBackup(){
+  const text = JSON.stringify(buildBackup(), null, 2) + "\n";
+  const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  a.href = url;
+  a.download = "ogol-backup-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return a.download;
+}
+async function copyText(text){
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e2) { return false; }
+  }
+}
+
+let pending = null, pendingPlan = null;
+function showCheck(text, cls){
+  $("checkMsg").className = "msg " + (cls || "");
+  $("checkMsg").textContent = text;
+}
+function clearPreview(){
+  pending = null;
+  pendingPlan = null;
+  $("btnRestore").disabled = true;
+  $("preview").innerHTML = "";
+  $("restoreMsg").textContent = "";
+}
+$("importText").addEventListener("input", () => { clearPreview(); showCheck("", ""); });
+
+function renderPlan(plan){
+  const line = (label, keys, cls) => keys.length
+    ? '<div class="planline ' + cls + '"><b>' + label + '</b><span>' + keys.map(esc).join("、") + '</span></div>'
+    : "";
+  let html = '<div class="plan">' +
+    line("新增 " + plan.add.length + " 项", plan.add, "add") +
+    line("覆盖 " + plan.overwrite.length + " 项", plan.overwrite, "over") +
+    line("本机相同 " + plan.same.length + " 项（跳过）", plan.same, "same") +
+    line("保留本机 " + plan.keep.length + " 项（备份里没有）", plan.keep, "keep") +
+    '</div>';
+  if (!plan.add.length && !plan.overwrite.length) html += '<div class="empty">这份备份和本机记录一致，恢复不会改动任何东西。</div>';
+  $("preview").innerHTML = html;
+}
+function checkBackup(){
+  clearPreview();
+  let obj;
+  try { obj = JSON.parse(($("importText").value || "").trim()); }
+  catch (e) { showCheck("JSON 解析失败：" + e.message, "bad"); return; }
+  const r = validateBackup(obj);
+  if (r.errors.length){ showCheck(r.errors.join("\n"), "bad"); return; }
+  pending = r.valid;
+  pendingPlan = planRestore(r.valid);
+  showCheck("✓ 校验通过：" + Object.keys(r.valid).length + " 项记录，全部认识、格式都对。", "good");
+  $("btnRestore").disabled = false;
+  renderPlan(pendingPlan);
+}
+
+const DEMO = {
+  app: APP, format: FORMAT, exportedAt: "2026-12-19T09:30:00.000Z",
+  data: {
+    "ogol06.best.01": { score: 120, streak: 4, at: "2026-12-19" },
+    "ogol07.best.01": { score: 95, streak: 3, at: "2026-12-18" },
+    "ogol07.wrong": ["01/2", "02/1", "02/3"],
+    "ogol08.log": {
+      "2026-12-17": { total: 8, right: 6, tags: { "进度": { total: 3, right: 2 }, "卡点": { total: 5, right: 4 } } },
+      "2026-12-18": { total: 6, right: 5, tags: { "进度": { total: 6, right: 5 } } }
+    },
+    "ogol09.draft": {
+      id: "04", title: "咖啡店改单", scene: "点单后改杯型和座位",
+      items: [{
+        prompt: "想改口说：刚才那杯换成小杯",
+        options: ["Actually, can I make that a small?", "Actually, I change it to small size.", "Sorry, I will make it small now.", "Can you make small for me?"],
+        answer: 0, tag: "改单", note: "Actually 开头那句最自然；will make it small 像下命令。"
+      }]
+    }
+  }
+};
+
+function bindDownload(btn){
+  btn.addEventListener("click", () => {
+    if (!rawKeys().length){
+      $("exportMsg").className = "msg bad";
+      $("exportMsg").textContent = "本机没有 ogol* 记录，没东西可打包。";
+      return;
+    }
+    const name = downloadBackup();
+    $("exportMsg").className = "msg good";
+    $("exportMsg").textContent = "已下载 " + name;
+  });
+}
+bindDownload($("btnDownload"));
+bindDownload($("btnDownload2"));
+
+$("btnCopy").onclick = async () => {
+  const ok = await copyText(JSON.stringify(buildBackup(), null, 2) + "\n");
+  $("exportMsg").className = "msg " + (ok ? "good" : "bad");
+  $("exportMsg").textContent = ok ? "已复制 ✓ 贴到新设备的「03 · 搬进新设备」" : "复制失败，请改用「下载备份 .json」";
+  if (ok) setTimeout(() => { $("exportMsg").textContent = ""; }, 2500);
+};
+
+$("btnCheck").onclick = checkBackup;
+
+$("btnDemo").onclick = () => {
+  $("importText").value = JSON.stringify(DEMO, null, 2);
+  clearPreview();
+  showCheck("已填入一份示例备份（来自「旧设备」），点「检查备份」看它怎么过校验。", "");
+};
+
+$("fileInput").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    $("importText").value = String(reader.result || "");
+    clearPreview();
+    checkBackup();
+  };
+  reader.onerror = () => showCheck("文件读不出来：" + f.name, "bad");
+  reader.readAsText(f, "utf-8");
+  e.target.value = "";
+});
+
+$("btnRestore").onclick = () => {
+  if (!pending || !pendingPlan) return;
+  const n = pendingPlan.add.length + pendingPlan.overwrite.length;
+  if (n && !confirm("确认恢复？将新增 " + pendingPlan.add.length + " 项、覆盖 " + pendingPlan.overwrite.length + " 项本机记录。")) return;
+  const res = applyBackup(pending);
+  if (!res.ok){
+    $("restoreMsg").className = "msg bad";
+    $("restoreMsg").textContent = "写入失败，已回滚本机记录：" + res.error;
+    return;
+  }
+  clearPreview();
+  $("importText").value = "";
+  showCheck("", "");
+  $("restoreMsg").className = "msg good";
+  $("restoreMsg").textContent = "✓ 已恢复 " + res.wrote + " 项记录。现在打开 06–09 课，就能接着上次的进度练。";
+  renderLocal();
+};
+
+let armTimer = null;
+function disarm(){
+  clearTimeout(armTimer);
+  armTimer = null;
+  $("btnClear").textContent = "清空本机记录";
+  $("btnClear").classList.remove("armed");
+}
+$("btnClear").onclick = () => {
+  if (!armTimer){
+    const n = rawKeys().length;
+    if (!n){ $("clearMsg").className = "msg"; $("clearMsg").textContent = "本机没有 ogol* 记录，不用清。"; return; }
+    $("btnClear").textContent = "再点一次确认：删除 " + n + " 项";
+    $("btnClear").classList.add("armed");
+    $("clearMsg").className = "msg bad";
+    $("clearMsg").textContent = "清空后无法恢复，建议先点上面的「下载备份 .json」。4 秒内不再点会自动取消。";
+    armTimer = setTimeout(disarm, 4000);
+    return;
+  }
+  disarm();
+  const keys = rawKeys();               /* 先收集，再删：边遍历边删会漏项 */
+  keys.forEach(k => { try { localStorage.removeItem(k); } catch (e) {} });
+  clearPreview();
+  $("clearMsg").className = "msg good";
+  $("clearMsg").textContent = "已清空 " + keys.length + " 项本机记录。";
+  renderLocal();
+};
+
+window.addEventListener("storage", renderLocal);
+renderLocal();
+})();
+</script>
+</body>
+</html>
