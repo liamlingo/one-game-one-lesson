@@ -147,6 +147,35 @@
 - **答案不能只靠某一句选出来**：每题安排一次「改口 / 补充 / 限制」，3 个干扰项必须来自对话里的中途信息，不能凭空编。
 - `note` 用中文大白话、不超过 50 字，点明前后哪两句连起来看才对；用 [05 号提示词](prompts/05-生成情景问答对话.md) 生成。
 
+### 关卡 JSON 格式（第 06 期 · 计时闯关）
+
+```json
+{
+  "id": "06",
+  "title": "机场值机",
+  "scene": "赶早班机，在值机柜台办托运",
+  "items": [
+    {
+      "seconds": 18,
+      "dialogue": [
+        {"who": "Clerk", "text": "May I see your passport?"},
+        {"who": "Passenger", "text": "Here you are. One bag to check in."},
+        {"who": "Clerk", "text": "Any battery inside?"},
+        {"who": "Passenger", "text": "Yes. I'll take it out and keep it with me."}
+      ],
+      "question": "What will the passenger do with the battery?",
+      "options": ["Check it in", "Leave it at home", "Keep it with them", "Give it to the clerk"],
+      "answer": 2,
+      "note": "先说包里可能有电池，最后一句 take it out + keep it with me 才定下来。"
+    }
+  ]
+}
+```
+
+- 在第 05 期 `items[]` 基础上给每题加 `seconds`（18 或 20 秒），其余字段不变；**句子要短，每句 5–10 个词、每题 3–4 句**，保证倒计时内读得完。
+- 每题仍安排一次「改口 / 补充 / 限制」，3 个干扰项来自对话里的中途信息；`options` 4 个互不重复，`answer` 为 0–3 的下标，`note` ≤50 字。
+- 用 [06 号提示词](prompts/06-生成计时闯关题.md) 一次生成 4 题，再逐题核对；最高分由引擎按 `ogol06.best.<level.id>` 存在本机 `localStorage`，关卡 JSON 不需要写分数字段。
+
 ### 内容底线
 
 - 场景要具体（「酒店入住」优于「日常对话」），句子要真能用。
@@ -157,9 +186,9 @@
 
 - [ ] `python3 -m json.tool levels/你的文件.json` 能通过（JSON 合法）
 - [ ] 当期 `levels/index.json` 里登记了文件名
-- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充
+- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；06 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句且每句 5–10 词、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充
 - [ ] 双击 `index.html`，关卡出现在列表里，能选、能答、能看结算
-- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词；05 期：`note` ≤50 字、答案下标打散、干扰项来自对话中途信息
+- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词；05 期：`note` ≤50 字、答案下标打散、干扰项来自对话中途信息；06 期：`note` ≤50 字、答案下标打散、倒计时内读得完
 
 ## PR 会被怎么处理
 

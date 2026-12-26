@@ -89,6 +89,18 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 多轮对话题提示词 | `prompts/05-生成情景问答对话.md` |
 | 公众号文章 | `articles/05-公众号文章.html` |
 
+## 第六期：Timed Challenge · 计时闯关
+
+按下开始，倒计时与朗读一起走；答对连对加分，最高分只存在本机浏览器。倒计时用 `Date.now()` 算剩余避免后台节流，`localStorage` 读写包 `try/catch`，结算页一键「再来一局」，仍然零 API、单文件。
+
+| 内容 | 位置 |
+|---|---|
+| 游戏本体（单文件） | `games/06-timed-challenge/index.html` |
+| 关卡数据（PR 主要改这里） | `games/06-timed-challenge/levels/*.json` |
+| 图文教程 | `docs/06-教程.md` |
+| 计时闯关题提示词 | `prompts/06-生成计时闯关题.md` |
+| 公众号文章 | `articles/06-公众号文章.html` |
+
 ## 目录结构
 
 ```
@@ -102,11 +114,12 @@ one-game-one-lesson/
 │   ├── 02-sentence-scramble/ # 第 02 期：句子排序
 │   ├── 03-audio-choice/      # 第 03 期：听音选句
 │   ├── 04-dictation-fill/    # 第 04 期：听写填空
-│   └── 05-dialogue-quiz/     # 第 05 期：情景问答
+│   ├── 05-dialogue-quiz/     # 第 05 期：情景问答
+│   └── 06-timed-challenge/   # 第 06 期：计时闯关
 │       ├── index.html        # 双击即玩
 │       └── levels/           # 关卡 JSON + index.json 清单
 ├── docs/
-│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md
+│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md
 │   ├── SYNC.md              # 四件套同步契约与发布清单
 │   └── GOOD-FIRST-ISSUES.md
 ├── prompts/                 # 读者整段复制的提示词原文（各期一份）
@@ -117,7 +130,7 @@ one-game-one-lesson/
 
 ## 怎么参与
 
-1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（五期格式不同，见 CONTRIBUTING）。
+1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（六期格式不同，见 CONTRIBUTING）。
 2. **报 bug / 提想法**：用 Issue 模板，[选一个 `good first issue`](docs/GOOD-FIRST-ISSUES.md) 也行。
 3. 被合并的关卡会写进下一期文章，并署上你的 GitHub ID。
 

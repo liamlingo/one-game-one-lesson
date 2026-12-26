@@ -1,0 +1,58 @@
+{
+  "id": "02",
+  "title": "酒店入住",
+  "scene": "前台办入住、确认房型与早餐时间",
+  "items": [
+    {
+      "seconds": 18,
+      "dialogue": [
+        {"who": "Guest", "text": "I booked a king bed for two nights."},
+        {"who": "Clerk", "text": "Let me check. King beds are all taken tonight."},
+        {"who": "Guest", "text": "Okay, switch to twin beds then."}
+      ],
+      "question": "What room does the guest take?",
+      "options": ["A king bed", "A single bed", "Twin beds", "A suite"],
+      "answer": 2,
+      "note": "先订 king bed，没房后改 twin beds；答案落在最后一句。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Guest", "text": "What time is breakfast served?"},
+        {"who": "Clerk", "text": "From seven to ten on the second floor."},
+        {"who": "Guest", "text": "Great, I'll come at seven."},
+        {"who": "Clerk", "text": "Actually, the second floor opens at eight today."}
+      ],
+      "question": "When can the guest have breakfast today?",
+      "options": ["From eight", "From seven", "From nine", "From ten"],
+      "answer": 0,
+      "note": "客人打算七点去，但店员补充今天八点才开；以最后一句为准。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Guest", "text": "Can I check out late tomorrow?"},
+        {"who": "Clerk", "text": "Normal checkout is eleven. Late checkout costs extra."},
+        {"who": "Guest", "text": "How much for one more hour?"},
+        {"who": "Clerk", "text": "Free until one if you're a member."}
+      ],
+      "question": "What does the guest get for free?",
+      "options": ["Checkout at eleven", "Checkout at one", "Checkout at two", "A free breakfast"],
+      "answer": 1,
+      "note": "普通退房是十一点，会员可免费延到一点；两句连起来才对。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Guest", "text": "I need a non-smoking room, please."},
+        {"who": "Clerk", "text": "Sure. Floor six is quiet and non-smoking."},
+        {"who": "Guest", "text": "Can I have a room near the elevator?"},
+        {"who": "Clerk", "text": "Those are all taken. I'll give you the quiet side."}
+      ],
+      "question": "Where will the guest's room be?",
+      "options": ["Near the elevator", "On floor five", "A smoking room", "On the quiet side of floor six"],
+      "answer": 3,
+      "note": "电梯旁没房了，最后仍按六楼安静侧安排；禁烟要求也满足。"
+    }
+  ]
+}

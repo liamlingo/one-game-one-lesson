@@ -1,0 +1,58 @@
+{
+  "id": "03",
+  "title": "会议安排",
+  "scene": "约时间、改地点、定参会人与议程",
+  "items": [
+    {
+      "seconds": 18,
+      "dialogue": [
+        {"who": "Alex", "text": "Can we meet on Tuesday morning?"},
+        {"who": "Sam", "text": "Tuesday is full. How about Thursday at ten?"},
+        {"who": "Alex", "text": "Thursday works for me."}
+      ],
+      "question": "When will they meet?",
+      "options": ["Tuesday at ten", "Thursday at ten", "Tuesday afternoon", "Friday at ten"],
+      "answer": 1,
+      "note": "周二排满了，改成周四十点，最后一句确认；别只抓第一句。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Alex", "text": "Shall we book Room A?"},
+        {"who": "Sam", "text": "Room A is under repair this week."},
+        {"who": "Alex", "text": "Then let's just use a video link."},
+        {"who": "Sam", "text": "Agreed. I'll send the link at nine."}
+      ],
+      "question": "How will the meeting happen?",
+      "options": ["In Room A", "In Room B", "Online with a video link", "At a cafe"],
+      "answer": 2,
+      "note": "A 会议室在修，最后改成视频连线；九点发链接不是开会时间。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Sam", "text": "I planned a ten-minute demo."},
+        {"who": "Alex", "text": "We only have five minutes before the next call."},
+        {"who": "Sam", "text": "Okay, I'll cut it to five and send slides early."},
+        {"who": "Alex", "text": "Perfect. Keep it short."}
+      ],
+      "question": "How long will the demo be?",
+      "options": ["Five minutes", "Ten minutes", "Fifteen minutes", "Twenty minutes"],
+      "answer": 0,
+      "note": "原定十分钟，因下个会压缩到五分钟；提前发幻灯片不算演示时长。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Alex", "text": "Should we invite Anna to the meeting?"},
+        {"who": "Sam", "text": "Anna is on a business trip until Friday."},
+        {"who": "Alex", "text": "Got it. Ask Ben instead, he owns the budget."},
+        {"who": "Sam", "text": "Will do. I'll invite Ben only."}
+      ],
+      "question": "Who will be invited in the end?",
+      "options": ["Anna and Ben", "Anna only", "Nobody", "Ben only"],
+      "answer": 3,
+      "note": "安娜出差，改成只请本；别把开头提到的两个人都选上。"
+    }
+  ]
+}

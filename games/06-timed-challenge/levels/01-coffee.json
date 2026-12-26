@@ -1,0 +1,58 @@
+{
+  "id": "01",
+  "title": "咖啡点单",
+  "scene": "点单后改主意、换配料，最后才定下来",
+  "items": [
+    {
+      "seconds": 18,
+      "dialogue": [
+        {"who": "Customer", "text": "Could I get an iced americano to go?"},
+        {"who": "Barista", "text": "Sure. Anything else?"},
+        {"who": "Customer", "text": "Actually, make it hot, please. It's chilly today."}
+      ],
+      "question": "What does the customer want in the end?",
+      "options": ["An iced americano", "A hot americano", "A hot latte", "A cold tea"],
+      "answer": 1,
+      "note": "先说 iced，最后用 make it hot 改了主意；答案要连着前后句看。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Barista", "text": "Would you like milk in your coffee?"},
+        {"who": "Customer", "text": "Whole milk, please, and one croissant."},
+        {"who": "Barista", "text": "Sorry, we're out of croissants."},
+        {"who": "Customer", "text": "Then just switch to oat milk. No pastry."}
+      ],
+      "question": "What does the customer order in the end?",
+      "options": ["Whole milk and a croissant", "Whole milk only", "Oat milk only", "Oat milk and a croissant"],
+      "answer": 2,
+      "note": "牛奶从 whole 换成 oat，可颂卖完也不要了；两句连起来才对。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Barista", "text": "For here or to go?"},
+        {"who": "Customer", "text": "For here, please. I'll sit by the window."},
+        {"who": "Barista", "text": "That seat is taken. The corner table is free."},
+        {"who": "Customer", "text": "Fine. Make it to go, then. I'm in a hurry."}
+      ],
+      "question": "Where will the customer drink the coffee?",
+      "options": ["At home or on the go", "By the window", "At the corner table", "At the counter"],
+      "answer": 0,
+      "note": "先说 for here，最后一句改成 to go；窗口和角落都没定下来。"
+    },
+    {
+      "seconds": 20,
+      "dialogue": [
+        {"who": "Barista", "text": "Do you want sugar or syrup?"},
+        {"who": "Customer", "text": "One sugar, please. And a small size."},
+        {"who": "Barista", "text": "Anything else?"},
+        {"who": "Customer", "text": "No sugar, but add an extra shot. Keep it small."}
+      ],
+      "question": "What is the final order?",
+      "options": ["Small, one sugar", "Large, no sugar", "Small, no sugar, extra shot", "Large, extra shot"],
+      "answer": 2,
+      "note": "糖从一份改成不要，另加一份浓缩；小杯这个要求前后没变。"
+    }
+  ]
+}

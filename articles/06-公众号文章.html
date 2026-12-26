@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/></head>
+<body style="margin:0;padding:0;background:#f7f2ea;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#12241f;line-height:1.9;">
+
+<!-- 封面：单独生图 + v2 杂志海报式文字层合成 -->
+<div style="padding:0;"><img src="images/06/01_封面.png" style="width:100%;display:block;"/></div>
+
+<!-- 课程报头 -->
+<div style="margin:24px 20px 0;border-top:4px solid #1d5c4f;padding-top:16px;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="font-size:12px;font-weight:700;letter-spacing:2px;color:#1d5c4f;">第 06 课 · 一个游戏一节课</td>
+    <td style="font-size:12px;letter-spacing:1px;color:#5d7169;text-align:right;">NO. 066 / 2026.12</td>
+  </tr></table>
+</div>
+<div style="margin:18px 20px 0;">
+  <div style="font-size:28px;font-weight:900;line-height:1.35;letter-spacing:-0.5px;color:#12241f;">5 步做一个计时闯关页：<br/>按下开始，倒计时和朗读一起走</div>
+  <div style="font-size:15px;color:#5d7169;margin-top:12px;line-height:1.7;">前五课练的都是「答对」，这一课把「练过」变成「还想再来一局」：加倒计时、连对计分和本机最高分，仍然零 API、单文件。</div>
+</div>
+<div style="margin:20px 20px 0;background:#e9f0ea;border-radius:8px;padding:14px 16px;">
+  <table style="width:100%;border-collapse:collapse;font-size:13px;color:#12241f;">
+    <tr><td style="width:76px;font-weight:800;color:#1d5c4f;">学习目标</td><td>看懂浏览器计时、连对计分与 localStorage 最高分怎么落地，避开计时漂移与存储异常</td></tr>
+    <tr><td style="font-weight:800;color:#1d5c4f;">预计耗时</td><td>15 分钟（一个浏览器＋任意 AI，不需要 npm、不需要 API key）</td></tr>
+    <tr><td style="font-weight:800;color:#1d5c4f;">本期成果</td><td>3 个场景、12 道计时题的可玩游戏，含本机最高分与「再来一局」闭环</td></tr>
+  </table>
+</div>
+<div style="margin:20px 20px 0;height:1px;background:#ddd3c2;"></div>
+
+<!-- 先看成果 -->
+<div style="margin:26px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1d5c4f;">先看成果 · 再讲原理</div>
+  <p style="font-size:15px;margin:12px 0 14px;color:#12241f;">前五课从四选一、句子排序、听音选句、听写填空一路做到情景问答，练的都是<strong>怎么答对</strong>。这一课往上加一层游戏循环：<strong>按下开始，倒计时与朗读一起走；连对有加分，最高分只存在你这台浏览器里；结算页一键「再来一局」</strong>。<strong>先点开玩一遍，再往下看它怎么做出来的</strong>，比先读原理快得多。</p>
+  <div style="background:#12241f;border-radius:10px;padding:16px 18px;">
+    <div style="font-size:12px;letter-spacing:1px;color:#e79a63;margin-bottom:8px;">在线试玩 / 本地运行</div>
+    <div style="font-size:14px;line-height:1.9;color:#f4efe4;word-break:break-all;">https://liamlingo.github.io/one-game-one-lesson/games/06-timed-challenge/<br/><br/>git clone https://github.com/liamlingo/one-game-one-lesson.git<br/>open games/06-timed-challenge/index.html</div>
+  </div>
+  <img src="images/06/02_先看成果.png" style="width:calc(100% - 40px);display:block;border-radius:8px;margin:20px 20px 0;"/>
+</div>
+
+<!-- 导语 -->
+<div style="margin:28px 20px 0;border-left:5px solid #c2663a;padding:4px 0 4px 18px;">
+  <div style="font-size:16px;line-height:1.85;color:#12241f;">这一课想证明的不是「倒计时多好玩」，而是<strong>浏览器本来就有的三样东西——Date.now()、setInterval、localStorage——就够搭出一个完整的重玩循环</strong>：不联网、不建账号、不填 key，仍然沿用「改一个 JSON 就能提 PR」的规矩。</div>
+</div>
+<div style="margin:16px 20px 0;font-size:15px;line-height:1.9;color:#12241f;">照旧，<strong>代码、步骤、提示词、这篇文章，四样东西是同步的</strong>：文章里贴的代码就是仓库里那一行，提示词就是 <code>prompts/</code> 里那一份，五个 STEP 就是教程里的五步。改一处，其余三处一起改，你照着做才不会卡在「怎么和文章里不一样」。</div>
+
+<!-- 五步路径总览 -->
+<img src="images/06/03_五步路径.png" style="width:100%;display:block;border-radius:8px;margin:24px 0 0;"/>
+
+<!-- STEP 01 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1d5c4f;line-height:1;">01</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5d7169;">STEP 01 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#12241f;margin-top:3px;line-height:1.4;">沿用 items[]，每题只加一个 seconds</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#ddd3c2;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#12241f;">先定字段表，再改提示词，最后改引擎。第 05 课的 <code>items[]</code> 一个字段都不用删，只给每题加一个可选的 <code>seconds</code>（倒计时秒数，缺省 18）：<code>dialogue[]</code>（3–4 句台词）、<code>question</code>、<code>options[]</code>（4 个互不重复选项）、<code>answer</code>（正确下标 0–3）、<code>note</code>（中文讲清前后哪两句决定答案，≤50 字）。</p>
+  <div style="border-left:4px solid #e79a63;background:#f3ede1;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>六期关卡格式一脉相承：01 课 <code>rounds[]</code> + <code>fix</code>、02 课 <code>sentences[]</code> + <code>tokens</code>、03 课 <code>sentences[]</code> + <code>options</code>/<code>answer</code>、04 课 <code>sentences[]</code> + <code>blank</code>、05 课 <code>items[]</code> + <code>dialogue[]</code>，这一课只在 <code>items[]</code> 的每题上多一个 <code>seconds</code>。<strong>先改这张表，再改提示词，最后改引擎</strong>，顺序反了就会来回返工。</div>
+  <div style="font-size:13px;color:#5d7169;">✓ 验收：能说清「为什么句子要压到每句 5–10 个词」—— 倒计时内读不完，答对也来不及。</div>
+</div>
+
+<!-- STEP 02 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1d5c4f;line-height:1;">02</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5d7169;">STEP 02 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#12241f;margin-top:3px;line-height:1.4;">用 AI 造「20 秒能读完，但必须连着看」的题</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#ddd3c2;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#12241f;">计时题最容易翻车两处：句子太长，倒计时还没读完就结束了；或者为了省时间出成单句定位题，丢掉上一课练的上下文判断。所以这一课的提示词把规则写死：<strong>每题 3–4 句、每句 5–10 个词、保留一次「改口 / 补充 / 限制」，三个干扰项必须来自对话里的中途信息</strong>。下面这段就是提示词全文，整段复制给任意 AI：</p>
+  <div style="background:#fff8e8;border:1px solid #f0d79a;border-radius:10px;padding:16px 18px;font-size:13.5px;line-height:1.9;color:#3b2f18;white-space:pre-wrap;">你是英语计时闯关教练。请为一个「倒计时听对话答题」游戏批量生成一关 JSON，
+场景是【在机场问登机口并改签】。
+
+要求：
+1. 输出严格合法的 JSON，不要 markdown 代码块，不要解释文字。
+2. 结构：{"id":"06","title":"场景名","scene":"一句场景描述",
+   "items":[{"seconds":18,"dialogue":[{"who":"角色英文名","text":"英文台词"}],
+   "question":"英文理解题","options":["选项A","选项B","选项C","选项D"],
+   "answer":0,"note":"中文大白话点明哪两句连起来看才对"}]}
+3. 一次给 4 题，同一个场景，按时间顺序推进；每题 3 到 4 句对话，两人一问一答。
+4. "seconds" 是本题倒计时秒数，取 18 或 20：句子短、能在倒计时内读完并答完；
+   对话里每句 5 到 10 个词，不要长从句。
+5. "who" 用简短英文角色名（如 Clerk / Traveler、Agent / Guest），
+   同一题里两人交替出现；"text" 必须是母语者真实会说的话。
+6. 核心规则：答案不能只靠某一句选出来。每题安排一次「改口 / 补充 / 限制」，
+   比如先说 Gate 12 后改 Gate 15、先问靠窗后只要过道、先说下午后改早班。
+   问题问「最终定了什么 / 实际怎么做 / 哪项说法正确」。
+7. "options" 给 4 个互不重复的英文短语，其中 3 个干扰项必须来自对话里
+   真实出现过的中途信息、时间、地点或人物，不能凭空编造；
+   "answer" 是正确选项在数组里的下标（0–3），4 题的下标尽量打散。
+8. "note" 用中文大白话点明「哪两句连起来看才对」，
+   不出现语法术语，不超过 50 字；不要复述整段对话。
+9. 不要出现生僻词、复杂从句或需要背景知识才能懂的梗。</div>
+  <div style="font-size:13px;color:#5d7169;margin-top:10px;">校验：<code>python3 -m json.tool levels/06-你的主题.json</code>；再逐题确认 <code>seconds</code> 在 18–20、<code>dialogue</code> 3–4 句、<code>options</code> 4 个互不重复、<code>answer</code> 在 0–3 之间、<code>note</code> ≤50 字，且确实有改口或补充。</div>
+  <p style="font-size:15px;margin:20px 0 12px;color:#12241f;">生成出来的一题长这样（下面是从仓库源码逐字抽出来的代码窗口，不是截图，文字可以直接选中复制）：</p>
+  <!-- CODE-BEGIN: 01-timed-item -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"seconds": 18,</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"dialogue": [</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>{"who": "Customer", "text": "Could I get an iced americano to go?"},</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>{"who": "Barista", "text": "Sure. Anything else?"},</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>{"who": "Customer", "text": "Actually, make it hot, please. It's chilly today."}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>],</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"question": "What does the customer want in the end?",</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"options": ["An iced americano", "A hot americano", "A hot latte", "A cold tea"],</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"answer": 1,</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>"note": "先说 iced，最后用 make it hot 改了主意；答案要连着前后句看。"</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/06-timed-challenge/levels/01-coffee.json</div>
+<!-- CODE-END: 01-timed-item -->
+  <img src="images/06/05_提示词.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+</div>
+
+<!-- STEP 03 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1d5c4f;line-height:1;">03</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5d7169;">STEP 03 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#12241f;margin-top:3px;line-height:1.4;">写倒计时：用 Date.now() 算剩余，超时判错</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#ddd3c2;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#12241f;">朴素做法是每 200ms 把剩余秒数减 0.2。<strong>但浏览器切到后台标签页时会节流 <code>setInterval</code>，数次数会越走越慢</strong>。正确做法是记住截止时刻 <code>deadline = Date.now() + limit * 1000</code>，每次用当前时间倒推剩余；切题、结算、返回菜单时先 <code>stopTimer()</code>，防止旧定时器跑到下一题。</p>
+  <!-- CODE-BEGIN: 02-timer -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function startTimer(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>stopTimer();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>deadline = Date.now() + limit * 1000;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>timerId = setInterval(() =&gt; {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const left = Math.max(0, (deadline - Date.now()) / 1000);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("hudTime").textContent = left.toFixed(1) + "s";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("bar").style.width = (left / limit * 100) + "%";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("bar").classList.toggle("low", left &lt;= 5);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (left &lt;= 0) onTimeout();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}, 200);</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function onTimeout(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (answered) return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>stopTimer();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>seqToken++;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if ("speechSynthesis" in window) speechSynthesis.cancel();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>answered = true;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>streak = 0;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("hudStreak").textContent = 0;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!wrongBook.includes(cur)) wrongBook.push(cur);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>[...$("opts").children].forEach((b, i) =&gt; {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>b.disabled = true;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (i === cur.answer) b.classList.add("right");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>});</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>fb.className = "bad";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>fb.textContent = "⏰ 时间到。正确答案：" + cur.options[cur.answer] + "。" + cur.note;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("timerLbl").textContent = "本题超时，连对已归零";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>next.classList.remove("hide");</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/06-timed-challenge/index.html</div>
+<!-- CODE-END: 02-timer -->
+  <div style="border-left:4px solid #e79a63;background:#f3ede1;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong><code>onTimeout()</code> 先 <code>stopTimer()</code> 再 <code>seqToken++</code>：停掉定时器，同时让上一题未播完的 <code>onend</code> 回调作废，不会在超时后突然念出下一句。超时算一次判错：禁用所有选项、亮出正确答案、连对归零、记进错题本；答对则 <code>stopTimer()</code>，剩余时间不换算额外分，规则简单一眼能算清。</div>
+  <div style="font-size:13px;color:#5d7169;">✓ 验收：按「开始本题」后秒数匀速下降；切后台再切回来没有跳秒；超时自动亮出答案且连对归零；连点播放不会叠音。</div>
+  <img src="images/06/04_关键代码.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+</div>
+
+<!-- STEP 04 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1d5c4f;line-height:1;">04</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5d7169;">STEP 04 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#12241f;margin-top:3px;line-height:1.4;">连对计分与本机最高分：localStorage 要兜底</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#ddd3c2;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#12241f;">连对规则写成一行公式：<code>gain = 10 + Math.min(streak - 1, 3) * 5</code>，第一题 10 分，连对第二题起每题 +15、+20、+25，封顶 +25；答错或超时归零。最高分按关卡存进 <code>localStorage</code>，键名 <code>ogol06.best.&lt;level.id&gt;</code>，值是 <code>{score, streak, at}</code>。</p>
+  <!-- CODE-BEGIN: 03-score-best -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function award(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>streak++;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (streak &gt; bestStreak) bestStreak = streak;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const gain = 10 + Math.min(streak - 1, 3) * 5;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>score += gain;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("hudScore").textContent = score;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("hudStreak").textContent = streak;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return gain;</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function loadBest(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const raw = localStorage.getItem("ogol06.best." + lv.id);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return raw ? JSON.parse(raw) : { score: 0, streak: 0, at: "" };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) { return { score: 0, streak: 0, at: "" }; }</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function saveBest(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const old = loadBest();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (score &lt;= old.score) return { best: old, isNew: false };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const rec = { score: score, streak: bestStreak, at: new Date().toISOString().slice(0, 10) };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try { localStorage.setItem("ogol06.best." + lv.id, JSON.stringify(rec)); } catch (e) {}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return { best: rec, isNew: true };</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/06-timed-challenge/index.html</div>
+<!-- CODE-END: 03-score-best -->
+  <div style="border-left:4px solid #e79a63;background:#f3ede1;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>隐私模式或禁用存储的浏览器里，<code>localStorage</code> 会直接抛异常，所以 <code>loadBest()</code> 和 <code>saveBest()</code> 都要包 <code>try/catch</code>，拿不到就当 0 分，游戏照常能玩。最高分<strong>只存在这台浏览器</strong>，不联网、不跨设备、不建账号。</div>
+  <div style="font-size:13px;color:#5d7169;">✓ 验收：连对 2 题后得分 25；答错归零但分数不清；结算破纪录后刷新页面，菜单里仍显示本机最高分。</div>
+</div>
+
+<!-- STEP 05 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1d5c4f;line-height:1;">05</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5d7169;">STEP 05 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#12241f;margin-top:3px;line-height:1.4;">加「再来一局」，然后双模式验收</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#ddd3c2;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#12241f;">结算页给两个按钮：「再来一局 ↻」直接 <code>startLevel(lv)</code> 重开本关（分数、连对、错题本全清零，最高分保留）；「返回关卡列表」重新渲染菜单，每关下面显示本机最高分。这样一局结束到下一局只要一次点击，闭环就成立了。</p>
+  <div style="border-left:4px solid #e79a63;background:#f3ede1;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>清单仍走 <code>loadLevels()</code>：读 <code>levels/index.json</code>，逐个加载，只认 <code>Array.isArray(d.items)</code> 的 JSON，单个关卡坏掉不影响其他关卡，一个都读不到就回退内置一关。想看完整 3 关，在仓库根目录跑 <code>python3 -m http.server 8899</code>，再打开 <code>http://127.0.0.1:8899/games/06-timed-challenge/</code>。</div>
+  <div style="font-size:13px;color:#5d7169;">✓ 验收：双击 <code>index.html</code> 内置一关能计时、能判分、能再来一局；开 Pages 或本地 server 能看到 3 关 12 题，刷新后最高分还在 —— 四样齐了再提 PR。</div>
+</div>
+
+<!-- 做法参考：引用这个 -->
+<div style="margin:32px 20px 0;background:#eef4f0;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1d5c4f;">做法参考 · 本期代码框怎么排的</div>
+  <p style="font-size:14.5px;margin:10px 0 0;color:#12241f;line-height:1.9;">上面三个代码区用的是 <strong>mdnice 编辑器的代码块结构</strong>：<code>&lt;pre data-tool="mdnice编辑器"&gt;</code> 加 <code>&lt;code&gt;</code>，左上角 mac 红黄绿三圆点是一张公共 SVG 背景图，不是 CSS 画出来的。关键是「必须是编辑器认识的 <code>&lt;pre&gt;&lt;code&gt;</code>」—— 用普通段落拼出来的深色框只是看起来像，复制、换行、缩进都会出问题。<br/>这个做法参考了这篇：<a href="https://mp.weixin.qq.com/s/q9UjF53OG0rQVQu92UOKlQ" style="color:#1d5c4f;">公众号文章（mdnice 代码块实例）</a><br/><span style="font-size:13px;color:#5d7169;word-break:break-all;">https://mp.weixin.qq.com/s/q9UjF53OG0rQVQu92UOKlQ</span></p>
+</div>
+
+<!-- 动手任务 -->
+<div style="margin:32px 20px 0;background:#eef4f0;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1d5c4f;">动手任务 · 改一处就能提 PR</div>
+  <p style="font-size:15px;margin:10px 0 0;color:#12241f;line-height:1.9;">最小可合并的改动只有两处：<strong>用 STEP 02 的提示词生成 4 道机场计时题，存成 <code>levels/06-airport.json</code></strong>（<code>id</code> 改 <code>"06"</code>、<code>title</code> 改「机场值机」、<code>scene</code> 改成一句场景描述，逐题核对 <code>seconds</code> 18 或 20、对话 3–4 句、选项 4 个、<code>note</code> ≤50 字）；再<strong>在 <code>levels/index.json</code> 的 <code>files</code> 数组加一行</strong>。<code>index.html</code> 一行都不用动。改数据，不改引擎。</p>
+  <img src="images/06/06_提交PR.png" style="width:100%;display:block;border-radius:8px;margin:20px 0 0;"/>
+</div>
+
+<!-- 常见坑 -->
+<div style="margin:32px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1d5c4f;">常见坑 · 来自真实测试</div>
+  <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;">
+    <tr style="border-bottom:1px solid #ddd3c2;"><td style="padding:11px 0;width:44%;font-weight:700;color:#12241f;vertical-align:top;">切后台回来秒数不走</td><td style="padding:11px 0;color:#12241f;">用 <code>setInterval</code> 数次数会被浏览器节流；用 <code>Date.now()</code> 算 <code>deadline</code> 倒推剩余（STEP 03）</td></tr>
+    <tr style="border-bottom:1px solid #ddd3c2;"><td style="padding:11px 0;font-weight:700;color:#12241f;vertical-align:top;">切题后旧计时器还在跑</td><td style="padding:11px 0;color:#12241f;">切题、结算、返回菜单都要先 <code>stopTimer()</code>，否则上一题的定时器会误判下一题超时</td></tr>
+    <tr style="border-bottom:1px solid #ddd3c2;"><td style="padding:11px 0;font-weight:700;color:#12241f;vertical-align:top;">超时了连对数字没归零</td><td style="padding:11px 0;color:#12241f;"><code>onTimeout()</code> 里除了 <code>streak = 0</code>，还要同步更新 HUD 显示；Playwright 实测抓到过这处漏改</td></tr>
+    <tr style="border-bottom:1px solid #ddd3c2;"><td style="padding:11px 0;font-weight:700;color:#12241f;vertical-align:top;">隐私模式下报存储错</td><td style="padding:11px 0;color:#12241f;"><code>localStorage</code> 可能被禁用或直接抛异常；读写都包 <code>try/catch</code>，失败当 0 分继续玩（STEP 04）</td></tr>
+    <tr style="border-bottom:1px solid #ddd3c2;"><td style="padding:11px 0;font-weight:700;color:#12241f;vertical-align:top;">进题就倒数，来不及选语速</td><td style="padding:11px 0;color:#12241f;">把「开始本题」做成手动触发，按下才同时启动计时与朗读，不白白耗秒</td></tr>
+    <tr><td style="padding:11px 0;font-weight:700;color:#12241f;vertical-align:top;">双击只看到内置一关</td><td style="padding:11px 0;color:#12241f;">浏览器在 <code>file://</code> 下禁止 <code>fetch</code> 本地 JSON，属正常；开 Pages 或本地 http server 就能加载全部关卡</td></tr>
+  </table>
+</div>
+
+<!-- 本期 good first issue -->
+<div style="margin:28px 20px 0;font-size:14px;line-height:1.9;color:#12241f;">
+  想上手但不知道改啥：<strong>12 个第 06 期 good first issue</strong> 已经铺好（<code>docs/GOOD-FIRST-ISSUES.md</code> 的「第 06 期」区），分计时关卡、校对、体验三类，前 6 条只改或只加一个 JSON 文件。挑一个认领，不用在评论区占坑，直接提 PR 就行；报 bug、提想法也有现成模板。被合并的关卡会写进下一期并署上你的 GitHub ID。
+</div>
+
+<!-- 下期预告 -->
+<div style="margin:28px 20px 0;border-top:1px solid #ddd3c2;padding-top:18px;font-size:15px;line-height:1.9;color:#12241f;">
+  <strong>下一课：</strong>07 · 错题本与「只练错词」模式：把答错的题记进 <code>localStorage</code>，下次打开只练没过关的那几道；仍然零 API、单文件，讲怎么让练习接着上次的进度走。想优先看哪块，去仓库的 Idea Issue 说一声。
+</div>
+
+<!-- 引导三件套 -->
+<div style="margin:30px 20px 0;background:#12241f;border-radius:12px;padding:20px 22px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#e79a63;margin-bottom:12px;">一起把这个系列做下去</div>
+  <div style="font-size:14.5px;line-height:2;color:#f4efe4;">
+    ① 这篇如果省了你一点时间，<strong>点赞 / 在看</strong>，让我知道这类教程值得继续做。<br/>
+    ② <strong>关注本号</strong>，第 07 课讲错题本与「只练错词」模式，不追更也不会错过。<br/>
+    ③ 更想看你做的：<strong>把自己的页面 / 关卡提交到 GitHub</strong> —— github.com/liamlingo/one-game-one-lesson，改一个 JSON 就能提 PR（见 <code>CONTRIBUTING.md</code>）；不知道改啥就从 <code>docs/GOOD-FIRST-ISSUES.md</code> 挑一个，报 bug 或提想法也有现成模板。被合并的会署上你的 GitHub ID。
+  </div>
+  <div style="font-size:12px;color:#93a69b;margin-top:14px;line-height:1.8;">源码、教程、提示词全部直接公开，不需要关注、回复关键词或转发截图。</div>
+</div>
+
+<!-- 好物推荐（广告）区块由 render-product-reco.js 注入到免责之前 -->
+
+<!-- 好物推荐（广告） -->
+<div style="margin:26px 20px 0;padding:18px 18px 16px;border-radius:10px;background:#eef4f0;border-top:3px solid #b5651d;">
+  <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#071b2b;margin-bottom:10px;">广告 · 好物推荐</div>
+  <div style="font-size:15px;font-weight:800;line-height:1.6;color:#1a2a33;margin-bottom:10px;">练计时闯关时抬眼就能看见时间，不用一直低头盯手机</div>
+  <div style="font-size:14px;line-height:1.75;color:#3d525e;"><strong style="color:#071b2b;">桌面电子计时器</strong> — 这一课按倒计时练读题与答题，桌面摆一个可视计时器对照节奏，平时也能当番茄钟用，按需自取。</div>
+  <div style="margin-top:14px;padding:14px;border:1px dashed #b5651d;border-radius:8px;text-align:center;font-size:13px;color:#071b2b;">
+    【此处插入微信小店商品卡：桌面电子计时器】
+  </div>
+  <div style="font-size:11px;color:#8a9aa4;margin-top:10px;line-height:1.6;">按需自取，不构成购买建议；请确认橱窗商品与描述一致，商品信息以橱窗页面为准。</div>
+</div>
+
+<!-- 免责 -->
+<div style="margin:24px 20px 40px;font-size:12px;color:#5d7169;line-height:1.8;">
+  本文含广告标识的推荐区块，按需自取，不构成购买建议。代码与内容均以 MIT 许可证公开，可带走、可修改、可商用。
+</div>
+
+</body></html>
