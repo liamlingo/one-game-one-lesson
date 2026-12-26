@@ -137,6 +137,17 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 关卡草稿提示词 | `prompts/09-生成关卡草稿.md` |
 | 公众号文章 | `articles/09-公众号文章.html` |
 
+## 第十期：Record Mover · 记录搬家
+
+把 06–09 课留在本机 `localStorage` 里的最高分、错题本、周报和关卡草稿，打包成一个带版本号（`app` / `format` / `exportedAt` / `data`）的 JSON 带走；换台设备贴回来，先整份校验、先预览「新增 / 覆盖 / 跳过 / 保留」，再确认恢复。导入是合并恢复，不删本机多出来的记录；坏文件挡在门外，写一半失败按快照回滚。仍然零 API、单文件。
+
+| 内容 | 位置 |
+|---|---|
+| 工具本体（单文件） | `games/10-record-mover/index.html` |
+| 图文教程 | `docs/10-教程.md` |
+| 坏备份测试用例提示词 | `prompts/10-生成坏备份测试用例.md` |
+| 公众号文章 | `articles/10-公众号文章.html` |
+
 ## 目录结构
 
 ```
@@ -156,11 +167,13 @@ one-game-one-lesson/
 │   ├── 08-practice-summary/  # 第 08 期：练习小结与本周打卡
 │   │   ├── index.html        # 双击即玩
 │   │   └── levels/           # 关卡 JSON + index.json 清单
-│   └── 09-level-workshop/    # 第 09 期：关卡工坊（填表校验导出 JSON）
-│       ├── index.html        # 双击即用
-│       └── levels/           # 示例关卡 + index.json 清单
+│   ├── 09-level-workshop/    # 第 09 期：关卡工坊（填表校验导出 JSON）
+│   │   ├── index.html        # 双击即用
+│   │   └── levels/           # 示例关卡 + index.json 清单
+│   └── 10-record-mover/      # 第 10 期：记录搬家（备份导出 / 校验 / 恢复）
+│       └── index.html        # 双击即用
 ├── docs/
-│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md
+│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md
 │   ├── SYNC.md              # 四件套同步契约与发布清单
 │   └── GOOD-FIRST-ISSUES.md
 ├── prompts/                 # 读者整段复制的提示词原文（各期一份）
@@ -171,7 +184,7 @@ one-game-one-lesson/
 
 ## 怎么参与
 
-1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（九期格式不同，见 CONTRIBUTING）。
+1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（十期格式不同，见 CONTRIBUTING）。
 2. **报 bug / 提想法**：用 Issue 模板，[选一个 `good first issue`](docs/GOOD-FIRST-ISSUES.md) 也行。
 3. 被合并的关卡会写进下一期文章，并署上你的 GitHub ID。
 

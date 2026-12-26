@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/></head>
+<body style="margin:0;padding:0;background:#f3eadc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#2a1d12;line-height:1.9;">
+
+<!-- 封面：单独生图 + v2 杂志海报式文字层合成 -->
+<div style="padding:0;"><img src="images/10/01_封面.png" style="width:100%;display:block;"/></div>
+
+<!-- 课程报头 -->
+<div style="margin:24px 20px 0;border-top:4px solid #b4551f;padding-top:16px;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="font-size:12px;font-weight:700;letter-spacing:2px;color:#b4551f;">第 10 课 · 一个游戏一节课</td>
+    <td style="font-size:12px;letter-spacing:1px;color:#6b5642;text-align:right;">NO. 070 / 2026.12</td>
+  </tr></table>
+</div>
+<div style="margin:18px 20px 0;">
+  <div style="font-size:28px;font-weight:900;line-height:1.35;letter-spacing:-0.5px;color:#2a1d12;">5 步做一个记录搬家：<br/>换台设备，周报错题本草稿全带走</div>
+  <div style="font-size:15px;color:#6b5642;margin-top:12px;line-height:1.7;">前九课攒下的最高分、错题本、周报和草稿，都只存在本机 localStorage。这一课做一个配套工具：把它们打包成一个带版本号的 JSON 带走，换台设备贴回来先校验、先预览，坏文件不覆盖本机记录；仍然零 API、单文件。</div>
+</div>
+<div style="margin:20px 20px 0;background:#fbf0e2;border-radius:8px;padding:14px 16px;">
+  <table style="width:100%;border-collapse:collapse;font-size:13px;color:#2a1d12;">
+    <tr><td style="width:76px;font-weight:800;color:#b4551f;">学习目标</td><td>看懂备份信封、规则表校验、恢复计划与失败回滚，避开「半恢复」和「误覆盖」的坑</td></tr>
+    <tr><td style="font-weight:800;color:#b4551f;">预计耗时</td><td>15 分钟（一个浏览器＋任意 AI，不需要 npm、不需要 API key）</td></tr>
+    <tr><td style="font-weight:800;color:#b4551f;">本期成果</td><td>记录搬家：本机记录清单、导出备份、校验预览、恢复与清空</td></tr>
+  </table>
+</div>
+<div style="margin:20px 20px 0;height:1px;background:#e2d3bc;"></div>
+
+<!-- 先看成果 -->
+<div style="margin:26px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#b4551f;">先看成果 · 再讲原理</div>
+  <p style="font-size:15px;margin:12px 0 14px;color:#2a1d12;">前九课每期都在本机 <code>localStorage</code> 里攒一点东西：06/07 的最高分（<code>ogol06.best.*</code>、<code>ogol07.best.*</code>）、07 的错题本（<code>ogol07.wrong</code>）、08 的练习周报（<code>ogol08.log</code>）、09 的关卡草稿（<code>ogol09.draft</code>）。它们只认这台设备的这个浏览器，换台电脑或清一次缓存就全没了。这一课做一个配套工具：把 <code>ogol*</code> 记录打包成一个带版本号的 JSON 带走，在新设备上贴回来，<strong>导入前先整份校验、先预览，坏文件绝不覆盖本机记录</strong>。</p>
+  <div style="background:#2b1a0f;border-radius:10px;padding:16px 18px;">
+    <div style="font-size:12px;letter-spacing:1px;color:#ffb347;margin-bottom:8px;">在线试玩 / 本地运行</div>
+    <div style="font-size:14px;line-height:1.9;color:#f7efe2;word-break:break-all;">https://liamlingo.github.io/one-game-one-lesson/games/10-record-mover/<br/><br/>git clone https://github.com/liamlingo/one-game-one-lesson<br/>cd one-game-one-lesson &amp;&amp; python3 -m http.server 8899<br/># 打开 http://127.0.0.1:8899/games/10-record-mover/</div>
+  </div>
+  <img src="images/10/02_先看成果.png" style="width:calc(100% - 40px);display:block;border-radius:8px;margin:20px 20px 0;"/>
+</div>
+
+<!-- 导语 -->
+<div style="margin:28px 20px 0;border-left:5px solid #e8642c;padding:4px 0 4px 18px;">
+  <div style="font-size:16px;line-height:1.85;color:#2a1d12;">这一课想证明的不是「多了一个下载按钮」，而是三个数据类小工具的工程习惯：<strong>备份要有信封（app + format + data）、先校验再预览最后才写、写一半失败要能回滚</strong>。丢过记录的人都懂：真正让人后怕的不是没备份，是「导入了坏文件，还把本机好的覆盖了」。</div>
+</div>
+<div style="margin:16px 20px 0;font-size:15px;line-height:1.9;color:#2a1d12;">照旧，<strong>代码、步骤、提示词、这篇文章，四样东西是同步的</strong>：文章里贴的代码就是仓库里那一段，提示词就是 <code>prompts/</code> 里那一份，五个 STEP 就是教程里的五步。改一处，其余三处一起改，任何人按文章能复现同一份东西，也能顺着仓库核对。</div>
+
+<!-- 五步路径总览 -->
+<img src="images/10/03_五步路径.png" style="width:100%;display:block;border-radius:8px;margin:24px 0 0;"/>
+
+<!-- STEP 01 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#b4551f;line-height:1;">01</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#6b5642;">STEP 01 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2a1d12;margin-top:3px;line-height:1.4;">备份是一个带版本号的信封：rawKeys() / scanLocal() / buildBackup()</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#e2d3bc;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2a1d12;">不是把 <code>localStorage</code> 整个 <code>JSON.stringify</code> 出去，而是先圈定范围：<strong>只认 <code>ogol</code> 前缀的 key</strong>，别的网站数据、同域其它页面存的 key 一律不碰。<code>rawKeys()</code> 用 <code>localStorage.key(i)</code> 收集键名（只读取键名，不改长度）；<code>scanLocal()</code> 逐个 <code>JSON.parse</code>，能解析的放进 <code>data</code>，解析失败的记进 <code>bad</code> 留给界面提示——<strong>坏记录不导出，也不让整次导出失败</strong>。</p>
+  <p style="font-size:15px;margin:0 0 14px;color:#2a1d12;"><code>buildBackup()</code> 把结果装进信封：<code>app</code> 表明这是谁家的备份（导入时认错门牌直接拒），<code>format</code> 是版本号（以后字段变了有据可查），<code>exportedAt</code> 是打包时间，<code>data</code> 里才是记录本体。</p>
+  <!-- CODE-BEGIN: 01-collect -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function rawKeys(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const keys = [];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>for (let i = 0; i &lt; localStorage.length; i++){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const k = localStorage.key(i);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (k &amp;&amp; k.startsWith(PREFIX)) keys.push(k);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) {}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return keys;</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function scanLocal(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const data = {}, bad = [];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>rawKeys().forEach(k =&gt; {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try { data[k] = JSON.parse(localStorage.getItem(k)); }</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>catch (e) { bad.push(k); }</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>});</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return { data, bad };</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function buildBackup(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const { data } = scanLocal();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return { app: APP, format: FORMAT, exportedAt: new Date().toISOString(), data };</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/10-record-mover/index.html</div>
+<!-- CODE-END: 01-collect -->
+  <p style="font-size:15px;margin:18px 0 12px;color:#2a1d12;">下载和复制走的是同一份 <code>JSON.stringify(buildBackup(), null, 2)</code>：下载用 <code>Blob</code> + <code>URL.createObjectURL</code> + 临时 <code>&lt;a download&gt;</code>，文件名形如 <code>ogol-backup-20261226-1802.json</code>；复制优先 <code>navigator.clipboard</code>，失败再退回临时 <code>textarea</code> + <code>execCommand("copy")</code>。</p>
+  <div style="border-left:4px solid #e8642c;background:#fbf0e2;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>① 先只在「01 · 本机有什么」里看清单：来源、key、一句人话摘要、大小，顶部条数要和列表一致；② 随便在控制台存一个 <code>other.app</code>，刷新后它不该出现在列表里，也不该被导出；③ 再手动把某个 <code>ogol08.log</code> 写成坏 JSON，页面会提示「有 1 条记录解析不了，已跳过」，其余照常打包。</div>
+  <div style="font-size:13px;color:#6b5642;">✓ 验收：点「下载备份 .json」得到文件，顶层正好四个字段 <code>app</code> / <code>format</code> / <code>exportedAt</code> / <code>data</code>，<code>data</code> 里的 key 全部以 <code>ogol</code> 开头。</div>
+</div>
+
+<!-- STEP 02 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#b4551f;line-height:1;">02</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#6b5642;">STEP 02 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2a1d12;margin-top:3px;line-height:1.4;">用 AI 出一组坏备份：提示词按结构与规则写死</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#e2d3bc;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2a1d12;">校验器最怕「只测好数据」。提示词原文放在 <code>prompts/10-生成坏备份测试用例.md</code>，<strong>整段复制</strong>给任意 AI：它按信封格式出 6 份合法 JSON——5 份各坏一处（<code>app</code> 写错、<code>format</code> 写成字符串、<code>format</code> 写成未来版本、混进不认识的 key、周报 <code>right &gt; total</code>），再加 1 份好备份。文本本身合法、坏在结构，正好逐条打校验器，而不是去测 <code>JSON.parse</code> 的报错。</p>
+  <div style="background:#fff8e8;border:1px solid #f0d79a;border-radius:10px;padding:16px 18px;font-size:13.5px;line-height:1.9;color:#3b2f18;white-space:pre-wrap;">你是软件测试工程师。请按下面「记录搬家」的备份格式，生成 6 份用来测试校验器的备份：5 份坏的、1 份好的。
+
+备份信封（顶层四个字段，缺一不可）：
+{"app":"one-game-one-lesson","format":1,"exportedAt":"2026-12-19T09:30:00.000Z","data":{ ... }}
+
+data 里只认这 4 类 key（别的 key 一律算错）：
+1. "ogol06.best.<关卡id>" 或 "ogol07.best.<关卡id>"：{"score":整数≥0,"streak":整数≥0,"at":"YYYY-MM-DD"}
+2. "ogol07.wrong"：字符串数组，每项形如 "01/2"（关卡id/题号），不能有空串
+3. "ogol08.log"：{"YYYY-MM-DD":{"total":整数≥0,"right":整数且≤total,"tags":{"考点":{"total":整数,"right":整数}}}}
+4. "ogol09.draft"：{"id":"04","title":"关卡名","scene":"场景","items":[...]}，items 为 1–6 题，
+   每题含 prompt（字符串）/ options（正好 4 个字符串）/ answer（0–3 的整数）/ tag（字符串）/ note（字符串）
+
+要求：
+1. 每份按「用例：<名字>」起一行，下一行是一段严格合法的 JSON；不要用 markdown 代码块，不要加解释。
+2. 5 份坏备份每份只坏一处，覆盖不同检查：
+   ① app 写成 "my-backup" ② format 写成字符串 "1" ③ format 写成 2（未来版本）
+   ④ data 里混进不认识的 key（如 "ogol10.test"） ⑤ 周报里某天 right 大于 total
+3. 坏备份必须能被 JSON.parse 正常解析，坏在「结构」，不要出现少引号、尾逗号这类语法错误。
+4. 1 份好备份：4 类记录各来一条，字段齐全、数值合理，能通过全部校验。
+5. 每份 JSON 不超过 40 行，不要用注释或省略号占位。</div>
+  <div style="font-size:13px;color:#6b5642;margin-top:10px;">拿到结果后逐份贴进「03 · 搬进新设备」点「检查备份」：五份坏的都该出现对应的红字，好的那份才会亮「确认恢复」；页面自带的「填入示例备份」就是一份好备份，可以先拿它对照。</div>
+  <img src="images/10/05_提示词.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+  <div style="font-size:13px;color:#6b5642;margin-top:14px;">✓ 验收：AI 给的 5 份坏备份都被拦下，且错误文案能对上原因（「app 不是 one-game-one-lesson」「备份来自更新的版本」「练习周报格式不对」…）；「确认恢复」全程是灰的，本机记录一条没动。</div>
+</div>
+
+<!-- STEP 03 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#b4551f;line-height:1;">03</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#6b5642;">STEP 03 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2a1d12;margin-top:3px;line-height:1.4;">校验器 validateBackup()：一张规则表，一次收齐所有错误</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#e2d3bc;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2a1d12;">校验不写成一堆 <code>if ... return false</code>，而是一张 <code>RULES</code> 表：每条规则的 <code>test</code> 是匹配 key 的正则，<code>label</code> 是给人看的名字，<code>check(v)</code> 是判断值合不合规的布尔函数（<code>checkBest</code> / <code>checkWrong</code> / <code>checkLog</code> / <code>checkDraft</code> 各管一类）。<code>validateBackup(b)</code> 先查信封：<code>app</code> 对不对、<code>format</code> 是不是整数、大于本页 <code>FORMAT</code> 的未来版本明确拒绝、<code>data</code> 是不是非空对象；再在 <code>data</code> 里逐个 key 找规则——找不到规则的 key 也报错，不认识的记录不恢复。</p>
+  <!-- CODE-BEGIN: 02-validate -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">const RULES = [</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>{ test: /^ogol0[67]\.best\.[\w-]+$/, label: "最高分", check: checkBest },</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>{ test: /^ogol07\.wrong$/, label: "错题本", check: checkWrong },</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>{ test: /^ogol08\.log$/, label: "练习周报", check: checkLog },</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>{ test: /^ogol09\.draft$/, label: "关卡草稿", check: checkDraft }</span><span leaf=""><br/></span><span leaf="">];</span><span leaf=""><br/></span><span leaf="">function validateBackup(b){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const errors = [], valid = {};</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!isObj(b)) return { errors: ["顶层要是一个对象 { ... }"], valid };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (b.app !== APP) errors.push("app 不是 " + APP + "，这不是本系列的备份");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!isInt(b.format)) errors.push("缺 format 版本号");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>else if (b.format &gt; FORMAT) errors.push("备份来自更新的版本（format " + b.format + "），本页只认到 " + FORMAT);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>else if (b.format &lt; 1) errors.push("format 要 ≥ 1");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!isObj(b.data)) errors.push("缺 data 对象");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>else if (!Object.keys(b.data).length) errors.push("data 是空的，没有可恢复的记录");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (isObj(b.data)) Object.keys(b.data).forEach(key =&gt; {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const rule = RULES.find(r =&gt; r.test.test(key));</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!rule) { errors.push("不认识的记录：" + key); return; }</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!rule.check(b.data[key])) { errors.push(rule.label + "格式不对：" + key); return; }</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>valid[key] = b.data[key];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>});</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return { errors, valid };</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/10-record-mover/index.html</div>
+<!-- CODE-END: 02-validate -->
+  <p style="font-size:15px;margin:18px 0 12px;color:#2a1d12;">注意它返回的是两样东西：<strong>把所有错误一次收齐的 <code>errors</code></strong>，和「如果全对，这些是能恢复的」<code>valid</code>。界面只认 <code>errors</code>：非空就一项都不写本机，哪怕 <code>valid</code> 里已经有一部分通过了——<strong>半恢复比不恢复更难收拾</strong>。</p>
+  <div style="border-left:4px solid #e8642c;background:#fbf0e2;padding:12px 14px;margin:16px 0;font-size:14px;line-height:1.8;"><strong>照着做：</strong>① 顶层先判 <code>isObj(b)</code>，随手贴个 <code>[]</code> 或 <code>"hi"</code> 也能得到一句人话错误，而不是整页报错；② <code>format</code> 用 <code>isInt</code> 判断整数，<code>"1"</code> 这种字符串版本号直接判缺；③ 周报校验里加 <code>right &lt;= total</code>——只查「是数字」会让 <code>total: 3, right: 5</code> 这种假记录混进来。</div>
+  <div style="font-size:13px;color:#6b5642;">✓ 验收：把示例备份的 <code>"format": 1</code> 改成 <code>2</code>，报「备份来自更新的版本（format 2），本页只认到 1」；把 <code>ogol08.log</code> 某天 <code>right</code> 改到比 <code>total</code> 大，报「练习周报格式不对：ogol08.log」；两种情况下「确认恢复」都是灰的。</div>
+  <img src="images/10/04_关键代码.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+</div>
+
+<!-- STEP 04 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#b4551f;line-height:1;">04</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#6b5642;">STEP 04 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2a1d12;margin-top:3px;line-height:1.4;">恢复计划 planRestore()：新增 / 覆盖 / 相同 / 保留</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#e2d3bc;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2a1d12;">校验通过后不急着写，先和本机现有记录比一遍。<code>planRestore(valid)</code> 用 <code>scanLocal()</code> 读本机，把备份里的 key 分成三类：本机没有的进 <code>add</code>（新增），本机有但值不同的进 <code>overwrite</code>（覆盖），值完全相同的进 <code>same</code>（跳过）；本机有而备份里没有的 key 放进 <code>keep</code>（<strong>保留，不删</strong>）。所以它是「合并恢复」而不是「清空替换」：新设备上已经玩过的别的关卡记录，不会因为导入一份旧备份就丢了。</p>
+  <p style="font-size:15px;margin:0 0 14px;color:#2a1d12;">预览和执行还绑在同一份结果上：检查通过时把 <code>valid</code> 和 <code>plan</code> 分别存进 <code>pending</code> / <code>pendingPlan</code> 两个变量；文本框一旦触发 <code>input</code>，立刻清掉它们、把「确认恢复」按回 <code>disabled</code>。这样不会出现「预览的是 A、点下去写的是 B」。</p>
+  <div style="border-left:4px solid #e8642c;background:#fbf0e2;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>① 点「填入示例备份」→「检查备份」，看预览是不是「新增 5 项」；② 先确认恢复一次，再点一次「填入示例备份」→「检查备份」，这次 5 项应该全进「本机相同（跳过）」；③ 手动把本机 <code>ogol07.wrong</code> 改成别的值再检查，它应出现在「覆盖 1 项」里，其余 4 项仍是相同。</div>
+  <div style="font-size:13px;color:#6b5642;">✓ 验收：检查通过后在文本框末尾敲一个空格，预览立刻清空、「确认恢复」变灰；再点「检查备份」又能重新亮起。</div>
+</div>
+
+<!-- STEP 05 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#b4551f;line-height:1;">05</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#6b5642;">STEP 05 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2a1d12;margin-top:3px;line-height:1.4;">写入 applyBackup() 与两段式清空：先快照，失败回滚</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#e2d3bc;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2a1d12;">真正写本机时，<code>applyBackup(valid)</code> 分三步：① 写之前把每个 key 的旧值原样 <code>getItem</code> 下来存进 <code>snap</code>（没有就用 <code>null</code> 记住）当快照；② 逐个 <code>setItem</code> 写入新值，写成功的记进 <code>wrote</code>；③ 中途任何一次写抛异常（比如隐私模式或配额满），立刻按 <code>wrote</code> 回滚——快照为 <code>null</code> 的 <code>removeItem</code>，否则写回旧字符串。<strong>要么整批成功，要么回到动手之前。</strong></p>
+  <!-- CODE-BEGIN: 03-apply -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function applyBackup(valid){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const snap = {}, wrote = [];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>Object.keys(valid).forEach(k =&gt; { snap[k] = localStorage.getItem(k); });</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>Object.keys(valid).forEach(k =&gt; {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>localStorage.setItem(k, JSON.stringify(valid[k]));</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>wrote.push(k);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>});</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return { ok: true, wrote: wrote.length };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>wrote.forEach(k =&gt; {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (snap[k] === null) localStorage.removeItem(k);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>else localStorage.setItem(k, snap[k]);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>});</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return { ok: false, error: e.message };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/10-record-mover/index.html</div>
+<!-- CODE-END: 03-apply -->
+  <p style="font-size:15px;margin:18px 0 12px;color:#2a1d12;">「清空本机记录」只有两条纪律：<strong>先收集再删</strong>——<code>rawKeys()</code> 先把要删的 key 全取出来放进数组，再 <code>removeItem</code>；边遍历 <code>localStorage</code> 边删会因为索引前移漏掉一半。<strong>两段式确认</strong>——第一次点只是把按钮变成红字「再点一次确认：删除 N 项」，同时 <code>setTimeout(disarm, 4000)</code> 定时自动取消，4 秒内再点才真删。</p>
+  <div style="border-left:4px solid #e8642c;background:#fbf0e2;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>① 点「清空本机记录」一下，按钮变红、文案变成「再点一次确认：删除 N 项」，等 4 秒什么都不点，它自己恢复原样、记录还在；② 再连点两下真删，确认 <code>other.app</code> 之类非 <code>ogol</code> 的 key 没被删；③ 刷新页面，别处存的记录也没了，说明清的就是真实的 localStorage。</div>
+  <div style="font-size:13px;color:#6b5642;">✓ 验收：清空后再把之前下载的备份选进来恢复，打开 08 看周报天数、打开 09 看草稿都回来了；恢复后再刷新，记录仍在。</div>
+</div>
+
+<!-- 做法参考：引用这个 -->
+<div style="margin:32px 20px 0;background:#fbf0e2;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#b4551f;">做法参考 · 本期代码框怎么排的</div>
+  <p style="font-size:14.5px;margin:10px 0 0;color:#2a1d12;line-height:1.9;">上面三个代码区用的是 <strong>mdnice 编辑器的代码块结构</strong>：<code>&lt;pre data-tool="mdnice编辑器"&gt;</code> 加 <code>&lt;code&gt;</code>，左上角有一排红黄绿圆点（背景 SVG），One Dark 配色（<code>#282c34</code> 底、<code>#abb2bf</code> 字），换行用 <code>&lt;br/&gt;</code>，行首缩进用 <code>token entity</code>。这段 HTML 直接粘到公众号编辑器里能保持代码样式；三段共 62 行，逐字抽自 <code>games/10-record-mover/index.html</code>，不是手抄的。</p>
+</div>
+
+<!-- 动手任务 -->
+<div style="margin:32px 20px 0;background:#fbf0e2;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#b4551f;">动手任务 · 搬一次家，或加一行规则</div>
+  <p style="font-size:15px;margin:10px 0 0;color:#2a1d12;line-height:1.9;">最小验收：<strong>旧设备点「下载备份 .json」，在新设备（或另一个浏览器）点「选择 .json 文件」→「检查备份」→「确认恢复」</strong>，再打开 08 看周报、打开 09 看草稿，记录都在。想写代码：以后每加一种新记录（比如第 11 课的 <code>ogol11.*</code>），在 <code>RULES</code> 里加一行 <code>{ test, label, check }</code>，再在 <code>sourceOf()</code> / <code>describe()</code> 各补一句人话，<strong><code>validateBackup()</code> 和 <code>applyBackup()</code> 的主体一行都不用动</strong>。不知道改什么，就从 <code>docs/GOOD-FIRST-ISSUES.md</code> 的「第 10 期」挑一个。</p>
+  <img src="images/10/06_提交PR.png" style="width:100%;display:block;border-radius:8px;margin:20px 0 0;"/>
+</div>
+
+<!-- 常见坑 -->
+<div style="margin:32px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#b4551f;">常见坑 · 来自真实测试</div>
+  <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;">
+    <tr style="border-bottom:1px solid #e2d3bc;"><td style="padding:11px 0;width:44%;font-weight:700;color:#2a1d12;vertical-align:top;">把整个 localStorage 打包</td><td style="padding:11px 0;color:#2a1d12;">会带上别的页面数据，恢复时还可能覆盖它们。只认 <code>ogol</code> 前缀，<code>rawKeys()</code> 过滤后再 <code>scanLocal()</code>。</td></tr>
+    <tr style="border-bottom:1px solid #e2d3bc;"><td style="padding:11px 0;font-weight:700;color:#2a1d12;vertical-align:top;">校验到一半就写</td><td style="padding:11px 0;color:#2a1d12;"><code>errors</code> 非空就一项都不写，<code>valid</code> 只是候选，不是「先恢复能恢复的」。</td></tr>
+    <tr style="border-bottom:1px solid #e2d3bc;"><td style="padding:11px 0;font-weight:700;color:#2a1d12;vertical-align:top;">不认识的 key 直接忽略</td><td style="padding:11px 0;color:#2a1d12;">漏恢复比报错更难发现。找不到 <code>RULES</code> 规则的 key 要报「不认识的记录」。</td></tr>
+    <tr style="border-bottom:1px solid #e2d3bc;"><td style="padding:11px 0;font-weight:700;color:#2a1d12;vertical-align:top;">备份没有版本号</td><td style="padding:11px 0;color:#2a1d12;"><code>format</code> 写死并校验：大于本页版本的明确拒绝，不硬猜字段。</td></tr>
+    <tr style="border-bottom:1px solid #e2d3bc;"><td style="padding:11px 0;font-weight:700;color:#2a1d12;vertical-align:top;">写入中途失败留半截</td><td style="padding:11px 0;color:#2a1d12;">写之前先快照旧值，<code>catch</code> 里按 <code>wrote</code> 回滚：没有的删掉，有的写回旧值。</td></tr>
+    <tr style="border-bottom:1px solid #e2d3bc;"><td style="padding:11px 0;font-weight:700;color:#2a1d12;vertical-align:top;">边遍历 localStorage 边删</td><td style="padding:11px 0;color:#2a1d12;">删一个 key 索引就前移，会漏掉一半。先用 <code>rawKeys()</code> 收集成数组，再逐个删。</td></tr>
+    <tr><td style="padding:11px 0;font-weight:700;color:#2a1d12;vertical-align:top;">预览的是 A，恢复的是 B</td><td style="padding:11px 0;color:#2a1d12;">文本框 <code>input</code> 时清掉 <code>pending</code> 并禁用按钮：校验结果只对当时那份文本有效。</td></tr>
+  </table>
+</div>
+
+<!-- 本期 good first issue -->
+<div style="margin:28px 20px 0;font-size:14px;line-height:1.9;color:#2a1d12;">
+  想上手但不知道改啥：<strong>12 个第 10 期 good first issue</strong> 已经铺好（<code>docs/GOOD-FIRST-ISSUES.md</code> 的「第 10 期」区），分数据、校对、体验三类，前几条不用写代码，造几份备份样例就行。挑一个认领，不用在评论区占坑，直接提 PR；报 bug、提想法也有现成模板。被合并的改动会写进下一期，并署上你的 GitHub ID。
+</div>
+
+<!-- 下期预告 -->
+<div style="margin:28px 20px 0;border-top:1px solid #e2d3bc;padding-top:18px;font-size:15px;line-height:1.9;color:#2a1d12;">
+  <strong>下一课：</strong>11 · 每日一题：按日期从关卡里抽一组题，答完用 Canvas 画一张能保存的成绩卡，顺手把这组成绩记进 08 的周报——仍然零 API、单文件。想优先看哪块，去仓库的 Idea Issue 说一声。
+</div>
+
+<!-- 引导三件套 -->
+<div style="margin:30px 20px 0;background:#2b1a0f;border-radius:12px;padding:20px 22px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#ffb347;margin-bottom:12px;">一起把这个系列做下去</div>
+  <div style="font-size:14.5px;line-height:2;color:#f7efe2;">
+    ① 这篇如果省了你一点时间，<strong>点赞 / 在看</strong>，让我知道这类教程值得继续做。<br/>
+    ② <strong>关注本号</strong>，第 11 课讲「每日一题与成绩卡」，不追更也不会错过。<br/>
+    ③ 更想看你做的：<strong>用记录搬家导一份备份，顺手补一种记录类型</strong> —— github.com/liamlingo/one-game-one-lesson，改一个 JSON 或加一行规则就能提 PR（见 <code>CONTRIBUTING.md</code>）；不知道改啥就从 <code>docs/GOOD-FIRST-ISSUES.md</code> 挑一个，报 bug 也有模板。
+  </div>
+  <div style="font-size:12px;color:#c9b49c;margin-top:14px;line-height:1.8;">源码、教程、提示词全部直接公开，不需要关注、回复关键词或转发截图。</div>
+</div>
+
+<!-- 好物推荐（广告） -->
+<div style="margin:26px 20px 0;padding:18px 18px 16px;border-radius:10px;background:#f3eadc;border-top:3px solid #ff8a3d;">
+  <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#2a1a10;margin-bottom:10px;">广告 · 好物推荐</div>
+  <div style="font-size:15px;font-weight:800;line-height:1.6;color:#1a2a33;margin-bottom:10px;">把六课练习记录备份进一个文件，手边备一本纸质打卡本把每天练了啥记下来</div>
+  <div style="font-size:14px;line-height:1.75;color:#3d525e;"><strong style="color:#2a1a10;">英语学习打卡计划本</strong> — 这一课把周报、错题本和草稿打包带走；手边再放一本纸质打卡本，每天练完写一行，换设备也能照着补回来，电子备份和手写记录互为保险；按需自取。</div>
+  <div style="margin-top:14px;padding:14px;border:1px dashed #ff8a3d;border-radius:8px;text-align:center;font-size:13px;color:#2a1a10;">
+    【此处插入微信小店商品卡：英语学习打卡计划本】
+  </div>
+  <div style="font-size:11px;color:#8a9aa4;margin-top:10px;line-height:1.6;">按需自取，不构成购买建议；请确认橱窗商品与描述一致，商品信息以橱窗页面为准。</div>
+</div>
+
+<!-- 免责 -->
+<div style="margin:24px 20px 40px;font-size:12px;color:#6b5642;line-height:1.8;">
+  本文含广告标识的推荐区块，按需自取，不构成购买建议。代码与内容均以 MIT 许可证公开，可带走、可修改、可商用。
+</div>
+
+</body></html>

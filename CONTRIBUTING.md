@@ -9,9 +9,9 @@
 | 加一个新关卡 / 新场景 | 改当期 `games/0N-xxx/levels/` → 见下方「提关卡」 |
 | 发现题目有误、游戏有 bug | [报 bug 模板](.github/ISSUE_TEMPLATE/bug.yml) |
 | 想看下一期做什么 | [想法模板](.github/ISSUE_TEMPLATE/idea.yml) |
-| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01–09 期九个区） |
+| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01–10 期十个区） |
 
-**先选当期目录**，九期格式不一样：
+**先选当期目录**，十期格式不一样：
 
 | 期 | 游戏目录 | 关卡字段 | 提示词 | 教程 |
 |---|---|---|---|---|
@@ -24,6 +24,7 @@
 | 07 | `games/07-wrong-book/` | `items[]`：`dialogue[]` / `seconds` / `question` / `options` / `answer` / `note` / `trap` | [07-生成错题辨析题.md](prompts/07-生成错题辨析题.md) | [07-教程.md](docs/07-教程.md) |
 | 08 | `games/08-practice-summary/` | `items[]`：`prompt` / `options` / `answer` / `note` / `tag` | [08-生成练习小结题.md](prompts/08-生成练习小结题.md) | [08-教程.md](docs/08-教程.md) |
 | 09 | `games/09-level-workshop/` | `items[]`：`prompt` / `options` / `answer` / `tag` / `note`（同 08，带长度上限校验） | [09-生成关卡草稿.md](prompts/09-生成关卡草稿.md) | [09-教程.md](docs/09-教程.md) |
+| 10 | `games/10-record-mover/` | 无关卡 JSON：备份信封 `app` / `format` / `exportedAt` / `data`，`data` 里是 `ogol*` 本机记录 | [10-生成坏备份测试用例.md](prompts/10-生成坏备份测试用例.md) | [10-教程.md](docs/10-教程.md) |
 
 ## 提关卡（最常见的 PR）
 
@@ -266,6 +267,28 @@
 - 长度上限：`title` ≤10 字、`scene` ≤18 字、`prompt` ≤40 字、单个选项 ≤60 字符、`tag` 1–4 字、`note` ≤50 字；`options` 4 个互不重复，`answer` 为 0–3 的下标且 4 题尽量打散。
 - 用 [09 号提示词](prompts/09-生成关卡草稿.md) 出草稿 → 贴进工坊「从 JSON 导入」→ 顶部校验计数全过 → 试玩一遍 → 导出 `0X-关卡名.json` 放进 `games/09-level-workshop/levels/`，并在 `levels/index.json` 的 `files` 末尾登记。
 - 草稿自动存在本机 `ogol09.draft`；关卡 JSON 不需要写任何草稿或统计字段。
+
+### 备份信封格式（第 10 期 · 记录搬家）
+
+```json
+{
+  "app": "one-game-one-lesson",
+  "format": 1,
+  "exportedAt": "2026-12-19T09:30:00.000Z",
+  "data": {
+    "ogol07.wrong": ["01/2", "02/1"],
+    "ogol08.log": {
+      "2026-12-18": { "total": 6, "right": 5, "tags": { "进度": { "total": 6, "right": 5 } } }
+    }
+  }
+}
+```
+
+- 顶层四个字段缺一不可：`app` 固定 `one-game-one-lesson`；`format` 为整数版本号（当前 `1`，更高版本会被拒绝）；`exportedAt` 为 ISO 时间；`data` 是非空对象。
+- `data` 里只认 4 类 key：`ogol06.best.<关卡id>` / `ogol07.best.<关卡id>`（`{score, streak, at}`）、`ogol07.wrong`（字符串数组，形如 `"01/2"`）、`ogol08.log`（日期 → `{total, right, tags}`，且 `right ≤ total`）、`ogol09.draft`（`{id, title, scene, items[]}`，1–6 题、每题 5 字段）。别的 key 一律报「不认识的记录」。
+- 导入是**合并恢复**：新增 / 覆盖 / 相同（跳过）/ 保留本机（备份里没有的不删）；`errors` 非空时一项都不写。
+- 要加一种新记录：在 `RULES` 里加一行 `{ test, label, check }`，再在 `sourceOf()` / `describe()` 补人话，不用改 `validateBackup()` / `applyBackup()` 主体。
+- 用 [10 号提示词](prompts/10-生成坏备份测试用例.md) 让 AI 出 5 份坏备份 + 1 份好备份，逐份贴进页面「检查备份」验证拦截。
 
 ### 内容底线
 
