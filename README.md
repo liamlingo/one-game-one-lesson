@@ -159,6 +159,17 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 徽章规则提示词 | `prompts/11-生成徽章规则.md` |
 | 公众号文章 | `articles/11-公众号文章.html` |
 
+## 第十二期：Daily Question · 每日一题
+
+题池 12 道，日期直接算题号（`POOL[dayNum(今天) % 12]`）：同一天在哪台设备打开都是同一题，答过当天就锁、刷新不能重来；答完顺手并进 08 的周报、答对点亮 11 的「开张大吉」，下面一张月历按打卡本画出深色格与连签。仍然零 API、单文件。
+
+| 内容 | 位置 |
+|---|---|
+| 工具本体（单文件） | `games/12-daily-question/index.html` |
+| 图文教程 | `docs/12-教程.md` |
+| 每日一题提示词 | `prompts/12-生成每日一题.md` |
+| 公众号文章 | `articles/12-公众号文章.html` |
+
 ## 目录结构
 
 ```
@@ -183,10 +194,12 @@ one-game-one-lesson/
 │   │   └── levels/           # 示例关卡 + index.json 清单
 │   ├── 10-record-mover/      # 第 10 期：记录搬家（备份导出 / 校验 / 恢复）
 │   │   └── index.html        # 双击即用
-│   └── 11-badge-wall/        # 第 11 期：成就墙（规则表 / 自动点亮 / 只存名单）
+│   ├── 11-badge-wall/        # 第 11 期：成就墙（规则表 / 自动点亮 / 只存名单）
+│   │   └── index.html        # 双击即玩
+│   └── 12-daily-question/    # 第 12 期：每日一题（日期题号 / 当天锁题 / 打卡日历）
 │       └── index.html        # 双击即玩
 ├── docs/
-│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md / 11-教程.md
+│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md / 11-教程.md / 12-教程.md
 │   ├── SYNC.md              # 四件套同步契约与发布清单
 │   └── GOOD-FIRST-ISSUES.md
 ├── prompts/                 # 读者整段复制的提示词原文（各期一份）
@@ -197,7 +210,7 @@ one-game-one-lesson/
 
 ## 怎么参与
 
-1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（十一期格式不同，见 CONTRIBUTING）。
+1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（十二期格式不同，见 CONTRIBUTING）。
 2. **报 bug / 提想法**：用 Issue 模板，[选一个 `good first issue`](docs/GOOD-FIRST-ISSUES.md) 也行。
 3. 被合并的关卡会写进下一期文章，并署上你的 GitHub ID。
 

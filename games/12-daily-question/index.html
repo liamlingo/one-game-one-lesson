@@ -38,7 +38,7 @@
   .ptag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;color:#1c5b80;background:#e2eef7;border-radius:999px;padding:2px 10px}
   .qdate{font-size:11.5px;color:#6a8094;letter-spacing:.5px}
   .prompt{font-size:18px;font-weight:800;line-height:1.7;margin:0 0 14px}
-  .prompt code{font-family:Consolas,Monaco,Menlo,monospace;background:#e6eff6;border-radius:4px;padding:0 4px;letter-spacing:0}
+  .blank{display:inline-block;min-width:74px;height:1.15em;line-height:1.15em;border-bottom:2.5px solid #1f6f9c;vertical-align:-2px;margin:0 2px}
   .popt{display:flex;align-items:baseline;gap:8px;width:100%;text-align:left;background:#fff;border:1.5px solid #d5e1ea;border-radius:10px;padding:11px 14px;
         margin:8px 0;font-size:14.5px;font-family:inherit;color:#13212c;cursor:pointer;transition:.12s;line-height:1.6}
   .popt .kk{flex:0 0 auto;font-size:11px;font-weight:800;color:#7d93a6;width:14px}
@@ -69,7 +69,7 @@
   .day.done i{background:#8fe0c8}
   .day.done.fail i{background:#f0a08e}
   .day.today{border-color:#1f6f9c;box-shadow:0 0 0 2px rgba(31,111,156,.22)}
-  .day.today b:after{content:" · 今天";font-size:9.5px;font-weight:700;color:#23648b;letter-spacing:0}
+  .day.today b:after{content:"今天";display:block;font-size:9.5px;font-weight:700;color:#23648b;letter-spacing:0;margin-top:-1px}
   .day.done.today b:after{color:#ffb454}
   .calleg{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:11.5px;color:#5c7387}
   .calleg span{display:inline-flex;align-items:center;gap:6px}
@@ -161,8 +161,6 @@ const POOL = [
 ];
 
 /* ===== ② 日期数学：只用「本机年月日」，不用 toISOString（那是 UTC，会差一天） ===== */
-const LOG_KEY = "ogol12.log";
-const KEYS = { week: "ogol08.log", badges: "ogol11.badges" };
 function pad2(n){ return n < 10 ? "0" + n : "" + n; }
 function keyOf(y, m, d){ return y + "-" + pad2(m) + "-" + pad2(d); }
 function todayKey(now){
@@ -188,6 +186,8 @@ function weekdayCN(key){
 }
 
 /* ===== ③ 打卡本：一天一格 { qid, pick, ok, at }，读回来先过滤脏数据 ===== */
+const LOG_KEY = "ogol12.log";
+const KEYS = { week: "ogol08.log", badges: "ogol11.badges" };
 function loadLog(){
   try {
     const raw = JSON.parse(localStorage.getItem(LOG_KEY) || "{}");
@@ -237,6 +237,7 @@ function bridgeBadge(){
   } catch (e) { return false; }
 }
 
+/* ===== ⑤ 只答一次：今天这格有了就不再写，答对了才去点亮徽章 ===== */
 function commit(key, q, pick){
   const log = loadLog();
   if (log[key]) return { log: log, fresh: false };          // 今天答过，不覆盖、不刷分
@@ -248,7 +249,7 @@ function commit(key, q, pick){
   return { log: log, fresh: true, ok: ok, week: week, badge: badge };
 }
 
-/* ===== ⑤ 统计：连签只看「来没来」 ===== */
+/* ===== ⑥ 统计：连签只看「来没来」 ===== */
 function summarize(log, today){
   const keys = Object.keys(log);
   let right = 0;
@@ -283,7 +284,7 @@ function renderQuestion(log){
   const p = TODAY.split("-").map(Number);
   $("qTag").textContent = q.tag + " · 第 " + PICK.no + " / " + POOL.length + " 题";
   $("qDate").textContent = TODAY + " · " + weekdayCN(TODAY);
-  $("qPrompt").innerHTML = esc(q.prompt).replace(/____/g, '<code>____</code>');
+  $("qPrompt").innerHTML = esc(q.prompt).replace(/____/g, '<span class="blank" aria-label="空格"></span>');
   const FB = $("qFb");
   $("qOpts").innerHTML = q.options.map(function(o, i){
     let cls = "popt", dis = rec ? " disabled" : "";

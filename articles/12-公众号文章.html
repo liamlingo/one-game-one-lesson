@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/></head>
+<body style="margin:0;padding:0;background:#eef3f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#13212c;line-height:1.9;">
+
+<!-- 封面：单独生图 + v2 杂志海报式文字层合成 -->
+<div style="padding:0;"><img src="images/12/01_封面.png" style="width:100%;display:block;"/></div>
+
+<!-- 课程报头 -->
+<div style="margin:24px 20px 0;border-top:4px solid #1f6f9c;padding-top:16px;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="font-size:12px;font-weight:700;letter-spacing:2px;color:#1b6b8a;">第 12 课 · 一个游戏一节课</td>
+    <td style="font-size:12px;letter-spacing:1px;color:#4f6577;text-align:right;">NO. 072 / 2026.12</td>
+  </tr></table>
+</div>
+<div style="margin:18px 20px 0;">
+  <div style="font-size:28px;font-weight:900;line-height:1.35;letter-spacing:-0.5px;color:#091722;">5 步做一个每日一题：日期算题号，答过当天就锁</div>
+  <div style="font-size:15px;color:#4f6577;margin-top:12px;line-height:1.7;">前十一课把「练」这件事拆得够细了：关卡、计时、错题本、周报、工坊、备份、徽章。这一课给它装一个「每天都会想起你」的理由：题池 12 道，日期直接算题号，同一天在哪台设备打开都是同一题；答过当天就锁，答错也锁；答完这一笔顺手记进 08 的周报、答对再给 11 的成就墙点一枚徽章，下面一张日历记连签。仍然零 API、单文件。</div>
+</div>
+<div style="margin:20px 20px 0;background:#e2eef5;border-radius:8px;padding:14px 16px;">
+  <table style="width:100%;border-collapse:collapse;font-size:13px;color:#13212c;">
+    <tr><td style="width:76px;font-weight:800;color:#1b6b8a;">学习目标</td><td>看懂「日期就是题号」、一天一格的锁题、跨课桥接三本账，避开日期与时区的坑</td></tr>
+    <tr><td style="font-weight:800;color:#1b6b8a;">预计耗时</td><td>15 分钟（一个浏览器＋任意 AI，不需要 npm、不需要 API key）</td></tr>
+    <tr><td style="font-weight:800;color:#1b6b8a;">本期成果</td><td>每日一题：12 题按日期轮、当天锁题、打卡日历与连签</td></tr>
+  </table>
+</div>
+<div style="margin:20px 20px 0;height:1px;background:#d7e3ec;"></div>
+
+<!-- 先看成果 -->
+<div style="margin:26px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1b6b8a;">先看成果 · 再讲原理</div>
+  <p style="font-size:15px;margin:12px 0 14px;color:#13212c;">前十一课攒下的东西不少：四选一、听音选句、听写填空、情景问答、计时闯关、错题本、练习周报、关卡工坊、记录搬家、成就墙。可它们都躺在书签里，想不想得起来全看自觉。这一课做<strong>每日一题</strong>：每天只有一道，题目由日期算出来，答过就不能改，下面一张日历只显示你来过没来过；顺手把这一笔记进周报和徽章——<strong>你不用做计划，打开就一道，答完就打卡</strong>。</p>
+  <div style="background:#0f2233;border-radius:10px;padding:16px 18px;">
+    <div style="font-size:12px;letter-spacing:1px;color:#ffb454;margin-bottom:8px;">在线试玩 / 本地运行</div>
+    <div style="font-size:14px;line-height:1.9;color:#eef6fb;word-break:break-all;">https://liamlingo.github.io/one-game-one-lesson/games/12-daily-question/<br/><br/>git clone https://github.com/liamlingo/one-game-one-lesson<br/>cd one-game-one-lesson &amp;&amp; python3 -m http.server 8899<br/># 打开 http://127.0.0.1:8899/games/12-daily-question/</div>
+  </div>
+  <img src="images/12/02_先看成果.png" style="width:calc(100% - 40px);display:block;border-radius:8px;margin:20px 20px 0;"/>
+</div>
+
+<!-- 导语 -->
+<div style="margin:28px 20px 0;border-left:5px solid #1f6f9c;padding:4px 0 4px 18px;">
+  <div style="font-size:16px;line-height:1.85;color:#13212c;">这一课想证明的不是「日历画得好看」，而是<strong>把日期当输入、把「今天哪一题」写成一个纯函数以后，大部分状态都不用存</strong>：不存今天考什么、不存连签几天、不存日历格子——同一天算出来永远同一题，连签从打卡本往回数，格子看当天有没有记录。要存的只有一份「哪天答了哪题、选了什么、对没对」。</div>
+</div>
+<div style="margin:16px 20px 0;font-size:15px;line-height:1.9;color:#13212c;">照旧，<strong>代码、步骤、提示词、这篇文章，四样东西是同步的</strong>：文章里贴的代码就是仓库里那一段，提示词就是 <code>prompts/</code> 里那一份，五个 STEP 就是教程里的五步。改一处，其余三处一起改，任何人按文章能复现同一份东西，也能顺着仓库核对。</div>
+
+<!-- 五步路径总览 -->
+<img src="images/12/03_五步路径.png" style="width:100%;display:block;border-radius:8px;margin:24px 0 0;"/>
+
+<!-- STEP 01 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1b6b8a;line-height:1;">01</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#4f6577;">STEP 01 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#091722;margin-top:3px;line-height:1.4;">日期就是题号：一个纯函数决定今天考什么</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d7e3ec;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#13212c;">先解决「今天考哪题」。没有随机数，也没有服务器下发：把 <code>"2026-12-26"</code> 这种本地日期串换算成「第几天」（<code>dayNum</code>），再对题池长度取模，<code>POOL[dayNum % 12]</code> 就是今天这道。同一天、换浏览器、刷新一百次，算出来都是同一题；明天和今天不同，12 天轮一圈。括号里的 <code>+ POOL.length</code> 再取一次模，是给 1970 年之前的负数日期兜底。</p>
+  <p style="font-size:15px;margin:0 0 14px;color:#13212c;">最容易踩的坑在「今天」怎么取。用 <code>new Date().toISOString().slice(0, 10)</code>，拿到的是 UTC 日期——在东八区，每天早上 8 点前它还是昨天，你一刷新，今日题和打卡格一起跑了。所以 <code>todayKey()</code> 只用本机的 <code>getFullYear() / getMonth() / getDate()</code> 拼字符串；「昨天」用 <code>shiftKey(key, -1)</code> 算，它把日期拆成三个整数走 <code>Date.UTC</code> 再转回字符串，夏令时切换那天也不会少一天。</p>
+  <div style="border-left:4px solid #1f6f9c;background:#e2eef5;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>在纸上写三个日期——今天、昨天、下个月 1 号，手算 <code>dayNum</code> 再取模，看今天和昨天是不是相邻两题。算不出来，就是没搞清「日期是整数、题目是取模」，先别往下写界面。</div>
+  <p style="font-size:15px;margin:0 0 14px;color:#13212c;">题池本身是一张表，每道题一条记录：<code>id</code>（存进打卡本用的短号）、<code>tag</code>（写进 08 周报的分类）、<code>prompt</code>（空格统一写四个下划线）、<code>options</code>（正好 4 个）、<code>answer</code>（正确项下标 0–3）、<code>note</code>（一句「为什么」）。12 道题按五个 tag 分：时态、介词、搭配、词义、口语，每题只挖一个空——<strong>同一天只考一个点，答错也认了</strong>。</p>
+  <!-- CODE-BEGIN: 01-date -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function pad2(n){ return n &lt; 10 ? "0" + n : "" + n; }</span><span leaf=""><br/></span><span leaf="">function keyOf(y, m, d){ return y + "-" + pad2(m) + "-" + pad2(d); }</span><span leaf=""><br/></span><span leaf="">function todayKey(now){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>now = now || new Date();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return keyOf(now.getFullYear(), now.getMonth() + 1, now.getDate());</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function dayNum(key){                       // "2026-12-26" → 第几天</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const p = key.split("-").map(Number);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return Math.floor(Date.UTC(p[0], p[1] - 1, p[2]) / 86400000);</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function keyOfNum(n){                       // 第几天 → "YYYY-MM-DD"</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const d = new Date(n * 86400000);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return keyOf(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function shiftKey(key, delta){ return keyOfNum(dayNum(key) + delta); }</span><span leaf=""><br/></span><span leaf="">function pickFor(key){                      // 纯函数：同一天 → 同一题</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const i = ((dayNum(key) % POOL.length) + POOL.length) % POOL.length;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return { q: POOL[i], no: i + 1 };</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/12-daily-question/index.html</div>
+<!-- CODE-END: 01-date -->
+  <div style="font-size:13px;color:#4f6577;margin-top:14px;">✓ 验收：同一天刷新、换浏览器、把系统时区改到另一个时区，今日题都不变；控制台跑 <code>pickFor("2026-12-27").no</code> 与 <code>pickFor("2026-12-26").no</code>，是相邻的两个题号；把 <code>dayNum("1970-01-01")</code> 减 1 再取模，不会得到 <code>undefined</code>。</div>
+  <p style="font-size:15px;margin:22px 0 14px;color:#13212c;">题池 12 道不够用，自己加题又拿不准难度和干扰项？提示词原文放在 <code>prompts/12-生成每日一题.md</code>，<strong>整段复制</strong>给任意 AI：它只准从 5 个 tag 里挑、每题只挖一处 <code>____</code>、干扰项要像真人会犯的错（漏介词、时态错、搭配记混），还要求 8 道题里答案 0–3 各出现两次，防止一长串都是同一个下标。</p>
+  <div style="background:#e2eef5;border:1px solid #b9d4e3;border-radius:10px;padding:16px 18px;font-size:13.5px;line-height:1.9;color:#16303f;white-space:pre-wrap;">你是英语老师，也是出题人。请为【每天一道的四选一填空小题】再出 8 道题，补进一个 12 题的题库里。
+只输出一段严格合法的 JSON 数组，不要 markdown 代码块，不要解释文字。
+
+每道题的结构：
+{"id":"d13","tag":"时态","prompt":"I ____ here since 2021.","options":["live","lived","have lived","am living"],"answer":2,"note":"since + 过去时间点，用现在完成时 have lived。"}
+
+要求：
+1. 空格一律写四个下划线 ____，整句只挖 1 个空；prompt 不超过 14 个英文词，是完整的一句话，不要中文。
+2. tag 只能从这 5 个里选：时态、介词、搭配、词义、口语；每个 tag 至少 1 题，8 题里不要有两题同一个 tag 又考同一个语法点。
+3. options 正好 4 个，都填得进空格，但只有 1 个对：干扰项要像真人会犯的错（漏介词、时态错、固定搭配记混、近义短语混用），不要凑三个明显不沾边的词。
+4. answer 是正确选项的下标（0–3），8 道题里 0/1/2/3 各正好出现两次，别一长串都同一个下标。
+5. note 不超过 26 个汉字，一句话说清「为什么选它 / 别的错在哪」，不要复述整句。
+6. 难度对标日常 B1：考 since、look forward to、if 主将从现、take up、apologize for 这种每天会说到的点，不要考生僻词和纯理论语法术语。
+7. 出完自查：每题只念 prompt、不看 note，能判断唯一答案；把 options 里对的换成另一个，句子一定读起来别扭。有争议的题直接换一题。</div>
+  <div style="font-size:13px;color:#4f6577;margin-top:10px;">生成结果是一段 JSON 数组；照它的字段核对一遍：<code>prompt</code> 里正好一个 <code>____</code>、<code>options</code> 四个、<code>answer</code> 是 0–3 的整数，然后 <code>POOL = POOL.concat(新的)</code> 就扩充了题池，<code>id</code> 不要和现有的 <code>d01</code>–<code>d12</code> 重名。</div>
+  <img src="images/12/05_提示词.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+</div>
+
+<!-- STEP 02 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1b6b8a;line-height:1;">02</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#4f6577;">STEP 02 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#091722;margin-top:3px;line-height:1.4;">答过就锁：commit() 先看今天这一格在不在</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d7e3ec;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#13212c;">打卡本 <code>ogol12.log</code> 里一格就是一天：键是 <code>YYYY-MM-DD</code>，值是 <code>{ qid, pick, ok, at }</code>——考的是哪题、选了第几个、对没对（1 / 0）、什么时候答的。<strong>题面、连签、日历格子都不存</strong>：题面能从日期重算，连签能从格子往回数，存了反而多一份会过期的账。</p>
+  <p style="font-size:15px;margin:0 0 14px;color:#13212c;"><code>commit(key, q, pick)</code> 的顺序就是防刷分的全部秘密：先 <code>loadLog()</code>，<strong>今天这格已经在，就直接返回 <code>fresh: false</code></strong>——不覆盖、不累加、也不去通知别的课；不在才判对错、写格、存盘，再调桥接。存盘失败（隐私模式下 <code>setItem</code> 会抛错）要如实带着错误返回，页面照常显示对错并说清「本机存不了，刷新就没了」，不能假装成功。</p>
+  <!-- CODE-BEGIN: 02-lock -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function commit(key, q, pick){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const log = loadLog();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (log[key]) return { log: log, fresh: false };          // 今天答过，不覆盖、不刷分</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const ok = pick === q.answer ? 1 : 0;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>log[key] = { qid: q.id, pick: pick, ok: ok, at: new Date().toISOString() };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!saveLog(log)) return { log: log, fresh: false, error: "本机存不了（可能是隐私模式），这次只在页面上算" };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const week = bridgeWeekly(q, ok);                          // 记进 08 的周报</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const badge = ok ? bridgeBadge() : null;                   // 答对 → 点亮 11 的「开张大吉」</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return { log: log, fresh: true, ok: ok, week: week, badge: badge };</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/12-daily-question/index.html</div>
+<!-- CODE-END: 02-lock -->
+  <img src="images/12/04_关键代码.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+  <div style="font-size:13px;color:#4f6577;margin-top:14px;">✓ 验收：页面上答完一题后，控制台再跑 <code>commit(TODAY, PICK.q, PICK.q.answer)</code> 返回 <code>fresh: false</code>，<code>ogol12.log</code> 里那一格和 <code>ogol08.log</code> 今天的题数都没变——刷不出一分。</div>
+</div>
+
+<!-- STEP 03 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1b6b8a;line-height:1;">03</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#4f6577;">STEP 03 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#091722;margin-top:3px;line-height:1.4;">记三本账：桥接读旧值再加一笔，写不上也不拦人</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d7e3ec;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#13212c;">这一课最像真实工程的地方：一道题要记到三个地方。自己的 <code>ogol12.log</code>、08 的练习周报 <code>ogol08.log</code>（08 的格式是第 8 课定的：一天一格 <code>{ total, right, tags }</code>，<code>tags</code> 里按题型各记总数和答对数）、答对时 11 的成就墙 <code>ogol11.badges</code>（第 11 课定的：只存已解锁的 id 字符串数组）。</p>
+  <p style="font-size:15px;margin:0 0 14px;color:#13212c;">格式都不是这一课定的，所以<strong>绝不能拼一个新对象 <code>setItem</code> 回去</strong>——那样会把 08 今天已经练过的几题、11 已经亮过的几枚徽章整本冲掉。正确姿势是「读出来 → 解析失败就当空 → 只在今天那格里 <code>total</code> +1、对的再把 <code>right</code> +1、对应 <code>tag</code> 也同样 +1 → 整本写回」；徽章是「读数组、没有 <code>"first"</code> 才 push、写回」。两个函数各自包 <code>try/catch</code>，<strong>返回 true / false 而不是抛</strong>：桥接失败只在 toast 里说一句「08 周报没写上（存储不可用或格式异常）」，今天的对错和连签照常算。</p>
+  <!-- CODE-BEGIN: 03-bridge -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function bridgeWeekly(q, ok){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const raw = JSON.parse(localStorage.getItem(KEYS.week) || "{}");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const log = raw &amp;&amp; typeof raw === "object" &amp;&amp; !Array.isArray(raw) ? raw : {};</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const k = todayKey();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const day = log[k] &amp;&amp; typeof log[k] === "object" ? log[k] : {};</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>day.total = (Number(day.total) || 0) + 1;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>day.right = (Number(day.right) || 0) + ok;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>day.tags = day.tags &amp;&amp; typeof day.tags === "object" ? day.tags : {};</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const t = day.tags[q.tag] &amp;&amp; typeof day.tags[q.tag] === "object" ? day.tags[q.tag] : {};</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>t.total = (Number(t.total) || 0) + 1;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>t.right = (Number(t.right) || 0) + ok;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>day.tags[q.tag] = t;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>log[k] = day;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>localStorage.setItem(KEYS.week, JSON.stringify(log));</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return true;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) { return false; }</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function bridgeBadge(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const arr = JSON.parse(localStorage.getItem(KEYS.badges) || "[]");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const list = Array.isArray(arr) ? arr.filter(x =&gt; typeof x === "string") : [];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (list.indexOf("first") &lt; 0) list.push("first");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>localStorage.setItem(KEYS.badges, JSON.stringify(list));</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return true;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) { return false; }</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/12-daily-question/index.html</div>
+<!-- CODE-END: 03-bridge -->
+  <div style="border-left:4px solid #1f6f9c;background:#e2eef5;padding:12px 14px;margin:16px 0;font-size:14px;line-height:1.8;">两个已知边界，先记住：10 的备份规则表还不认 <code>ogol12.log</code>，拿 12 的打卡本去 10 里校验会报「不认识的记录」——这正是本期最想收的一个 PR；「清空打卡」只清 12 自己的账，08 和 11 里已记过的不退。</div>
+  <div style="font-size:13px;color:#4f6577;margin-top:14px;">✓ 验收：先手动把 <code>ogol08.log</code> 写成今天已有 3 题、标签「语法」2 题，再答今天的题——变成 4 题，且「语法」那 2 题还在、又多了一个「时态」；把 <code>ogol08.log</code> 改成 <code>oops</code> 再答对——toast 说 08 没写上，但 <code>ogol12.log</code> 有这一格、11 的徽章照样点亮。</div>
+</div>
+
+<!-- STEP 04 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1b6b8a;line-height:1;">04</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#4f6577;">STEP 04 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#091722;margin-top:3px;line-height:1.4;">读回来先过滤：连签是往回数出来的，不是存出来的</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d7e3ec;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#13212c;">打卡本躺在用户浏览器里，会被人手改、会半截写入、会从旧版本带过来。所以 <code>loadLog()</code> 逐格过筛：键必须长成 <code>YYYY-MM-DD</code>；<code>ok</code> 只能是 0 或 1；<code>pick</code> 必须是 0–3 的整数；写回去只留四个白名单字段，多余的全丢；整个 <code>JSON.parse</code> 包在 <code>try/catch</code> 里，坏数据当空账本，页面照样能玩。<code>saveLog()</code> 也包一层，返回写成了没有——隐私模式不炸页面。</p>
+  <p style="font-size:15px;margin:0 0 14px;color:#13212c;">连签在 <code>summarize(log, today)</code> 里往回数：今天有格就从今天数，今天还没答就从昨天数——<strong>今天没答不算断</strong>，一天还没过完；然后一天一天往回走，格子没了就停。所以它不需要「上次连签几天」这个字段，也就永远不会和日历对不上。答对率另算：<code>ok === 1</code> 的格数除以总格数。<strong>连签只认来没来，答对率才认对不对</strong>——对了是本事，来了才是习惯。</p>
+  <!-- CODE-BEGIN: 04-store -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">const LOG_KEY = "ogol12.log";</span><span leaf=""><br/></span><span leaf="">const KEYS = { week: "ogol08.log", badges: "ogol11.badges" };</span><span leaf=""><br/></span><span leaf="">function loadLog(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const raw = JSON.parse(localStorage.getItem(LOG_KEY) || "{}");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const out = {};</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>Object.keys(raw).forEach(function(k){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const v = raw[k];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || !v || typeof v !== "object" || Array.isArray(v)) return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (v.ok !== 0 &amp;&amp; v.ok !== 1) return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!Number.isInteger(v.pick) || v.pick &lt; 0 || v.pick &gt; 3) return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>out[k] = { qid: String(v.qid || ""), pick: v.pick, ok: v.ok, at: String(v.at || "") };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>});</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return out;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) { return {}; }</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function saveLog(log){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try { localStorage.setItem(LOG_KEY, JSON.stringify(log)); return true; }</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>catch (e) { return false; }</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/12-daily-question/index.html</div>
+<!-- CODE-END: 04-store -->
+  <div style="font-size:13px;color:#4f6577;margin-top:14px;">✓ 验收：控制台把 <code>ogol12.log</code> 改成 <code>{"2026-12-25":{"ok":5},"bad":{},"2026-12-24":{"pick":2,"ok":1,"qid":"d01"},"2026-12-23":{"pick":9,"ok":1}}</code> 再刷新：只认出 12-24 那一格（累计 1 天），其余丢掉；改成 <code>{not json</code> 刷新：0 天、不报错；留昨天和前天两格、今天没答时顶部显示连签 2 天，今天答完变 3 天。</div>
+</div>
+
+<!-- STEP 05 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#1b6b8a;line-height:1;">05</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#4f6577;">STEP 05 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#091722;margin-top:3px;line-height:1.4;">画日历、锁选项：每一格只查一次当天有没有记录</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d7e3ec;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#13212c;">日历不引任何日期库：<code>new Date(y, m, 0).getDate()</code> 拿本月天数，<code>(new Date(y, m - 1, 1).getDay() + 6) % 7</code> 拿 1 号前面要补几个空格（周一排第一列），然后循环 1 到月末，每格查一次 <code>log[key]</code> 定样式：有记录 → 深色格，答错的那天右下角橙点、答对绿点；是今天 → 蓝框，格内多一行「今天」；还没到 → 虚框。下面的「本月已打卡 x / n 天」也是同一轮循环数出来的，不另存。</p>
+  <p style="font-size:15px;margin:0 0 14px;color:#13212c;">题目卡片只有两种状态，全看「今天这一格在不在」：不在 → 四个选项可点，提示写着「选一个答案就会锁到今天结束（答错也算打卡）」；在 → 四个按钮禁用，正确项标绿、你选的错项标红、其余淡出，反馈里写「今天答对了 / 答错了，正确答案是 X」再加 <code>note</code>。刷新不用恢复任何中间状态——因为压根没存过中间状态。两个小按钮也都有分寸：「补 5 天示例」只往前 5 天写、故意错 1 天让你看到两种点，不碰 08 和 11；「清空打卡」点一下只变「再点一次清空」，3 秒不点自动变回。</p>
+  <div style="border-left:4px solid #1f6f9c;background:#e2eef5;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;">✓ 验收：清空存储后今天是蓝框、其余全灰；答错一题后今天变深色格带橙点、连签 1 天；点「补 5 天示例」连签变 6 天、日历上 6 个深色格其中 1 个橙点；再点提示「前 5 天已经有记录了」；点「清空打卡」两下才清，日历回到全灰。</div>
+</div>
+
+<!-- 做法参考：引用这个 -->
+<div style="margin:32px 20px 0;background:#e2eef5;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1b6b8a;">做法参考 · 本期代码框怎么排的</div>
+  <p style="font-size:14.5px;margin:10px 0 0;color:#13212c;line-height:1.9;">上面四个代码区用的是 <strong>mdnice 编辑器的代码块结构</strong>：<code>&lt;pre data-tool="mdnice编辑器"&gt;</code> 加 <code>&lt;code&gt;</code>，左上角有一排红黄绿圆点（背景 SVG），One Dark 配色（<code>#282c34</code> 底、<code>#abb2bf</code> 字），换行用 <code>&lt;br/&gt;</code>，行首缩进用 <code>token entity</code>。这段 HTML 直接粘到公众号编辑器里能保持代码样式；四段共 77 行（19 + 10 + 27 + 21），逐字抽自 <code>games/12-daily-question/index.html</code>，不是手抄的。</p>
+</div>
+
+<!-- 动手任务 -->
+<div style="margin:32px 20px 0;background:#e2eef5;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1b6b8a;">动手任务 · 改一处就能提 PR</div>
+  <p style="font-size:15px;margin:10px 0 0;color:#13212c;line-height:1.9;">最小可合并的改动只有两步：<strong>给 10 的备份规则表加一行认 <code>ogol12.log</code></strong>（<code>RULES</code> 里加一条 <code>test / label / check</code>，再在 <code>sourceOf()</code> 和 <code>describe()</code> 补一句人话），或者<strong>换掉 <code>POOL</code> 里一道题、给某个 tag 再加一题</strong>，打开页面确认今日题按日期照常出、旧的打卡格还在、日历点跟得上。只改数据不改引擎：<code>pickFor()</code>、<code>commit()</code> 一行都不用动。不知道改什么，就从 <code>docs/GOOD-FIRST-ISSUES.md</code> 的「第 12 期」挑一个。</p>
+  <img src="images/12/06_提交PR.png" style="width:100%;display:block;border-radius:8px;margin:20px 0 0;"/>
+</div>
+
+<!-- 常见坑 -->
+<div style="margin:32px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#1b6b8a;">常见坑 · 来自真实测试</div>
+  <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;">
+    <tr style="border-bottom:1px solid #d7e3ec;"><td style="padding:11px 0;width:44%;font-weight:700;color:#13212c;vertical-align:top;">用 <code>toISOString().slice(0,10)</code> 取今天</td><td style="padding:11px 0;color:#13212c;">UTC 日期在东八区晚上 8 点前是「昨天」，早上一打开就串题。只用本机 <code>getFullYear / getMonth / getDate</code> 拼 key。</td></tr>
+    <tr style="border-bottom:1px solid #d7e3ec;"><td style="padding:11px 0;font-weight:700;color:#13212c;vertical-align:top;">把「连签几天」也存进 <code>ogol12.log</code></td><td style="padding:11px 0;color:#13212c;">和日历两套账，删一格就对不上。只存格子，连签每次往回数。</td></tr>
+    <tr style="border-bottom:1px solid #d7e3ec;"><td style="padding:11px 0;font-weight:700;color:#13212c;vertical-align:top;">用随机数选题</td><td style="padding:11px 0;color:#13212c;">刷新就换题，能刷到会的那道。日期取模，纯函数，同一天同一题。</td></tr>
+    <tr style="border-bottom:1px solid #d7e3ec;"><td style="padding:11px 0;font-weight:700;color:#13212c;vertical-align:top;">当天不锁题</td><td style="padding:11px 0;color:#13212c;">重进页面能反复答，08 周报和 11 徽章被刷。commit 第一行就查今天这格在不在。</td></tr>
+    <tr style="border-bottom:1px solid #d7e3ec;"><td style="padding:11px 0;font-weight:700;color:#13212c;vertical-align:top;">桥接时写回一个全新的对象</td><td style="padding:11px 0;color:#13212c;">把 08 今天已练的题、11 已亮的徽章整本冲掉。读旧值 → 加一笔 → 写回，失败返回 false。</td></tr>
+    <tr style="border-bottom:1px solid #d7e3ec;"><td style="padding:11px 0;font-weight:700;color:#13212c;vertical-align:top;"><code>loadLog()</code> 不做校验</td><td style="padding:11px 0;color:#13212c;">手改一格 <code>ok: 5</code>，答对率算出 500%。白名单字段，不合法整格丢。</td></tr>
+    <tr><td style="padding:11px 0;font-weight:700;color:#13212c;vertical-align:top;">清空打卡点一下就没</td><td style="padding:11px 0;color:#13212c;">误删一整月记录。两段确认 + 3 秒自动取消。</td></tr>
+  </table>
+</div>
+
+<!-- 本期 good first issue -->
+<div style="margin:28px 20px 0;font-size:14px;line-height:1.9;color:#13212c;">
+  想上手但不知道改啥：<strong>12 个第 12 期 good first issue</strong> 已经铺好（<code>docs/GOOD-FIRST-ISSUES.md</code> 的「第 12 期」区），分题库、日历、桥接三类，前几条只改 <code>POOL</code> 或造几份样例就能提 PR。挑一个认领，不用在评论区占坑，直接提 PR 就行；报 bug、提想法也有现成模板。被合并的题目和改动会写进下一期，并署上你的 GitHub ID。
+</div>
+
+<!-- 下期预告 -->
+<div style="margin:28px 20px 0;border-top:1px solid #d7e3ec;padding-top:18px;font-size:15px;line-height:1.9;color:#13212c;">
+  <strong>下一课：</strong>13 · 配对消消：左栏 8 张英文、右栏 8 张中文各自打乱，点一张英文再点它对应的中文，配对的两张一起消掉——每日一题让你每天来一道，配对让你一次把一个场景的 8 对全过一遍；仍然零 API、单文件。想优先看哪块，去仓库的 Idea Issue 说一声。
+</div>
+
+<!-- 引导三件套 -->
+<div style="margin:30px 20px 0;background:#0f2233;border-radius:12px;padding:20px 22px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#ffb454;margin-bottom:12px;">一起把这个系列做下去</div>
+  <div style="font-size:14.5px;line-height:2;color:#eef6fb;">
+    ① 这篇如果省了你一点时间，<strong>点赞 / 在看</strong>，让我知道这类教程值得继续做。<br/>
+    ② <strong>关注本号</strong>，第 13 课讲「配对消消」与英中配对清台，不追更也不会错过。<br/>
+    ③ 更想看你做的：<strong>给 10 的备份规则加一行 <code>ogol12.log</code>，提交到 GitHub</strong> —— github.com/liamlingo/one-game-one-lesson，改一行规则就能提 PR（见 <code>CONTRIBUTING.md</code>）；不知道改啥就从 <code>docs/GOOD-FIRST-ISSUES.md</code> 挑一个，报 bug 也有模板。
+  </div>
+  <div style="font-size:12px;color:#8fa9bd;margin-top:14px;line-height:1.8;">源码、教程、提示词全部直接公开，不需要关注、回复关键词或转发截图。</div>
+</div>
+
+<!-- 好物推荐（广告） -->
+<div style="margin:26px 20px 0;padding:18px 18px 16px;border-radius:10px;background:#eef4f8;border-top:3px solid #1f6f9c;">
+  <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#0f2233;margin-bottom:10px;">广告 · 好物推荐</div>
+  <div style="font-size:15px;font-weight:800;line-height:1.6;color:#1a2a33;margin-bottom:10px;">每天打开页面答一题、看日历多一格，手边再摆一本每日一句台历把习惯留住</div>
+  <div style="font-size:14px;line-height:1.75;color:#3d525e;"><strong style="color:#0f2233;">英语每日一句台历</strong> — 这一课一天只答一题，靠日历把习惯留下来；手边摆一本每日一句台历，每天读一句、顺手打勾，和页面里的连签互为提醒；按需自取。</div>
+  <div style="margin-top:14px;padding:14px;border:1px dashed #1f6f9c;border-radius:8px;text-align:center;font-size:13px;color:#0f2233;">
+    【此处插入微信小店商品卡：英语每日一句台历】
+  </div>
+  <div style="font-size:11px;color:#8a9aa4;margin-top:10px;line-height:1.6;">按需自取，不构成购买建议；请确认橱窗商品与描述一致，商品信息以橱窗页面为准。</div>
+</div>
+
+<!-- 免责 -->
+<div style="margin:24px 20px 40px;font-size:12px;color:#4f6577;line-height:1.8;">
+  本文含广告标识的推荐区块，按需自取，不构成购买建议。代码与内容均以 MIT 许可证公开，可带走、可修改、可商用。
+</div>
+
+</body></html>

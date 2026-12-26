@@ -9,9 +9,9 @@
 | 加一个新关卡 / 新场景 | 改当期 `games/0N-xxx/levels/` → 见下方「提关卡」 |
 | 发现题目有误、游戏有 bug | [报 bug 模板](.github/ISSUE_TEMPLATE/bug.yml) |
 | 想看下一期做什么 | [想法模板](.github/ISSUE_TEMPLATE/idea.yml) |
-| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01–11 期十一个区） |
+| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01–12 期十二个区） |
 
-**先选当期目录**，十一期格式不一样：
+**先选当期目录**，十二期格式不一样：
 
 | 期 | 游戏目录 | 关卡字段 | 提示词 | 教程 |
 |---|---|---|---|---|
@@ -26,6 +26,7 @@
 | 09 | `games/09-level-workshop/` | `items[]`：`prompt` / `options` / `answer` / `tag` / `note`（同 08，带长度上限校验） | [09-生成关卡草稿.md](prompts/09-生成关卡草稿.md) | [09-教程.md](docs/09-教程.md) |
 | 10 | `games/10-record-mover/` | 无关卡 JSON：备份信封 `app` / `format` / `exportedAt` / `data`，`data` 里是 `ogol*` 本机记录 | [10-生成坏备份测试用例.md](prompts/10-生成坏备份测试用例.md) | [10-教程.md](docs/10-教程.md) |
 | 11 | `games/11-badge-wall/` | 无关卡 JSON：题库 `BANK[]`（`tag`/`prompt`/`options`/`answer`/`note`）+ 徽章表 `BADGES[]`（`id`/`name`/`desc`/`goal`/`prog`） | [11-生成徽章规则.md](prompts/11-生成徽章规则.md) | [11-教程.md](docs/11-教程.md) |
+| 12 | `games/12-daily-question/` | 无关卡 JSON：题池 `POOL[]`（`id`/`tag`/`prompt`/`options`/`answer`/`note`）+ 本机打卡本 `ogol12.log`（日期 → `{qid,pick,ok,at}`） | [12-生成每日一题.md](prompts/12-生成每日一题.md) | [12-教程.md](docs/12-教程.md) |
 
 ## 提关卡（最常见的 PR）
 
@@ -309,6 +310,19 @@
 - 本机只存解锁名单 `ogol11.badges`（id 数组）；读回来会过滤不认识的 id、重复项与非字符串，坏 JSON 当空。不要往里存进度。
 - 用 [11 号提示词](prompts/11-生成徽章规则.md) 让 AI 按 7 个字段出 8 枚徽章草稿，把每条的 `rule` / `goal` 翻成 `prog` / `goal` 填进 `BADGES`，再打开页面逐枚试亮。
 
+### 每日一题与打卡格式（第 12 期 · 每日一题）
+
+```json
+{"id":"d13","tag":"时态","prompt":"I ____ here since 2021.","options":["live","lived","have lived","am living"],"answer":2,"note":"since + 过去时间点，用现在完成时 have lived。"}
+```
+
+- 一道题六个字段：`id`（`d01` 起不重复）、`tag`（只能 时态 / 介词 / 搭配 / 词义 / 口语）、`prompt`（英文整句、正好一处 `____`、≤14 词）、`options`（4 个互不重复的选项）、`answer`（0–3）、`note`（≤26 个汉字）。
+- 「今天哪一题」由日期算：`POOL[dayNum(今天) % POOL.length]`，同一天任何设备同一题、12 天轮一圈；加题只往 `POOL` 里 push 或 concat，别改 `pickFor()` / `commit()`。
+- 本机打卡本 `ogol12.log`：键 `YYYY-MM-DD`，值 `{ qid, pick, ok, at }`（`ok` 为 1 / 0，`pick` 0–3）。当天已有一格就锁题，`commit()` 返回 `fresh: false`——不覆盖、不累加。
+- 答完会顺手并入 08 的周报 `ogol08.log`（当天 `total` / `right` / `tags[tag]` 各 +1），答对再把 `"first"` 记进 11 的 `ogol11.badges`；两处都是「读旧值 → 加一笔 → 写回」，写不上只提示、不影响打卡。
+- 用 [12 号提示词](prompts/12-生成每日一题.md) 让 AI 再出 8 题：只准用那 5 个 `tag`、`____` 只挖一处、答案 0–3 各出现两次；核对 `id` 不与现有重名再 `POOL = POOL.concat(...)`。
+- 10 的备份规则表还没认 `ogol12.log`（拿去校验会报「不认识的记录」）——这是第 12 期最想收的一个 PR。
+
 ### 内容底线
 
 - 场景要具体（「酒店入住」优于「日常对话」），句子要真能用。
@@ -319,7 +333,7 @@
 
 - [ ] `python3 -m json.tool levels/你的文件.json` 能通过（JSON 合法）
 - [ ] 当期 `levels/index.json` 里登记了文件名
-- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；06 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句且每句 5–10 词、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；07 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且答案不在第一句里、确有「先说后改」、`trap` ≤40 字；08 期额外：逐题确认 `prompt` ≤24 字、`options` 4 个互不重复、`answer` 在 0–3 之间并打散、`note` ≤40 字、`tag` 只有 2 个字且至少覆盖 2 个；09 期额外：用关卡工坊打开导出的 JSON 校验计数全过（示例 16 / 16、4 题 28 / 28），`title` ≤10 字、`scene` ≤18 字、`prompt` ≤40 字、选项互不重复且 ≤60 字符、`tag` ≤4 字、`note` ≤50 字，并点「试玩这关」答一遍；11 期额外：新徽章只用 7 个统计字段之一 + 一个整数 `goal`，`id` 不重复，`name` 2–4 字、`desc` ≤14 字；改完打开页面确认能亮、刷新还在、顶部计数跟着变；换题则 4 个选项互不重复、`answer` 0–3 且 `note` ≤50 字
+- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；06 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句且每句 5–10 词、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；07 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且答案不在第一句里、确有「先说后改」、`trap` ≤40 字；08 期额外：逐题确认 `prompt` ≤24 字、`options` 4 个互不重复、`answer` 在 0–3 之间并打散、`note` ≤40 字、`tag` 只有 2 个字且至少覆盖 2 个；09 期额外：用关卡工坊打开导出的 JSON 校验计数全过（示例 16 / 16、4 题 28 / 28），`title` ≤10 字、`scene` ≤18 字、`prompt` ≤40 字、选项互不重复且 ≤60 字符、`tag` ≤4 字、`note` ≤50 字，并点「试玩这关」答一遍；11 期额外：新徽章只用 7 个统计字段之一 + 一个整数 `goal`，`id` 不重复，`name` 2–4 字、`desc` ≤14 字；改完打开页面确认能亮、刷新还在、顶部计数跟着变；换题则 4 个选项互不重复、`answer` 0–3 且 `note` ≤50 字；12 期额外：`prompt` 正好一处 `____` 且 ≤14 词、`tag` 在那 5 个里、`options` 4 个互不重复、`answer` 0–3、`note` ≤26 字；改完打开页面确认今天已锁、刷新还在、`ogol12.log` 只有今天一格、08 周报今天多 1 题
 - [ ] 双击 `index.html`，关卡出现在列表里，能选、能答、能看结算
 - [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词；05 期：`note` ≤50 字、答案下标打散、干扰项来自对话中途信息；06 期：`note` ≤50 字、答案下标打散、倒计时内读得完；07 期：`note` ≤50 字、`trap` ≤40 字、答案下标打散、3 个干扰项均来自中途信息；08 期：`note` ≤40 字、`tag` 2 字、答案下标打散、选项互不重复；09 期：`note` ≤50 字、`tag` ≤4 字、答案下标打散、选项互不重复、导出前试玩一遍；11 期：`goal` 1–12、`prog` 只读快照不改数据、解锁后刷新仍亮、脏名单只留合法 id、清空要连点两下
 
