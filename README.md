@@ -170,6 +170,17 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 每日一题提示词 | `prompts/12-生成每日一题.md` |
 | 公众号文章 | `articles/12-公众号文章.html` |
 
+## 第十三期：Pair Match · 配对消消
+
+左栏 8 张英文、右栏 8 张中文各自打乱（Fisher–Yates 只洗副本），点一张英文再点它对应的中文，同编号就两张一起消掉；同栏换选、同张取消、跨栏才判定，点错红 0.65 秒期间锁住、不让第三张插进来；清台后先比失误再比用时，最佳只存在本机 `ogol13.best`。3 关 24 对（出行问路 / 餐厅点单 / 办公沟通）。仍然零 API、单文件。
+
+| 内容 | 位置 |
+|---|---|
+| 游戏本体（单文件） | `games/13-pair-match/index.html` |
+| 图文教程 | `docs/13-教程.md` |
+| 配对题提示词 | `prompts/13-生成配对题.md` |
+| 公众号文章 | `articles/13-公众号文章.html` |
+
 ## 目录结构
 
 ```
@@ -196,10 +207,12 @@ one-game-one-lesson/
 │   │   └── index.html        # 双击即用
 │   ├── 11-badge-wall/        # 第 11 期：成就墙（规则表 / 自动点亮 / 只存名单）
 │   │   └── index.html        # 双击即玩
-│   └── 12-daily-question/    # 第 12 期：每日一题（日期题号 / 当天锁题 / 打卡日历）
+│   ├── 12-daily-question/    # 第 12 期：每日一题（日期题号 / 当天锁题 / 打卡日历）
+│   │   └── index.html        # 双击即玩
+│   └── 13-pair-match/        # 第 13 期：配对消消（左右两栏 / 同编号配对 / 锁定与最佳）
 │       └── index.html        # 双击即玩
 ├── docs/
-│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md / 11-教程.md / 12-教程.md
+│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md / 11-教程.md / 12-教程.md / 13-教程.md
 │   ├── SYNC.md              # 四件套同步契约与发布清单
 │   └── GOOD-FIRST-ISSUES.md
 ├── prompts/                 # 读者整段复制的提示词原文（各期一份）
@@ -210,7 +223,7 @@ one-game-one-lesson/
 
 ## 怎么参与
 
-1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（十二期格式不同，见 CONTRIBUTING）。
+1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（十三期格式不同，见 CONTRIBUTING）。
 2. **报 bug / 提想法**：用 Issue 模板，[选一个 `good first issue`](docs/GOOD-FIRST-ISSUES.md) 也行。
 3. 被合并的关卡会写进下一期文章，并署上你的 GitHub ID。
 

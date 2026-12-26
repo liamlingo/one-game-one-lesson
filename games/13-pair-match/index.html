@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pair Match · 配对消消</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px 16px 60px;background:#edf1f5;color:#16202b;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:860px;margin:0 auto}
+  .kicker{font-family:Consolas,Monaco,Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:3px;color:#147d73}
+  h1{font-size:34px;font-weight:900;margin:8px 0 4px;letter-spacing:-.8px;line-height:1.25}
+  h1 em{font-style:normal;background:linear-gradient(transparent 62%,#f2c94c 62%)}
+  .sub{font-size:14px;color:#5c6b7a;margin:0 0 20px;line-height:1.75}
+
+  .topbar{background:#141c26;border-radius:12px;padding:14px 18px;color:#eef3f8;margin-bottom:14px;
+          display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .topbar .stat{font-size:12px;line-height:1.45;color:#9fb0c2}
+  .topbar .stat b{display:block;font-size:20px;color:#f2c94c;line-height:1.3;font-variant-numeric:tabular-nums}
+  .topbar .stat b.cy{color:#7fe0cf;font-size:14px;line-height:1.9;font-weight:700}
+  .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:0;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;
+       background:#e6edf3;color:#16202b;transition:.12s}
+  .btn:hover:not(:disabled){filter:brightness(1.03)}
+  .btn.pri{background:#f2c94c;color:#1b1503}
+  .btn.pri:hover{background:#ffd95e}
+  .btn.sm{background:#2b3948;color:#eef3f8}
+  .btn.sm:hover{background:#3c4f63}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .tab{border:1px solid #c9d4df;background:#fff;color:#3a4a5a;border-radius:999px;padding:6px 14px;font-size:13px;
+       font-weight:700;cursor:pointer;font-family:inherit;transition:.12s}
+  .tab:hover{border-color:#147d73;color:#0f2e2a}
+  .tab.on{background:#147d73;border-color:#147d73;color:#fff}
+
+  .bar{height:6px;background:#dbe3ea;border-radius:999px;overflow:hidden;margin-bottom:12px}
+  .fill{height:100%;width:0;background:linear-gradient(90deg,#147d73,#f2c94c);border-radius:999px;transition:width .25s}
+
+  .toast{background:#fff;border:1px solid #d5dee6;border-left:4px solid #f2c94c;border-radius:10px;padding:10px 15px;
+         font-size:13.5px;line-height:1.7;margin-bottom:14px;color:#2a3947}
+  .toast.info{border-left-color:#147d73}
+
+  .board{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  .col{background:#f7f9fb;border:1px solid #dbe3ea;border-radius:14px;padding:12px}
+  .colhead{font-size:11px;font-weight:800;letter-spacing:2.5px;margin:0 2px 10px}
+  #colEn .colhead{color:#147d73}
+  #colZh .colhead{color:#a8760a}
+  .stack{display:flex;flex-direction:column;gap:9px}
+
+  .card{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:52px;
+        text-align:left;background:#fff;border:1.5px solid #d3dde6;border-radius:11px;padding:10px 13px;
+        font-family:inherit;font-size:15px;line-height:1.45;color:#16202b;cursor:pointer;transition:.12s}
+  .card:hover:not(.done):not(.bad){border-color:#9fb8c6;transform:translateY(-1px);box-shadow:0 3px 10px rgba(20,40,60,.08)}
+  .card.zh{font-size:14.5px}
+  .card .mark{flex:0 0 auto;font-size:14px;font-weight:900;color:#1f8a5b;width:16px;text-align:center}
+  .card.sel{border-color:#e0a800;background:#fff8dd;box-shadow:0 0 0 3px rgba(242,201,76,.38)}
+  .card.done{border-color:#b9dccb;background:#e3f4ec;cursor:default}
+  .card.done .txt{color:#6f8e80;text-decoration:line-through}
+  .card.bad{border-color:#d9533b;background:#fde4df;color:#9b2c1a;animation:shake .3s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+  .result{background:#141c26;border-radius:14px;padding:20px 20px 18px;margin-top:16px;color:#eef3f8}
+  .rkicker{font-family:Consolas,Monaco,Menlo,monospace;font-size:11px;font-weight:700;letter-spacing:2px;color:#f2c94c}
+  .rtitle{font-size:20px;font-weight:900;margin:6px 0 12px}
+  .rstats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  .rstats div{background:#1e2a37;border-radius:10px;padding:10px 12px;font-size:11.5px;color:#9fb0c2;line-height:1.5}
+  .rstats b{display:block;font-size:18px;color:#7fe0cf;font-variant-numeric:tabular-nums;line-height:1.4}
+  .rnew{font-size:13.5px;line-height:1.7;color:#f2c94c;border-left:3px solid #f2c94c;padding-left:10px;margin-bottom:14px}
+  .racts{display:flex;gap:10px;flex-wrap:wrap}
+
+  .foot{font-size:12px;color:#7c8b99;margin-top:26px;line-height:1.8}
+  .hide{display:none}
+
+  @media (max-width:560px){
+    h1{font-size:27px}
+    .board{gap:9px}
+    .col{padding:8px}
+    .card{min-height:56px;padding:8px 9px;font-size:13.5px}
+    .card.zh{font-size:13px}
+    .topbar{gap:14px;padding:12px 14px}
+    .rstats{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">ONE GAME ONE LESSON · 13</div>
+  <h1>Pair Match · <em>配对消消</em></h1>
+  <p class="sub">左边英文、右边中文。先点一张英文，再点它对应的中文，配对成功两张一起消掉；8 对清台，记下用时和失误。全部在本机浏览器里跑，零 API、单文件。</p>
+
+  <div class="topbar">
+    <div class="stat">已配对<b id="hudDone">0 / 8</b></div>
+    <div class="stat">失误<b id="hudMiss">0</b></div>
+    <div class="stat">用时<b id="hudTime">0.0s</b></div>
+    <div class="stat">本关最佳<b class="cy" id="hudBest">还没通关</b></div>
+    <div class="acts">
+      <button class="btn sm" id="btnRestart" type="button">重开本关</button>
+    </div>
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="bar"><div class="fill" id="barFill"></div></div>
+  <div class="toast" id="toast"></div>
+
+  <div class="board" id="board">
+    <div class="col" id="colEn">
+      <div class="colhead">ENGLISH</div>
+      <div class="stack" id="stackEn"></div>
+    </div>
+    <div class="col" id="colZh">
+      <div class="colhead">中文</div>
+      <div class="stack" id="stackZh"></div>
+    </div>
+  </div>
+
+  <div class="result hide" id="result">
+    <div class="rkicker">ROUND CLEAR · 清台</div>
+    <div class="rtitle" id="resTitle"></div>
+    <div class="rstats">
+      <div>用时<b id="resTime"></b></div>
+      <div>失误<b id="resMiss"></b></div>
+      <div>本关最佳<b id="resBest"></b></div>
+    </div>
+    <div class="rnew" id="resNew"></div>
+    <div class="racts">
+      <button class="btn pri" id="btnAgain" type="button">再来一局</button>
+      <button class="btn sm" id="btnNext" type="button">下一关</button>
+    </div>
+  </div>
+
+  <p class="foot">最佳成绩只存在这台浏览器的 <code>ogol13.best</code> 里，换设备不同步。<br/>源码：games/13-pair-match/index.html</p>
+</div>
+
+<script>
+const LEVELS = [
+  { name: "出行问路", pairs: [
+    ["How do I get to the station?", "去车站怎么走？"],
+    ["Is this seat taken?", "这个座位有人吗？"],
+    ["Could you pull over here?", "能在这儿靠边停吗？"],
+    ["What time is check-out?", "几点退房？"],
+    ["A one-way ticket, please.", "要一张单程票。"],
+    ["How long is the wait?", "要等多久？"],
+    ["I think I missed my stop.", "我好像坐过站了。"],
+    ["Can I leave my bag here?", "包能寄存在这儿吗？"]
+  ]},
+  { name: "餐厅点单", pairs: [
+    ["A table for two, please.", "两位，麻烦安排一下。"],
+    ["Could we see the menu?", "能看一下菜单吗？"],
+    ["What's today's special?", "今天有什么特色菜？"],
+    ["Could I have it without onions?", "这道菜能不放洋葱吗？"],
+    ["How spicy is this dish?", "这道菜有多辣？"],
+    ["Could we get the bill, please?", "麻烦结一下账。"],
+    ["Could I get this to go?", "这个能打包带走吗？"],
+    ["Do you take cards?", "能刷卡吗？"]
+  ]},
+  { name: "办公沟通", pairs: [
+    ["Could you send me the file?", "能把文件发我一份吗？"],
+    ["Let's push the meeting to Friday.", "我们把会推到周五吧。"],
+    ["I'll get back to you by noon.", "我中午前回复你。"],
+    ["Could you walk me through it?", "能带我过一遍流程吗？"],
+    ["Sorry, I'm double-booked at three.", "抱歉，三点我撞了两个安排。"],
+    ["Can we move this to email?", "这个能改到邮件里说吗？"],
+    ["I'm still waiting on the numbers.", "我还在等数据。"],
+    ["Let's circle back tomorrow.", "明天再接着聊这个。"]
+  ]}
+];
+
+const $ = id => document.getElementById(id);
+
+let levelIdx = 0;
+let sel = null;      // 当前选中的那张卡（还没有配对）
+let locked = false;  // 判定动画期间锁住，防止连点第三张
+let matched = 0;
+let miss = 0;
+let total = 0;
+let startedAt = 0;   // 0 表示本局还没开始计时
+let ticker = 0;
+
+function buildDeck(li){
+  const en = [], zh = [];
+  LEVELS[li].pairs.forEach((p, i) => {
+    en.push({ pair: i, side: "en", text: p[0] });
+    zh.push({ pair: i, side: "zh", text: p[1] });
+  });
+  return { en: shuffle(en), zh: shuffle(zh) };
+}
+
+function shuffle(list){
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function fmtTime(sec){
+  const tenths = Math.max(0, Math.round(sec * 10));
+  const whole = Math.floor(tenths / 10), t = tenths % 10;
+  const m = Math.floor(whole / 60), s = whole % 60;
+  return m ? m + ":" + String(s).padStart(2, "0") + "." + t : s + "." + t + "s";
+}
+
+function startTimer(){
+  startedAt = Date.now();
+  ticker = setInterval(() => {
+    $("hudTime").textContent = fmtTime((Date.now() - startedAt) / 1000);
+  }, 100);
+}
+
+function stopTimer(){
+  clearInterval(ticker);
+  ticker = 0;
+  startedAt = 0;
+}
+
+function pick(btn){
+  if (locked || btn.classList.contains("done")) return;
+  if (!startedAt) startTimer();
+  if (sel === btn){
+    sel.classList.remove("sel");
+    sel = null;
+    return;
+  }
+  if (sel && sel.dataset.side === btn.dataset.side){
+    sel.classList.remove("sel");
+    sel = btn;
+    btn.classList.add("sel");
+    return;
+  }
+  if (!sel){
+    sel = btn;
+    btn.classList.add("sel");
+    return;
+  }
+  const a = sel, b = btn;
+  sel = null;
+  a.classList.remove("sel");
+  judge(a, b);
+}
+
+function judge(a, b){
+  locked = true;
+  if (a.dataset.pair === b.dataset.pair){
+    [a, b].forEach(c => {
+      c.classList.add("done");
+      c.querySelector(".mark").textContent = "✓";
+    });
+    matched++;
+    locked = false;
+    paintHud();
+    if (matched === total) finishRound();
+    return;
+  }
+  miss++;
+  [a, b].forEach(c => c.classList.add("bad"));
+  paintHud();
+  setTimeout(() => {
+    [a, b].forEach(c => c.classList.remove("bad"));
+    locked = false;
+  }, 650);
+}
+
+const BEST_KEY = "ogol13.best";
+
+function loadBest(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(BEST_KEY) || "{}");
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+    const out = {};
+    LEVELS.forEach((lv, i) => {
+      const b = raw[i];
+      if (!b || typeof b !== "object") return;
+      if (!Number.isFinite(b.sec) || b.sec <= 0 || b.sec > 3600) return;
+      if (!Number.isInteger(b.miss) || b.miss < 0) return;
+      out[i] = { sec: b.sec, miss: b.miss };
+    });
+    return out;
+  } catch (e) { return {}; }
+}
+
+function saveBest(i, sec, errs){
+  const all = loadBest();
+  all[i] = { sec: sec, miss: errs };
+  try {
+    localStorage.setItem(BEST_KEY, JSON.stringify(all));
+    return true;
+  } catch (e) { return false; }
+}
+
+function finishRound(){
+  const sec = Math.round(((Date.now() - startedAt) / 1000) * 10) / 10;
+  stopTimer();
+  $("hudTime").textContent = fmtTime(sec);
+  const prev = loadBest()[levelIdx];
+  const isBest = !prev || miss < prev.miss || (miss === prev.miss && sec < prev.sec);
+  if (isBest) saveBest(levelIdx, sec, miss);
+  const best = loadBest()[levelIdx] || { sec: sec, miss: miss };
+  $("resTitle").textContent = "「" + LEVELS[levelIdx].name + "」" + total + " 对全部配对完成";
+  $("resTime").textContent = fmtTime(sec);
+  $("resMiss").textContent = miss + " 次";
+  $("resBest").textContent = fmtTime(best.sec) + " · " + best.miss + " 失误";
+  let line;
+  if (isBest && prev) line = "新纪录！旧纪录 " + fmtTime(prev.sec) + " · " + prev.miss + " 失误，已经刷新。";
+  else if (isBest) line = "首次通关，已记入本关最佳（先比失误，再比用时）。";
+  else line = "这一局没有超过最佳：" + fmtTime(best.sec) + " · " + best.miss + " 失误，再来一次。";
+  $("resNew").textContent = line;
+  paintHud();
+  $("btnNext").textContent = "下一关：" + LEVELS[(levelIdx + 1) % LEVELS.length].name + " →";
+  $("result").classList.remove("hide");
+  say(isBest ? "清台！" + LEVELS[levelIdx].name + " 用时 " + fmtTime(sec) + "，失误 " + miss + " 次，刷新本关最佳。" : "清台！" + LEVELS[levelIdx].name + " 用时 " + fmtTime(sec) + "，失误 " + miss + " 次。", !isBest);
+  $("result").scrollIntoView({ block: "nearest" });
+}
+
+function paintHud(){
+  $("hudDone").textContent = matched + " / " + total;
+  $("hudMiss").textContent = miss;
+  $("barFill").style.width = Math.round(matched / total * 100) + "%";
+  const b = loadBest()[levelIdx];
+  $("hudBest").textContent = b ? b.miss + " 失误 · " + fmtTime(b.sec) : "还没通关";
+  $("tabs").querySelectorAll(".tab").forEach((t, i) => t.classList.toggle("on", i === levelIdx));
+}
+
+function say(msg, info){
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.toggle("info", !!info);
+}
+
+function makeCard(c){
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "card " + c.side;
+  b.dataset.pair = c.pair;
+  b.dataset.side = c.side;
+  b.innerHTML = '<span class="txt"></span><span class="mark"></span>';
+  b.querySelector(".txt").textContent = c.text;
+  b.onclick = () => pick(b);
+  return b;
+}
+
+function startLevel(i){
+  levelIdx = i;
+  stopTimer();
+  sel = null;
+  locked = false;
+  matched = 0;
+  miss = 0;
+  const deck = buildDeck(i);
+  total = LEVELS[i].pairs.length;
+  $("stackEn").innerHTML = "";
+  $("stackZh").innerHTML = "";
+  deck.en.forEach(c => $("stackEn").appendChild(makeCard(c)));
+  deck.zh.forEach(c => $("stackZh").appendChild(makeCard(c)));
+  $("result").classList.add("hide");
+  $("hudTime").textContent = "0.0s";
+  if (!$("tabs").children.length){
+    LEVELS.forEach((lv, k) => {
+      const t = document.createElement("button");
+      t.type = "button";
+      t.className = "tab";
+      t.textContent = "0" + (k + 1) + " · " + lv.name;
+      t.onclick = () => { if (k !== levelIdx) startLevel(k); };
+      $("tabs").appendChild(t);
+    });
+  }
+  paintHud();
+  say("选一张英文，再点它的中文：点同一张取消，点同栏另一张换选，跨栏两张才会判定。第一次点击开始计时。", false);
+}
+
+$("btnRestart").onclick = () => {
+  startLevel(levelIdx);
+  say("本关已重开：计时清零、失误清零，本关最佳保持不动。", true);
+};
+$("btnAgain").onclick = () => { startLevel(levelIdx); };
+$("btnNext").onclick = () => { startLevel((levelIdx + 1) % LEVELS.length); };
+
+startLevel(0);
+</script>
+</body>
+</html>

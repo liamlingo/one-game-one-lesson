@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/></head>
+<body style="margin:0;padding:0;background:#eef2f6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#16202b;line-height:1.9;">
+
+<!-- 封面：单独生图 + v2 杂志海报式文字层合成 -->
+<div style="padding:0;"><img src="images/13/01_封面.png" style="width:100%;display:block;"/></div>
+
+<!-- 课程报头 -->
+<div style="margin:24px 20px 0;border-top:4px solid #0f766e;padding-top:16px;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="font-size:12px;font-weight:700;letter-spacing:2px;color:#0f766e;">第 13 课 · 一个游戏一节课</td>
+    <td style="font-size:12px;letter-spacing:1px;color:#5c6b7a;text-align:right;">NO. 072 / 2026.12</td>
+  </tr></table>
+</div>
+<div style="margin:18px 20px 0;">
+  <div style="font-size:28px;font-weight:900;line-height:1.35;letter-spacing:-0.5px;color:#16202b;">5 步做一个配对消消：<br/>左边英文、右边中文，点对一对就消掉</div>
+  <div style="font-size:15px;color:#5c6b7a;margin-top:12px;line-height:1.7;">前十二课都在「答一道题」：四选一、听写、计时、错题本、周报、徽章、每日一题。这一课换成配对玩法——左栏 8 张英文、右栏 8 张中文各自打乱，点一张英文再点它的中文，配对成功两张一起消掉。3 关 24 对，仍然零 API、单文件。</div>
+</div>
+<div style="margin:20px 20px 0;background:#e2eaef;border-radius:8px;padding:14px 16px;">
+  <table style="width:100%;border-collapse:collapse;font-size:13px;color:#16202b;">
+    <tr><td style="width:76px;font-weight:800;color:#0f766e;">学习目标</td><td>看懂「题库表 → 两摞洗牌 → 点选状态机 → 锁定判定 → 最佳成绩」，避开点选类小游戏最容易踩的状态坑</td></tr>
+    <tr><td style="font-weight:800;color:#0f766e;">预计耗时</td><td>15 分钟（一个浏览器＋任意 AI，不需要 npm、不需要 API key）</td></tr>
+    <tr><td style="font-weight:800;color:#0f766e;">本期成果</td><td>配对消消：3 关各 8 对，清台计时记失误，本机存最佳</td></tr>
+  </table>
+</div>
+<div style="margin:20px 20px 0;height:1px;background:#d8e0e7;"></div>
+
+<!-- 先看成果 -->
+<div style="margin:26px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#0f766e;">先看成果 · 再讲原理</div>
+  <p style="font-size:15px;margin:12px 0 14px;color:#16202b;">前十二课攒下的都是「同一个题型反复练」。可真实对话里，你常常是「听懂了一半、想不起另一句怎么说」——认得出，但配不上。这一课把练习做成左右两摞牌：<strong>同一个意思的英文和中文各一张，混在各自的栏里打乱；点一张英文、再点它对应的中文，编号一样就一起消掉</strong>。点错的红一下、记一次失误；8 对配完，用时和失误一起记进本机最佳。</p>
+  <div style="background:#141c26;border-radius:10px;padding:16px 18px;">
+    <div style="font-size:12px;letter-spacing:1px;color:#f2cf4a;margin-bottom:8px;">在线试玩 / 本地运行</div>
+    <div style="font-size:14px;line-height:1.9;color:#eef3f8;word-break:break-all;">https://liamlingo.github.io/one-game-one-lesson/games/13-pair-match/<br/><br/>git clone https://github.com/liamlingo/one-game-one-lesson<br/>cd one-game-one-lesson &amp;&amp; python3 -m http.server 8899<br/># 打开 http://127.0.0.1:8899/games/13-pair-match/</div>
+  </div>
+  <img src="images/13/02_先看成果.png" style="width:calc(100% - 40px);display:block;border-radius:8px;margin:20px 20px 0;"/>
+</div>
+
+<!-- 导语 -->
+<div style="margin:28px 20px 0;border-left:5px solid #f2cf4a;padding:4px 0 4px 18px;">
+  <div style="font-size:16px;line-height:1.85;color:#16202b;">这一课想证明的不是「卡片能变绿」，而是<strong>把「选中了谁」「现在能不能点」「这一局算不算数」收进少数几个变量里，界面只负责照着画</strong>：选中的牌只有 <code>sel</code> 一个变量，锁只有 <code>locked</code> 一个布尔，最佳只有一份 <code>{sec, miss}</code>。三样东西各管一件事，手再快也乱不了。</div>
+</div>
+<div style="margin:16px 20px 0;font-size:15px;line-height:1.9;color:#16202b;">照旧，<strong>代码、步骤、提示词、这篇文章，四样东西是同步的</strong>：文章里贴的代码就是仓库里那一段，提示词就是 <code>prompts/</code> 里那一份，五个 STEP 就是教程里的五步。改一处，其余三处一起改，任何人按文章能复现同一份东西，也能顺着仓库核对。</div>
+
+<!-- 五步路径总览 -->
+<img src="images/13/03_五步路径.png" style="width:100%;display:block;border-radius:8px;margin:24px 0 0;"/>
+
+<!-- STEP 01 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#0f766e;line-height:1;">01</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5c6b7a;">STEP 01 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#16202b;margin-top:3px;line-height:1.4;">一对两张卡：题库写成表，摊成左右两摞牌</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d8e0e7;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#16202b;">一关就是 <code>LEVELS</code> 里的一个对象：<code>name</code> 是页签上的中文名，<code>pairs</code> 是 8 个 <code>[英文, 中文]</code> 二元数组。三关分别是<strong>出行问路</strong>（How do I get to the station? ↔ 去车站怎么走？）、<strong>餐厅点单</strong>（Could we get the bill, please? ↔ 麻烦结一下账。）、<strong>办公沟通</strong>（Could you send me the file? ↔ 能把文件发我一份吗？）。想换题、加关，只改这张表。</p>
+  <pre style="background:#e7edf1;border-radius:8px;padding:14px 16px;margin:0 0 16px;font-size:12.5px;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:#16202b;font-family:Consolas,Monaco,Menlo,monospace;">const LEVELS = [
+  { name: "出行问路", pairs: [
+    ["How do I get to the station?", "去车站怎么走？"],
+    ["Is this seat taken?", "这个座位有人吗？"],
+    // … 一共 8 对
+  ]},
+  // … 一共 3 关
+];</pre>
+  <p style="font-size:15px;margin:0 0 14px;color:#16202b;"><code>buildDeck(li)</code> 把第 <code>li</code> 关的 <code>pairs</code> 摊成两张表：英文一张（<code>side: "en"</code>）、中文一张（<code>side: "zh"</code>），每一对带同一个编号 <code>pair</code>——就是它在 <code>pairs</code> 里的下标。页面上每张卡都写着 <code>data-pair</code> 和 <code>data-side</code>，判定时不用比字符串，比编号就行。为什么一对用数组不用 <code>{en, zh}</code> 对象：写题库时一行一对、一眼看出谁配谁，读的时候记住 <code>p[0]</code> 英文、<code>p[1]</code> 中文就够了。</p>
+  <div style="border-left:4px solid #f2cf4a;background:#fff8dd;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>先在纸上写 8 对，每对默念一遍「英文 ↔ 中文」看是不是唯一对应。有两对换着配也说得通的（比如「要等多久」和「几点退房」），就换掉一对——配对游戏最怕的不是难，是有歧义。</div>
+  <p style="font-size:15px;margin:0 0 14px;color:#16202b;">8 对题不想拍脑袋：提示词原文放在 <code>prompts/13-生成配对题.md</code>，<strong>整段复制</strong>给任意 AI，把主题换掉，让它按「一对一条、英文整句、中文译法、防混淆」出一关。它会先帮你排掉歧义，再按从短到长排好；拿回来的 JSON 数组整段贴进某一关的 <code>pairs</code> 就能玩。</p>
+  <div style="background:#fff8dd;border:1px solid #ecd9a0;border-radius:10px;padding:16px 18px;font-size:13.5px;line-height:1.9;color:#3a2c16;white-space:pre-wrap;">你是英语老师兼题库编辑。请为【中英配对消消】小游戏写一关 8 对卡片，主题是【餐厅点单】。
+只输出一段严格合法的 JSON 数组，不要 markdown 代码块，不要解释文字。
+
+每一对的结构：
+["English sentence", "对应的中文意思"]
+
+要求：
+1. 一共 8 对。英文是日常口语里真会说的整句（不是单词），不超过 32 个字符；中文是自然译法，不超过 14 个汉字。
+2. 英文用一般现在时或常见请求句式，可以带问号或句号；中文收尾用全角问号或句号。
+3. 8 对之间不能互相混淆：不能出现两对换着配也说得通的情况（比如「要等多久」和「几点退房」不要放进同一关）。
+4. 同一个开头句式最多出现 2 次（比如 Could I ... 不要超过 2 对）。
+5. 按难度排：前 2 对最短最直白，后 2 对可以长一点、绕一点。
+6. 生成后自查：每句英文是否只对应一个中文；有没有哪对的中文和另一句英文也搭得上？有就换掉。
+
+输出示例（主题【出行问路】）：
+[["How do I get to the station?", "去车站怎么走？"], ["Is this seat taken?", "这个座位有人吗？"]]</div>
+  <div style="font-size:13px;color:#5c6b7a;margin-top:10px;">生成结果是一段二维数组，每项 <code>[英文, 中文]</code>；整段贴进 <code>LEVELS</code> 里那一关的 <code>pairs</code>。记得顺手检查：8 对里有没有两句英文开头一模一样、两个中文换着配也通顺——有就手动改掉。</div>
+  <img src="images/13/05_提示词.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+  <!-- CODE-BEGIN: 01-deck -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function buildDeck(li){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const en = [], zh = [];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>LEVELS[li].pairs.forEach((p, i) =&gt; {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>en.push({ pair: i, side: "en", text: p[0] });</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>zh.push({ pair: i, side: "zh", text: p[1] });</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>});</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return { en: shuffle(en), zh: shuffle(zh) };</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span></span><span leaf=""><br/></span><span leaf="">function shuffle(list){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const a = list.slice();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>for (let i = a.length - 1; i &gt; 0; i--){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const j = Math.floor(Math.random() * (i + 1));</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>[a[i], a[j]] = [a[j], a[i]];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return a;</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/13-pair-match/index.html</div>
+<!-- CODE-END: 01-deck -->
+  <div style="font-size:13px;color:#5c6b7a;margin-top:14px;">✓ 验收：把第一关的 <code>pairs</code> 删剩 3 对再刷新：左右两栏各只剩 3 张、顶部变成 <code>0 / 3</code>、进度条 0%；补齐 8 对又回到 <code>0 / 8</code>——张数、配对总数全从 <code>pairs.length</code> 推出来，没有一处写死 8。</div>
+</div>
+
+<!-- STEP 02 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#0f766e;line-height:1;">02</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5c6b7a;">STEP 02 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#16202b;margin-top:3px;line-height:1.4;">各自洗牌：Fisher–Yates 只洗副本，不碰原题库</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d8e0e7;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#16202b;"><code>shuffle(list)</code> 用经典的 Fisher–Yates：从最后一张往前，每次在当前范围里随机挑一张和它交换，走一遍就是均匀的随机排列。两个细节都藏在上一条代码块的后半段：<code>const a = list.slice()</code> 先拷一份再洗——直接洗原数组的话，<code>LEVELS</code> 里英文的顺序会被改掉，「再来一局」的分布就不对了；左右两摞<strong>各调一次</strong> <code>shuffle</code>，不能拿同一个洗好的顺序两边共用——那样同编号的英文和中文会永远在同一行，等于送答案。</p>
+  <p style="font-size:15px;margin:0 0 14px;color:#16202b;">还有一个容易漏的点：<code>buildDeck</code> 每次返回的都是新数组，所以「重开本关」只要再调一次就重新洗牌；不用去改 <code>LEVELS</code>，也不用担心上一局把题序弄乱。</p>
+  <div style="border-left:4px solid #f2cf4a;background:#fff8dd;padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.8;"><strong>照着做：</strong>① 任何「打乱」都先 <code>slice()</code> 再动；② 需要两列各自随机，就洗两次，别偷懒洗一次对折；③ 洗牌只依赖 <code>Math.random()</code>，别在洗牌函数里读写 DOM 或存库。</div>
+  <div style="font-size:13px;color:#5c6b7a;">✓ 验收：连续点「重开本关」五次：每次左右两栏的顺序都在变，而且英文列和中文列的顺序互不相同；某一对英文和中文连续两次落在同一行（同序号位置）的概率很低——如果每次都同行，说明两栏用了同一个顺序。</div>
+</div>
+
+<!-- STEP 03 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#0f766e;line-height:1;">03</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5c6b7a;">STEP 03 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#16202b;margin-top:3px;line-height:1.4;">点选规则：同栏换选、同张取消、跨栏才判定</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d8e0e7;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#16202b;">整页只有 <code>pick(btn)</code> 一个点击入口，按顺序挡四件事：<strong>锁定中、或这张已经配对消掉</strong>，直接返回；还没开始计时，就 <code>startTimer()</code>；点的是<strong>同一张</strong>，取消选中；点的是<strong>同栏另一张</strong>，换选。四件都过了，说明手里已经有一张、这次点的在另一栏——才把两张交给 <code>judge(a, b)</code>。</p>
+  <p style="font-size:15px;margin:0 0 14px;color:#16202b;">注意交出去之前，<code>sel</code> 已经清空、旧卡的黄边已经摘掉：判定期间不能留一张「看起来还选着」的牌，否则配错的红卡退色后，那张旧牌还亮着，玩家会以为还能接着点。同栏怎么点都不算失误、也不触发判定——人常常先点错一栏再改主意，<strong>把「挑」和「对」分开，手滑不算错</strong>。</p>
+  <!-- CODE-BEGIN: 02-pick -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function pick(btn){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (locked || btn.classList.contains("done")) return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!startedAt) startTimer();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (sel === btn){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>sel.classList.remove("sel");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>sel = null;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (sel &amp;&amp; sel.dataset.side === btn.dataset.side){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>sel.classList.remove("sel");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>sel = btn;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>btn.classList.add("sel");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!sel){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>sel = btn;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>btn.classList.add("sel");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const a = sel, b = btn;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>sel = null;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>a.classList.remove("sel");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>judge(a, b);</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/13-pair-match/index.html</div>
+<!-- CODE-END: 02-pick -->
+  <div style="border-left:4px solid #f2cf4a;background:#fff8dd;padding:12px 14px;margin:16px 0;font-size:14px;line-height:1.8;"><strong>照着做：</strong>① 选中只有 <code>sel</code> 一个变量，别去查「哪张卡有 <code>sel</code> 类」反推状态；② 判断顺序从「最该直接忽略的」排到「真正干活的」；③ 每个分支要么 <code>return</code> 要么走到 <code>judge</code>，别让两张卡既被换选又被判定。</div>
+  <div style="font-size:13px;color:#5c6b7a;">✓ 验收：点一张英文（黄边出现）→ 点同栏另一张：黄边跟着走、旧的灭；再点同一张：黄边消失；这一通操作之后失误还是 <code>0</code>、已配对还是 <code>0 / 8</code>、没有「已配对」的绿卡。再点两张跨栏但不同对的：立刻红脸、失误 <code>1</code>。</div>
+</div>
+
+<!-- STEP 04 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#0f766e;line-height:1;">04</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5c6b7a;">STEP 04 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#16202b;margin-top:3px;line-height:1.4;">判定与锁定：配对成功消掉，配错红一下再复位</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d8e0e7;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#16202b;"><code>judge(a, b)</code> 一进来先把 <code>locked = true</code>：这之后谁再点，<code>pick()</code> 第一行就把他挡回去。编号相同 → 两张都加 <code>done</code>（绿底、划线、右侧 ✓），<code>matched++</code>，立刻解锁、刷 HUD；如果 <code>matched === total</code> 就 <code>finishRound()</code> 结算。编号不同 → <code>miss++</code>，两张加 <code>bad</code>（红底、抖 0.3 秒），等 650 毫秒后把 <code>bad</code> 摘掉、再 <code>locked = false</code>。</p>
+  <p style="font-size:15px;margin:0 0 14px;color:#16202b;">为什么要锁这一段：玩家手快，点错之后马上又去点别的牌——不锁的话，第三张会在「红牌退色」的 0.65 秒里被选上，等红卡复位时，<code>sel</code> 里已经换了一张，判定和选中对不上，后面就全乱了。另一种做法是「配对成功也不删 DOM」：加一个 <code>done</code> 类留在原位、划线变绿，两栏不会一路往上缩，玩家刚记住的位置不会跑掉。</p>
+  <!-- CODE-BEGIN: 03-judge -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function judge(a, b){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>locked = true;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (a.dataset.pair === b.dataset.pair){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>[a, b].forEach(c =&gt; {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>c.classList.add("done");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>c.querySelector(".mark").textContent = "✓";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>});</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>matched++;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>locked = false;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>paintHud();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (matched === total) finishRound();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>miss++;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>[a, b].forEach(c =&gt; c.classList.add("bad"));</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>paintHud();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>setTimeout(() =&gt; {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>[a, b].forEach(c =&gt; c.classList.remove("bad"));</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>locked = false;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}, 650);</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/13-pair-match/index.html</div>
+<!-- CODE-END: 03-judge -->
+  <img src="images/13/04_关键代码.png" style="width:100%;display:block;border-radius:8px;margin:22px 0 0;"/>
+  <div style="border-left:4px solid #f2cf4a;background:#fff8dd;padding:12px 14px;margin:16px 0;font-size:14px;line-height:1.8;"><strong>照着做：</strong>① 任何「判定 → 动画 → 复位」都要有锁，锁在进判定时上、在复位时下；② 配对成功时立刻解锁（每次点击最多消一对），配错才需要等动画；③ 配过的卡靠类名 + 已配对计数管住，不要从 DOM 里删。</div>
+  <div style="font-size:13px;color:#5c6b7a;">✓ 验收：英文第 1 对配中文第 3 对：两张一起变红、失误变 <code>1</code>；紧接着在 0.65 秒内点另一张英文——它不会出现黄边（被锁住）；红卡退色后所有卡回到未选态，再点一张英文黄边正常出现。配对成功：两张绿底划线打 ✓、顶部 <code>1 / 8</code>、进度条 <code>13%</code>；已消掉的卡再点没反应。</div>
+</div>
+
+<!-- STEP 05 -->
+<div style="margin:32px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#0f766e;line-height:1;">05</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#5c6b7a;">STEP 05 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#16202b;margin-top:3px;line-height:1.4;">计时与最佳：首次点击起表，清台后先比失误再比用时</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d8e0e7;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#16202b;">计时只在第一次点击时启动：<code>startedAt = Date.now()</code>，然后一个 100 毫秒的 <code>setInterval</code> 只负责<strong>显示</strong>——每次把「现在 − 起点」交给 <code>fmtTime()</code>，一分钟以内显示 <code>23.4s</code>，超过一分钟显示 <code>1:05.2</code>。真算成绩时不看定时器，清台那一刻直接 <code>Date.now() - startedAt</code>，保留一位小数，再 <code>clearInterval</code>。这样切到别的标签页再回来，时间差是算出来的，不会被浏览器节流带慢。</p>
+  <p style="font-size:15px;margin:0 0 14px;color:#16202b;">最佳成绩存在 <code>ogol13.best</code>，按关卡号存一份 <code>{ sec, miss }</code>。读的时候一律当脏数据：不是普通对象、<code>sec</code> 不是 0–3600 之间的数、<code>miss</code> 不是非负整数，这条就丢掉；<code>JSON.parse</code> 和 <code>setItem</code> 都包 <code>try/catch</code>——存不了只影响「记最佳」，这一局的结算照常出来（结算读不到最佳就兜底用这一局的数）。刷新纪录的规则就一行：<code>!prev || miss &lt; prev.miss || (miss === prev.miss &amp;&amp; sec &lt; prev.sec)</code>，先比失误、再比用时。</p>
+  <!-- CODE-BEGIN: 04-best -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">const BEST_KEY = "ogol13.best";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span></span><span leaf=""><br/></span><span leaf="">function loadBest(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const raw = JSON.parse(localStorage.getItem(BEST_KEY) || "{}");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const out = {};</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>LEVELS.forEach((lv, i) =&gt; {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const b = raw[i];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!b || typeof b !== "object") return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!Number.isFinite(b.sec) || b.sec &lt;= 0 || b.sec &gt; 3600) return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!Number.isInteger(b.miss) || b.miss &lt; 0) return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>out[i] = { sec: b.sec, miss: b.miss };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>});</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return out;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) { return {}; }</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span></span><span leaf=""><br/></span><span leaf="">function saveBest(i, sec, errs){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const all = loadBest();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>all[i] = { sec: sec, miss: errs };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>localStorage.setItem(BEST_KEY, JSON.stringify(all));</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return true;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) { return false; }</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/13-pair-match/index.html</div>
+<!-- CODE-END: 04-best -->
+  <div style="border-left:4px solid #f2cf4a;background:#fff8dd;padding:12px 14px;margin:16px 0;font-size:14px;line-height:1.8;"><strong>照着做：</strong>① 「存」和「读」成对写：能写进去什么格式，读回来就校验什么格式；② <code>saveBest</code> 里先 <code>loadBest()</code> 合并再写，别把其它关卡的最佳覆盖掉；③ 结算函数里存完最佳，记得再调一次 <code>paintHud()</code>——这一课的测试第一版就漏了它：结算卡写着新纪录，顶部还挂「还没通关」。</div>
+  <div style="font-size:13px;color:#5c6b7a;">✓ 验收：首次清台：结算写「首次通关，已记入本关最佳」，<code>ogol13.best</code> 为 <code>{"0":{"sec":…,"miss":1}}</code>，顶部「本关最佳」同步变成 <code>1 失误 · …s</code>；点「重开本关」：计数、计时、卡片全部复位，最佳不动；零失误清台：「新纪录」+ 旧纪录，<code>miss</code> 变 <code>0</code>；先错一次再清台：「没有超过最佳」，存储不变。把 <code>ogol13.best</code> 改成 <code>[1,2,3]</code> 或 <code>{oops</code> 再刷新：最佳回到「还没通关」，页面照常。</div>
+</div>
+
+<!-- 做法参考：引用这个 -->
+<div style="margin:32px 20px 0;background:#e2eaef;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#0f766e;">做法参考 · 本期代码框怎么排的</div>
+  <p style="font-size:14.5px;margin:10px 0 0;color:#16202b;line-height:1.9;">上面四个代码区用的是 <strong>mdnice 编辑器的代码块结构</strong>：<code>&lt;pre data-tool="mdnice编辑器"&gt;</code> 加 <code>&lt;code&gt;</code>，左上角有一排红黄绿圆点（背景 SVG），One Dark 配色（<code>#282c34</code> 底、<code>#abb2bf</code> 字），换行用 <code>&lt;br/&gt;</code>，行首缩进用 <code>token entity</code>。这段 HTML 直接粘到公众号编辑器里能保持代码样式；四段共 88 行，逐字抽自 <code>games/13-pair-match/index.html</code>，不是手抄的。</p>
+</div>
+
+<!-- 动手任务 -->
+<div style="margin:32px 20px 0;background:#e2eaef;border-radius:10px;padding:18px 20px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#0f766e;">动手任务 · 改一处就能提 PR</div>
+  <p style="font-size:15px;margin:10px 0 0;color:#16202b;line-height:1.9;">最小可合并的改动只有两步：<strong>把 <code>LEVELS</code> 里某一关的 <code>pairs</code> 换掉两对（或照着格式加一关新场景）</strong>，打开页面确认：新题能配、8 对清台计数正确、重开能重新洗牌、最佳照常写进 <code>ogol13.best</code>。只改数据不改引擎，洗牌、点选、判定、最佳一行都不用动。不知道改什么，就从 <code>docs/GOOD-FIRST-ISSUES.md</code> 的「第 13 期」挑一个。</p>
+  <img src="images/13/06_提交PR.png" style="width:100%;display:block;border-radius:8px;margin:20px 0 0;"/>
+</div>
+
+<!-- 常见坑 -->
+<div style="margin:32px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#0f766e;">常见坑 · 来自真实测试</div>
+  <table style="width:100%;border-collapse:collapse;margin-top:12px;font-size:14px;">
+    <tr style="border-bottom:1px solid #d8e0e7;"><td style="padding:11px 0;width:44%;font-weight:700;color:#16202b;vertical-align:top;">「选了哪张」记在 DOM 上</td><td style="padding:11px 0;color:#16202b;">换选、取消、判定后清空全靠删 class，漏一处就两张同时亮。只用一个 <code>sel</code> 变量，界面跟着它画。</td></tr>
+    <tr style="border-bottom:1px solid #d8e0e7;"><td style="padding:11px 0;font-weight:700;color:#16202b;vertical-align:top;">直接洗原数组</td><td style="padding:11px 0;color:#16202b;">题库顺序被改掉，「再来一局」的分布不再均匀。先 <code>slice()</code> 拷一份再洗。</td></tr>
+    <tr style="border-bottom:1px solid #d8e0e7;"><td style="padding:11px 0;font-weight:700;color:#16202b;vertical-align:top;">两栏共用一个洗牌结果</td><td style="padding:11px 0;color:#16202b;">同编号的英文和中文永远同一行，等于送答案。左右各洗一次。</td></tr>
+    <tr style="border-bottom:1px solid #d8e0e7;"><td style="padding:11px 0;font-weight:700;color:#16202b;vertical-align:top;">判定不加锁</td><td style="padding:11px 0;color:#16202b;">手快第三张会在红卡退色前被选上，旧牌还亮着。进判定 <code>locked = true</code>，650 毫秒后再放开。</td></tr>
+    <tr style="border-bottom:1px solid #d8e0e7;"><td style="padding:11px 0;font-weight:700;color:#16202b;vertical-align:top;">配对后把卡片删掉</td><td style="padding:11px 0;color:#16202b;">两栏一路往上缩，刚记住的位置全变。加 <code>done</code> 类留在原位划线。</td></tr>
+    <tr style="border-bottom:1px solid #d8e0e7;"><td style="padding:11px 0;font-weight:700;color:#16202b;vertical-align:top;">同栏点两张也算失误</td><td style="padding:11px 0;color:#16202b;">先点错一栏再改主意也要罚分，玩家不敢试。跨栏两张才判定。</td></tr>
+    <tr style="border-bottom:1px solid #d8e0e7;"><td style="padding:11px 0;font-weight:700;color:#16202b;vertical-align:top;">用 setInterval 数用时</td><td style="padding:11px 0;color:#16202b;">切后台被节流，计时越走越慢。用 <code>Date.now()</code> 相减，定时器只管显示。</td></tr>
+    <tr style="border-bottom:1px solid #d8e0e7;"><td style="padding:11px 0;font-weight:700;color:#16202b;vertical-align:top;">结算完不刷新 HUD</td><td style="padding:11px 0;color:#16202b;">结算卡写着新纪录，顶部还挂「还没通关」。<code>finishRound()</code> 存完最佳要再调一次 <code>paintHud()</code>。</td></tr>
+    <tr><td style="padding:11px 0;font-weight:700;color:#16202b;vertical-align:top;">存不了就直接读最佳</td><td style="padding:11px 0;color:#16202b;">隐私模式下 <code>setItem</code> 抛异常，读回来是空，结算读 <code>best.sec</code> 就白屏。存完兜底用这一局的 <code>{sec, miss}</code>。</td></tr>
+  </table>
+</div>
+
+<!-- 本期 good first issue -->
+<div style="margin:28px 20px 0;font-size:14px;line-height:1.9;color:#16202b;">
+  想上手但不知道改啥：<strong>12 个第 13 期 good first issue</strong> 已经铺好（<code>docs/GOOD-FIRST-ISSUES.md</code> 的「第 13 期」区），分题库、体验、提示词三类，前 6 条只改 <code>LEVELS</code> 里的 <code>pairs</code>。挑一个认领，不用在评论区占坑，直接提 PR 就行；报 bug、提想法也有现成模板。被合并的题目和改动会写进下一期，并署上你的 GitHub ID。
+</div>
+
+<!-- 下期预告 -->
+<div style="margin:28px 20px 0;border-top:1px solid #d8e0e7;padding-top:18px;font-size:15px;line-height:1.9;color:#16202b;">
+  <strong>下一课：</strong>14 · 句子排队：把打乱的 6 句对话排回顺序，靠衔接词找上下句，看看逻辑顺不顺——这一课练认得出，下一课练接得上；仍然零 API、单文件。想优先看哪块，去仓库的 Idea Issue 说一声。
+</div>
+
+<!-- 引导三件套 -->
+<div style="margin:30px 20px 0;background:#141c26;border-radius:12px;padding:20px 22px;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#f2cf4a;margin-bottom:12px;">一起把这个系列做下去</div>
+  <div style="font-size:14.5px;line-height:2;color:#eef3f8;">
+    ① 这篇如果省了你一点时间，<strong>点赞 / 在看</strong>，让我知道这类教程值得继续做。<br/>
+    ② <strong>关注本号</strong>，第 14 课讲「句子排队」与衔接词，不追更也不会错过。<br/>
+    ③ 更想看你做的：<strong>给配对消消加一关你自己的场景，提交到 GitHub</strong> —— github.com/liamlingo/one-game-one-lesson，改一行 <code>pairs</code> 就能提 PR（见 <code>CONTRIBUTING.md</code>）；不知道改啥就从 <code>docs/GOOD-FIRST-ISSUES.md</code> 挑一个，报 bug 也有模板。
+  </div>
+  <div style="font-size:12px;color:#93a6b5;margin-top:14px;line-height:1.8;">源码、教程、提示词全部直接公开，不需要关注、回复关键词或转发截图。</div>
+</div>
+
+<!-- 好物推荐（广告） -->
+<div style="margin:26px 20px 0;padding:18px 18px 16px;border-radius:10px;background:#eff7f5;border-top:3px solid #0f766e;">
+  <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#0b3b36;margin-bottom:10px;">广告 · 好物推荐</div>
+  <div style="font-size:15px;font-weight:800;line-height:1.6;color:#1a2a33;margin-bottom:10px;">在配对消消里把 8 对英文和中文点对消掉，手边备一本口语口袋书把整句先过一遍</div>
+  <div style="font-size:14px;line-height:1.75;color:#3d525e;"><strong style="color:#0b3b36;">英语口语高频场景口袋书</strong> — 这一课把 24 对高频短句拆成左右两栏反复配对，手边放一本高频场景口袋书，把问路、点单、办公的整句读顺了再来配，记得更牢；按需自取。</div>
+  <div style="margin-top:14px;padding:14px;border:1px dashed #0f766e;border-radius:8px;text-align:center;font-size:13px;color:#0b3b36;">
+    【此处插入微信小店商品卡：英语口语高频场景口袋书】
+  </div>
+  <div style="font-size:11px;color:#8a9aa4;margin-top:10px;line-height:1.6;">按需自取，不构成购买建议；请确认橱窗商品与描述一致，商品信息以橱窗页面为准。</div>
+</div>
+
+<!-- 免责 -->
+<div style="margin:24px 20px 40px;font-size:12px;color:#5c6b7a;line-height:1.8;">
+  本文含广告标识的推荐区块，按需自取，不构成购买建议。代码与内容均以 MIT 许可证公开，可带走、可修改、可商用。
+</div>
+
+</body></html>
