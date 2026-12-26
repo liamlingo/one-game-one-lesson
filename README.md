@@ -125,6 +125,18 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 练习小结题提示词 | `prompts/08-生成练习小结题.md` |
 | 公众号文章 | `articles/08-公众号文章.html` |
 
+## 第九期：Level Workshop · 关卡工坊
+
+不会手写 JSON，也能给这系列加一关：在页面上填一关（1–6 题，建议 4 题），顶部实时显示「校验通过 N / N」，哪题哪格不合格用红字指出来，全部通过才能试玩和导出。贴进 AI 草稿会先剥围栏、找花括号、坏 JSON 不炸页面；导出的 JSON 直接放进 `levels/` 就能提 PR。仍然零 API、单文件，草稿只存本机 `localStorage`。
+
+| 内容 | 位置 |
+|---|---|
+| 游戏本体（单文件） | `games/09-level-workshop/index.html` |
+| 示例关卡（PR 主要改这里） | `games/09-level-workshop/levels/*.json` |
+| 图文教程 | `docs/09-教程.md` |
+| 关卡草稿提示词 | `prompts/09-生成关卡草稿.md` |
+| 公众号文章 | `articles/09-公众号文章.html` |
+
 ## 目录结构
 
 ```
@@ -141,11 +153,14 @@ one-game-one-lesson/
 │   ├── 05-dialogue-quiz/     # 第 05 期：情景问答
 │   ├── 06-timed-challenge/   # 第 06 期：计时闯关
 │   ├── 07-wrong-book/        # 第 07 期：错题本与只练错题
-│   └── 08-practice-summary/  # 第 08 期：练习小结与本周打卡
-│       ├── index.html        # 双击即玩
-│       └── levels/           # 关卡 JSON + index.json 清单
+│   ├── 08-practice-summary/  # 第 08 期：练习小结与本周打卡
+│   │   ├── index.html        # 双击即玩
+│   │   └── levels/           # 关卡 JSON + index.json 清单
+│   └── 09-level-workshop/    # 第 09 期：关卡工坊（填表校验导出 JSON）
+│       ├── index.html        # 双击即用
+│       └── levels/           # 示例关卡 + index.json 清单
 ├── docs/
-│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md
+│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md
 │   ├── SYNC.md              # 四件套同步契约与发布清单
 │   └── GOOD-FIRST-ISSUES.md
 ├── prompts/                 # 读者整段复制的提示词原文（各期一份）
@@ -156,7 +171,7 @@ one-game-one-lesson/
 
 ## 怎么参与
 
-1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（八期格式不同，见 CONTRIBUTING）。
+1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（九期格式不同，见 CONTRIBUTING）。
 2. **报 bug / 提想法**：用 Issue 模板，[选一个 `good first issue`](docs/GOOD-FIRST-ISSUES.md) 也行。
 3. 被合并的关卡会写进下一期文章，并署上你的 GitHub ID。
 

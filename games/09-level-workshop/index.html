@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Level Workshop · 关卡工坊</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px 16px 60px;background:#f3f7f1;color:#10241d;
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.7}
+  .wrap{max-width:760px;margin:0 auto}
+  .kicker{font-size:11px;font-weight:800;letter-spacing:3px;color:#1f6b52}
+  h1{font-size:30px;font-weight:900;margin:8px 0 4px;letter-spacing:-.5px}
+  .sub{font-size:14px;color:#5d6f66;margin-bottom:20px;line-height:1.7}
+  .topbar{background:#0f2a22;border-radius:12px;padding:14px 18px;color:#f3f7f1;margin-bottom:16px;
+          display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .topbar .stat{font-size:12px;line-height:1.45}
+  .topbar .stat b{display:block;font-size:20px;color:#f2b544;line-height:1.3}
+  .topbar .stat b.cy{color:#7fd1c0;font-size:15px;line-height:1.7}
+  .topbar .stat small{font-size:10.5px;color:#9db5aa}
+  .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:0;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;
+       background:#e8f0ea;color:#10241d;transition:.12s}
+  .btn.pri{background:#f2b544;color:#10241d}
+  .btn.pri:hover:not(:disabled){background:#ffc95e}
+  .btn.sm{background:#2f5a48;color:#dff0e7}
+  .btn.sm:hover{background:#3d7360}
+  .btn:disabled{background:#40594f;color:#8fa69b;cursor:not-allowed;opacity:.75}
+  .btn.add{background:#fff;border:1px dashed #1f6b52;color:#1f6b52;margin:0 0 14px}
+  .btn.add:hover{background:#e9f4ee}
+  .card{background:#fffdf8;border:1px solid #d8e4dc;border-radius:14px;padding:18px 18px 16px;margin-bottom:14px}
+  .c2{color:#1f6b52;letter-spacing:2px;font-weight:800;font-size:11px;margin-bottom:10px}
+  .grid3{display:grid;grid-template-columns:1fr 1.4fr 1.6fr;gap:10px}
+  .grid2{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
+  .fld{display:block;font-size:12px;font-weight:700;color:#3d5a4e}
+  .fld .cnt{float:right;font-weight:600;color:#7d9388;font-size:11px}
+  .fld .cnt.over{color:#c0392b}
+  input[type=text],.fld input,textarea{width:100%;border:1.5px solid #cfdfd5;border-radius:8px;padding:9px 11px;
+       font-size:14px;font-family:inherit;color:#10241d;background:#fff;margin-top:4px;outline:none}
+  input:focus,textarea:focus{border-color:#1f6b52;box-shadow:0 0 0 3px rgba(31,107,82,.12)}
+  textarea{min-height:110px;resize:vertical;line-height:1.6;font-family:Consolas,Menlo,monospace;font-size:12.5px}
+  .qcard{background:#fffdf8;border:1px solid #d8e4dc;border-radius:14px;padding:16px 18px 14px;margin-bottom:14px}
+  .qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .qno{font-size:11px;font-weight:800;letter-spacing:2px;color:#1f6b52}
+  .qerr{font-size:12px;font-weight:700}
+  .qerr.good,.msg.good{color:#1a7a50}
+  .qerr.bad,.msg.bad{color:#c0392b}
+  .msg{font-size:13px;line-height:1.7;margin-top:10px}
+  .opts{margin:10px 0 4px}
+  .optrow{display:flex;align-items:center;gap:8px;border:1.5px solid #dfeadf;border-radius:9px;padding:5px 8px;margin:6px 0;background:#fff}
+  .optrow input[data-f=opt]{margin:0;border:0;box-shadow:none;padding:6px 4px;background:transparent}
+  .optrow.ok{border-color:#1f6b52;background:#e7f5ec}
+  .pick{display:flex;align-items:center;gap:4px;cursor:pointer;flex:0 0 auto;padding:4px 6px;border-radius:6px}
+  .pick input{width:16px;height:16px;accent-color:#1f6b52;cursor:pointer;margin:0}
+  .pick .lt{font-size:12px;font-weight:800;color:#1f6b52;width:12px}
+  .okmark{display:none;font-size:11px;font-weight:800;color:#1f6b52;white-space:nowrap;flex:0 0 auto}
+  .optrow.ok .okmark{display:inline}
+  .del{background:none;border:0;color:#a06a6a;font-size:12px;font-weight:700;cursor:pointer;padding:4px 2px;font-family:inherit;text-decoration:underline}
+  .del:hover{color:#c0392b}
+  .hide{display:none}
+  /* 试玩视图 */
+  .hud{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;
+       background:#0f2a22;border-radius:10px;padding:12px 16px;color:#f3f7f1;margin-bottom:14px}
+  .hud .item{font-size:12px;line-height:1.5}
+  .hud .item b{display:block;font-size:19px;color:#f2b544;line-height:1.3}
+  .hud .item b.cy{color:#7fd1c0}
+  .hud .item small{font-size:10.5px;color:#9db5aa}
+  .ptag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:1px;color:#1f6b52;background:#e7f5ec;border-radius:999px;padding:2px 10px;margin-bottom:8px}
+  .ptag:empty{display:none}
+  .prompt{font-size:18px;font-weight:800;line-height:1.6;margin:0 0 14px}
+  .popt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #cfdfd5;border-radius:10px;padding:11px 14px;
+        margin:8px 0;font-size:14.5px;font-family:inherit;color:#10241d;cursor:pointer;transition:.12s;line-height:1.6}
+  .popt:hover:not(:disabled){border-color:#1f6b52;background:#f1f9f4}
+  .popt:disabled{cursor:default}
+  .popt.wrong{background:#fdeceb;border-color:#c0392b;color:#96261a}
+  .popt.right{background:#e7f5ec;border-color:#1f6b52;color:#14513c;font-weight:700}
+  .pfb{border-radius:10px;padding:12px 14px;margin:12px 0;font-size:14px;line-height:1.8}
+  .pfb.good{background:#e7f5ec;color:#14513c}
+  .pfb.bad{background:#fdeceb;color:#96261a}
+  .pfoot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
+  .foot{font-size:12px;color:#7d9388;margin-top:16px;line-height:1.8}
+  @media(max-width:560px){.grid3,.grid2{grid-template-columns:1fr}.acts{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">ONE GAME ONE LESSON · 第 09 课</div>
+  <h1>Level Workshop</h1>
+  <div class="sub">不会手写 JSON，也能给这个系列加一关：在页面上填 4 道题，实时校验、当场试玩、一键复制或下载 <code>levels/</code> 文件。零 API、单文件、可带走。</div>
+
+  <div class="topbar">
+    <div class="stat">校验通过<b id="checkCount">0 / 0</b><small>全部通过才能导出</small></div>
+    <div class="stat">草稿<b class="cy" id="draftNote">本机自动存</b><small>localStorage · ogol09.draft</small></div>
+    <div class="acts">
+      <button class="btn pri" id="btnPlay" disabled>▶ 试玩这关</button>
+      <button class="btn sm" id="btnCopy" disabled>复制 JSON</button>
+      <button class="btn sm" id="btnDownload" disabled>下载 .json</button>
+      <button class="btn sm" id="btnReset">清空重来</button>
+    </div>
+  </div>
+
+  <div id="editView">
+    <div class="card">
+      <div class="c2">01 · 关卡信息</div>
+      <div class="grid3">
+        <label class="fld"><span>id（两位数字）<i class="cnt" data-max="2"></i></span><input id="fId" type="text" placeholder="04"/></label>
+        <label class="fld"><span>title 关卡名<i class="cnt" data-max="10"></i></span><input id="fTitle" type="text" placeholder="咖啡店改单"/></label>
+        <label class="fld"><span>scene 一句场景<i class="cnt" data-max="18"></i></span><input id="fScene" type="text" placeholder="点单后改杯型和座位"/></label>
+      </div>
+      <div class="msg" id="metaErr"></div>
+    </div>
+
+    <div id="items"></div>
+    <button class="btn add" id="btnAdd">＋ 再加一题</button>
+
+    <div class="card">
+      <div class="c2">02 · 从 JSON 导入（AI 草稿 / 旧关卡）</div>
+      <div style="font-size:13px;color:#5d6f66;margin-bottom:8px;">把 AI 生成的关卡 JSON 整段贴进来（带 <code>```json</code> 围栏也能认）：先检查结构，再载入编辑器。</div>
+      <textarea id="importText" placeholder='{ "id": "04", "title": "咖啡店改单", "scene": "点单后改杯型和座位", "items": [ ... ] }'></textarea>
+      <div class="pfoot" style="margin-top:10px;">
+        <button class="btn pri" id="btnImport">检查并载入</button>
+        <span class="msg" id="importMsg"></span>
+      </div>
+    </div>
+
+    <div class="foot" id="footNote">草稿只存在这台浏览器里（<code>ogol09.draft</code>），换设备不同步；导出的 JSON 文件才是要提交的东西。</div>
+  </div>
+
+  <div id="playView" class="hide">
+    <div class="card">
+      <div class="hud">
+        <div class="item">进度<b id="pStep">1 / 4</b><small>试玩模式</small></div>
+        <div class="item">答对<b class="cy" id="pRight">0</b><small>不计入任何记录</small></div>
+        <div class="item">当前关卡<b id="pLevel">--</b><small>不改草稿</small></div>
+      </div>
+      <div class="ptag" id="pTag"></div>
+      <div class="prompt" id="pPrompt"></div>
+      <div id="pOpts"></div>
+      <div id="pFb" class="pfb" style="display:none"></div>
+      <div class="pfoot">
+        <button class="btn pri hide" id="pNext">下一题 →</button>
+        <button class="btn sm" id="pBack">← 回到编辑</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== ① 一份纯对象 model：页面上所有输入都只是它的副本 ===== */
+function blankItem(){
+  return { prompt: "", options: ["", "", "", ""], answer: -1, tag: "", note: "" };
+}
+function blankModel(){
+  return { id: "", title: "", scene: "", items: [blankItem(), blankItem(), blankItem(), blankItem()] };
+}
+const SAMPLE = {
+  id: "04",
+  title: "咖啡店改单",
+  scene: "点单后改杯型和座位",
+  items: [
+    {
+      prompt: "想改口说：刚才那杯换成小杯",
+      options: [
+        "Actually, can I make that a small?",
+        "Actually, I change it to small size.",
+        "Sorry, I will make it small now.",
+        "Can you make small for me?"
+      ],
+      answer: 0,
+      tag: "改单",
+      note: "Actually 开头那句最自然；will make it small 像下命令。"
+    },
+    {
+      prompt: "想确认能不能坐靠窗那张桌子",
+      options: [
+        "Is it possible sit by the window?",
+        "Can I sit at the table by the window?",
+        "May I sitting near the window table?",
+        "I want sit window table, ok?"
+      ],
+      answer: 1,
+      tag: "座位",
+      note: "问能不能坐用 Can I sit at the table…；possible 后面要加 to。"
+    }
+  ]
+};
+let model = null;
+let play = { i: 0, right: 0, locked: false };
+
+const $ = id => document.getElementById(id);
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* ===== ② 校验：规则拆成一组布尔，错误能指到「第几题、哪个字段」 ===== */
+const META_RULES = [
+  m => /^\d{2}$/.test(m.id),
+  m => m.title.trim().length >= 1 && m.title.length <= 10,
+  m => m.scene.trim().length >= 1 && m.scene.length <= 18,
+  m => m.items.length >= 1 && m.items.length <= 6
+];
+const META_MSGS = [
+  "id 要两位数字，如 04",
+  "title 要 1–10 字",
+  "scene 要 1–18 字",
+  "题数要 1–6 题"
+];
+function itemChecks(it){
+  const opts = it.options.map(o => o.trim());
+  const filled = opts.every(o => o.length >= 1);
+  return [
+    it.prompt.trim().length >= 1 && it.prompt.length <= 40,
+    filled && opts.every(o => o.length <= 60),
+    !filled || new Set(opts.map(o => o.toLowerCase())).size === 4,
+    Number.isInteger(it.answer) && it.answer >= 0 && it.answer <= 3 && !!opts[it.answer],
+    it.tag.trim().length >= 1 && it.tag.length <= 4,
+    it.note.trim().length >= 1 && it.note.length <= 50
+  ];
+}
+const ITEM_MSGS = [
+  "prompt 要 1–40 字",
+  "4 个选项都要填，单个 ≤60 字符",
+  "4 个选项不能重复",
+  "要选一个正确答案",
+  "tag 要 1–4 字",
+  "note 要 1–50 字"
+];
+function validate(m){
+  const errs = [];
+  META_RULES.forEach((ok, k) => { if (!ok(m)) errs.push({ at: 0, msg: META_MSGS[k] }); });
+  m.items.forEach((it, i) => {
+    itemChecks(it).forEach((ok, k) => { if (!ok) errs.push({ at: i + 1, msg: ITEM_MSGS[k] }); });
+  });
+  return errs;
+}
+function tally(m){
+  let total = META_RULES.length;
+  let passed = META_RULES.filter(f => f(m)).length;
+  m.items.forEach(it => {
+    const c = itemChecks(it);
+    total += c.length;
+    passed += c.filter(Boolean).length;
+  });
+  return { total, passed };
+}
+
+/* ===== ③ 校验结果驱动界面：按钮能不能点，全看 validate() 是否为空 ===== */
+function syncCounts(){
+  document.querySelectorAll(".cnt").forEach(c => {
+    const inp = c.closest("label").querySelector("input,textarea");
+    const max = Number(c.dataset.max);
+    const n = inp ? inp.value.length : 0;
+    c.textContent = n + " / " + max;
+    c.classList.toggle("over", n > max);
+  });
+}
+function refresh(){
+  const errs = validate(model);
+  const t = tally(model);
+  $("checkCount").textContent = t.passed + " / " + t.total;
+
+  const meta = errs.filter(e => e.at === 0).map(e => e.msg);
+  const metaEl = $("metaErr");
+  metaEl.className = "msg " + (meta.length ? "bad" : "good");
+  metaEl.textContent = meta.length ? "⚠ " + meta.join("；") : "✓ 关卡信息通过";
+
+  document.querySelectorAll(".qcard").forEach((card, i) => {
+    const ms = errs.filter(e => e.at === i + 1).map(e => e.msg);
+    const el = card.querySelector(".qerr");
+    el.className = "qerr " + (ms.length ? "bad" : "good");
+    el.textContent = ms.length ? "⚠ " + ms.join("；") : "✓ 这题通过";
+  });
+
+  syncCounts();
+  const ok = errs.length === 0;
+  $("btnPlay").disabled = !ok;
+  $("btnCopy").disabled = !ok;
+  $("btnDownload").disabled = !ok;
+  saveDraft();
+  return errs;
+}
+
+/* ===== ④ 把 model 画成表单，输入事件只改 model 再 refresh，不重画输入框 ===== */
+function renderItems(){
+  const box = $("items");
+  box.innerHTML = "";
+  model.items.forEach((it, i) => {
+    const card = document.createElement("div");
+    card.className = "qcard";
+    card.dataset.i = i;
+    const rows = it.options.map((o, k) => {
+      const on = k === it.answer ? " ok" : "";
+      const ck = k === it.answer ? " checked" : "";
+      return '<div class="optrow' + on + '" data-k="' + k + '">' +
+        '<label class="pick"><input type="radio" name="ans-' + i + '" value="' + k + '" data-f="ans"' + ck + '/>' +
+        '<span class="lt">' + "ABCD"[k] + '</span></label>' +
+        '<input type="text" data-f="opt" data-k="' + k + '" value="' + esc(o) + '" placeholder="选项 ' + "ABCD"[k] + '"/>' +
+        '<span class="okmark">✓ 正确答案</span></div>';
+    }).join("");
+    card.innerHTML =
+      '<div class="qhead"><span class="qno">第 ' + (i + 1) + ' 题</span><span class="qerr"></span></div>' +
+      '<label class="fld"><span>prompt：想让读者说什么<i class="cnt" data-max="40"></i></span>' +
+        '<input type="text" data-f="prompt" value="' + esc(it.prompt) + '" placeholder="想确认能不能坐靠窗那桌"/></label>' +
+      '<div class="opts">' + rows + '</div>' +
+      '<div class="grid2">' +
+        '<label class="fld"><span>tag：考什么<i class="cnt" data-max="4"></i></span>' +
+          '<input type="text" data-f="tag" value="' + esc(it.tag) + '" placeholder="座位"/></label>' +
+        '<label class="fld"><span>note：答完讲一句<i class="cnt" data-max="50"></i></span>' +
+          '<input type="text" data-f="note" value="' + esc(it.note) + '" placeholder="问能不能坐用 Can I sit…"/></label>' +
+      '</div>' +
+      (model.items.length > 1 ? '<button type="button" class="del" data-del="' + i + '">删掉这题</button>' : "");
+    box.appendChild(card);
+  });
+  refresh();
+}
+function renderAll(){
+  $("fId").value = model.id;
+  $("fTitle").value = model.title;
+  $("fScene").value = model.scene;
+  renderItems();
+}
+
+/* ===== 事件：全部委托，add/delete/import 之后不用重新绑 ===== */
+$("items").addEventListener("input", e => {
+  const t = e.target;
+  const f = t.dataset.f;
+  if (!f || f === "ans") return;
+  const ci = Number(t.closest(".qcard").dataset.i);
+  const it = model.items[ci];
+  if (f === "prompt") it.prompt = t.value;
+  else if (f === "opt") it.options[Number(t.dataset.k)] = t.value;
+  else if (f === "tag") it.tag = t.value;
+  else if (f === "note") it.note = t.value;
+  refresh();
+});
+$("items").addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.f !== "ans") return;
+  const card = t.closest(".qcard");
+  const ci = Number(card.dataset.i);
+  model.items[ci].answer = Number(t.value);
+  card.querySelectorAll(".optrow").forEach(r => {
+    r.classList.toggle("ok", Number(r.dataset.k) === model.items[ci].answer);
+  });
+  refresh();
+});
+$("items").addEventListener("click", e => {
+  const d = e.target.closest("[data-del]");
+  if (!d) return;
+  if (model.items.length <= 1) return;
+  model.items.splice(Number(d.dataset.del), 1);
+  renderItems();
+});
+$("btnAdd").onclick = () => {
+  if (model.items.length >= 6) return;
+  model.items.push(blankItem());
+  renderItems();
+  const cards = $("items").querySelectorAll(".qcard");
+  const last = cards[cards.length - 1];
+  if (last) last.scrollIntoView({ behavior: "smooth", block: "center" });
+};
+$("fId").addEventListener("input", e => { model.id = e.target.value; refresh(); });
+$("fTitle").addEventListener("input", e => { model.title = e.target.value; refresh(); });
+$("fScene").addEventListener("input", e => { model.scene = e.target.value; refresh(); });
+
+/* ===== ⑤ 导入：剥围栏、找首尾花括号、结构兜底，坏文件不炸页面 ===== */
+function toModel(d){
+  if (!d || typeof d !== "object" || Array.isArray(d)) return { error: "顶层要是一个对象 { ... }" };
+  if (!Array.isArray(d.items) || !d.items.length) return { error: "缺 items 数组，或一题都没有" };
+  if (d.items.length > 6) return { error: "一次最多 6 题，先拆出前 6 题" };
+  const items = d.items.map(it => {
+    const src = (it && typeof it === "object") ? it : {};
+    const o = Array.isArray(src.options) ? src.options.slice(0, 4).map(x => String(x == null ? "" : x)) : [];
+    while (o.length < 4) o.push("");
+    let ans = Number(src.answer);
+    if (!Number.isInteger(ans) || ans < 0 || ans > 3) ans = -1;
+    return {
+      prompt: String(src.prompt == null ? "" : src.prompt),
+      options: o,
+      answer: ans,
+      tag: String(src.tag == null ? "" : src.tag),
+      note: String(src.note == null ? "" : src.note)
+    };
+  });
+  let id = String(d.id == null ? "" : d.id).trim();
+  if (/^\d{1}$/.test(id)) id = "0" + id;
+  return {
+    model: {
+      id: id,
+      title: String(d.title == null ? "" : d.title),
+      scene: String(d.scene == null ? "" : d.scene),
+      items: items
+    }
+  };
+}
+function parseLoose(text){
+  let s = String(text == null ? "" : text).trim();
+  if (!s) return { error: "还没贴内容" };
+  s = s.replace(/^```[a-zA-Z]*\s*/, "").replace(/```\s*$/, "").trim();
+  const a = s.indexOf("{");
+  const b = s.lastIndexOf("}");
+  if (a === -1 || b === -1 || b < a) return { error: "没找到 { ... } 这一整段 JSON" };
+  s = s.slice(a, b + 1);
+  let d;
+  try { d = JSON.parse(s); }
+  catch (e) { return { error: "JSON 解析失败：" + e.message }; }
+  return toModel(d);
+}
+$("btnImport").onclick = () => {
+  const r = parseLoose($("importText").value);
+  const box = $("importMsg");
+  if (r.error){
+    box.className = "msg bad";
+    box.textContent = "⚠ " + r.error;
+    return;
+  }
+  model = r.model;
+  renderAll();
+  const errs = validate(model);
+  box.className = "msg " + (errs.length ? "bad" : "good");
+  box.textContent = errs.length
+    ? "已载入「" + model.title + "」" + model.items.length + " 题，还有 " + errs.length + " 项未通过：" + errs.slice(0, 2).map(e => e.msg).join("；") + "…"
+    : "已载入「" + model.title + "」" + model.items.length + " 题，全部校验通过，可以试玩或导出。";
+  $("importText").value = "";
+};
+
+/* ===== ⑥ 导出：复制与下载都从同一个 exportJSON() 取字符串 ===== */
+function exportJSON(){
+  const out = {
+    id: model.id.trim(),
+    title: model.title.trim(),
+    scene: model.scene.trim(),
+    items: model.items.map(it => ({
+      prompt: it.prompt.trim(),
+      options: it.options.map(o => o.trim()),
+      answer: it.answer,
+      tag: it.tag.trim(),
+      note: it.note.trim()
+    }))
+  };
+  return JSON.stringify(out, null, 2) + "\n";
+}
+function downloadJSON(){
+  const blob = new Blob([exportJSON()], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = model.id.trim() + "-" + (model.title.trim() || "level") + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return a.download;
+}
+async function copyJSON(){
+  const text = exportJSON();
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      return ok;
+    } catch (e2) { return false; }
+  }
+}
+$("btnCopy").onclick = async () => {
+  const ok = await copyJSON();
+  const b = $("btnCopy");
+  b.textContent = ok ? "已复制 ✓" : "复制失败，请用下载";
+  setTimeout(() => { b.textContent = "复制 JSON"; }, 1600);
+};
+$("btnDownload").onclick = () => {
+  const name = downloadJSON();
+  const b = $("btnDownload");
+  b.textContent = "已下载 " + name;
+  setTimeout(() => { b.textContent = "下载 .json"; }, 2200);
+};
+
+/* ===== ⑦ 草稿：自动存本机，载入要校验，坏草稿直接当没有 ===== */
+const DRAFT_KEY = "ogol09.draft";
+function saveDraft(){
+  try {
+    localStorage.setItem(DRAFT_KEY, JSON.stringify(model));
+    $("draftNote").textContent = "草稿已存本机";
+  } catch (e) {
+    $("draftNote").textContent = "存不了草稿（隐私模式）";
+  }
+}
+function loadDraft(){
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (!raw) return null;
+    const r = toModel(JSON.parse(raw));
+    return r.error ? null : r.model;
+  } catch (e) { return null; }
+}
+$("btnReset").onclick = () => {
+  if (!confirm("清空当前草稿，换成一关全新的空白 4 题？已填的内容不能恢复。")) return;
+  model = blankModel();
+  renderAll();
+};
+
+/* ===== ⑧ 试玩：只读 model，不改草稿；答错立刻亮出正确答案和 note ===== */
+function startPlay(){
+  if (validate(model).length) return;
+  $("editView").classList.add("hide");
+  $("playView").classList.remove("hide");
+  play = { i: 0, right: 0, locked: false };
+  renderPlay();
+  $("playView").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function renderPlay(){
+  const n = model.items.length;
+  $("pLevel").textContent = model.id + " · " + model.title;
+  if (play.i >= n){
+    $("pStep").textContent = n + " / " + n;
+    $("pRight").textContent = play.right;
+    $("pTag").textContent = "";
+    $("pPrompt").textContent = "试玩完成：答对 " + play.right + " / " + n + " 题";
+    $("pOpts").innerHTML = "";
+    $("pFb").style.display = "block";
+    $("pFb").className = "pfb " + (play.right === n ? "good" : "bad");
+    $("pFb").textContent = play.right === n
+      ? "全对。点「← 回到编辑」，再点「复制 JSON」或「下载 .json」，把文件放进 games/09-level-workshop/levels/ 就能提 PR。"
+      : "答错的题回编辑页看看 note 讲清楚没有，再点「试玩这关」来一遍。";
+    $("pNext").classList.remove("hide");
+    $("pNext").textContent = "↻ 再玩一次";
+    return;
+  }
+  const it = model.items[play.i];
+  play.locked = false;
+  $("pStep").textContent = (play.i + 1) + " / " + n;
+  $("pRight").textContent = play.right;
+  $("pTag").textContent = it.tag ? "#" + it.tag : "";
+  $("pPrompt").textContent = it.prompt;
+  $("pFb").style.display = "none";
+  $("pNext").classList.add("hide");
+  $("pOpts").innerHTML = "";
+  it.options.forEach((o, k) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "popt";
+    b.textContent = "ABCD"[k] + ". " + o;
+    b.onclick = () => pickPlay(k, b);
+    $("pOpts").appendChild(b);
+  });
+}
+function pickPlay(k, btn){
+  if (play.locked) return;
+  play.locked = true;
+  const it = model.items[play.i];
+  const ok = k === it.answer;
+  const btns = [...$("pOpts").children];
+  btns.forEach(b => { b.disabled = true; });
+  const fb = $("pFb");
+  if (ok){
+    btn.classList.add("right");
+    play.right++;
+    $("pRight").textContent = play.right;
+    fb.className = "pfb good";
+    fb.textContent = "✓ 答对了。" + it.note;
+  } else {
+    btn.classList.add("wrong");
+    btns[it.answer].classList.add("right");
+    fb.className = "pfb bad";
+    fb.textContent = "✗ 正确答案是 " + "ABCD"[it.answer] + "。" + it.note;
+  }
+  fb.style.display = "block";
+  $("pNext").classList.remove("hide");
+  $("pNext").textContent = play.i + 1 >= model.items.length ? "看试玩结果 →" : "下一题 →";
+}
+$("pNext").onclick = () => {
+  if (play.i >= model.items.length){
+    play = { i: 0, right: 0, locked: false };
+    renderPlay();
+    return;
+  }
+  play.i = play.i + 1;
+  renderPlay();
+};
+$("pBack").onclick = () => {
+  $("playView").classList.add("hide");
+  $("editView").classList.remove("hide");
+  refresh();
+};
+$("btnPlay").onclick = startPlay;
+
+/* ===== 启动：有草稿读草稿，没有就用示例；坏草稿回退示例 ===== */
+(function init(){
+  model = loadDraft() || JSON.parse(JSON.stringify(SAMPLE));
+  renderAll();
+  if (model.id === SAMPLE.id && model.title === SAMPLE.title){
+    $("importMsg").className = "msg";
+    $("importMsg").textContent = "当前是示例关卡：直接试玩/导出都行，也可以改字段或点「清空重来」。";
+  }
+})();
+</script>
+</body>
+</html>

@@ -9,9 +9,9 @@
 | 加一个新关卡 / 新场景 | 改当期 `games/0N-xxx/levels/` → 见下方「提关卡」 |
 | 发现题目有误、游戏有 bug | [报 bug 模板](.github/ISSUE_TEMPLATE/bug.yml) |
 | 想看下一期做什么 | [想法模板](.github/ISSUE_TEMPLATE/idea.yml) |
-| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01–08 期八个区） |
+| 想上手但不知道改啥 | [good first issue 清单](docs/GOOD-FIRST-ISSUES.md)（含第 01–09 期九个区） |
 
-**先选当期目录**，八期格式不一样：
+**先选当期目录**，九期格式不一样：
 
 | 期 | 游戏目录 | 关卡字段 | 提示词 | 教程 |
 |---|---|---|---|---|
@@ -23,6 +23,7 @@
 | 06 | `games/06-timed-challenge/` | `items[]`：`dialogue[]` / `seconds` / `question` / `options` / `answer` / `note` | [06-生成计时闯关题.md](prompts/06-生成计时闯关题.md) | [06-教程.md](docs/06-教程.md) |
 | 07 | `games/07-wrong-book/` | `items[]`：`dialogue[]` / `seconds` / `question` / `options` / `answer` / `note` / `trap` | [07-生成错题辨析题.md](prompts/07-生成错题辨析题.md) | [07-教程.md](docs/07-教程.md) |
 | 08 | `games/08-practice-summary/` | `items[]`：`prompt` / `options` / `answer` / `note` / `tag` | [08-生成练习小结题.md](prompts/08-生成练习小结题.md) | [08-教程.md](docs/08-教程.md) |
+| 09 | `games/09-level-workshop/` | `items[]`：`prompt` / `options` / `answer` / `tag` / `note`（同 08，带长度上限校验） | [09-生成关卡草稿.md](prompts/09-生成关卡草稿.md) | [09-教程.md](docs/09-教程.md) |
 
 ## 提关卡（最常见的 PR）
 
@@ -237,6 +238,35 @@
 - `note` 用中文大白话点出「地道说法是什么、错的那个错在哪」，不出现语法术语，≤40 字；`tag` 固定 2 个字（如 借书 / 续借 / 改约 / 确认），本周小结按它统计「最该补的」薄弱项，4 题至少覆盖 2 个 tag。
 - 用 [08 号提示词](prompts/08-生成练习小结题.md) 一次生成 4 题；练习记录由引擎按 `ogol08.log` 存在本机 `localStorage`，关卡 JSON 不需要写任何统计字段。
 
+### 关卡 JSON 格式（第 09 期 · 关卡工坊）
+
+```json
+{
+  "id": "04",
+  "title": "咖啡店改单",
+  "scene": "点单后改杯型和座位",
+  "items": [
+    {
+      "prompt": "想改口说：刚才那杯换成小杯",
+      "options": [
+        "Actually, can I make that a small?",
+        "Actually, I change it to small size.",
+        "Sorry, I will make it small now.",
+        "Can you make small for me?"
+      ],
+      "answer": 0,
+      "tag": "改单",
+      "note": "Actually 开头那句最自然；will make it small 像下命令。"
+    }
+  ]
+}
+```
+
+- 第 09 期沿用第 08 期的六字段（`prompt` / `options` / `answer` / `tag` / `note`），由关卡工坊负责校验、试玩与导出；一关 1–6 题，建议 4 题。
+- 长度上限：`title` ≤10 字、`scene` ≤18 字、`prompt` ≤40 字、单个选项 ≤60 字符、`tag` 1–4 字、`note` ≤50 字；`options` 4 个互不重复，`answer` 为 0–3 的下标且 4 题尽量打散。
+- 用 [09 号提示词](prompts/09-生成关卡草稿.md) 出草稿 → 贴进工坊「从 JSON 导入」→ 顶部校验计数全过 → 试玩一遍 → 导出 `0X-关卡名.json` 放进 `games/09-level-workshop/levels/`，并在 `levels/index.json` 的 `files` 末尾登记。
+- 草稿自动存在本机 `ogol09.draft`；关卡 JSON 不需要写任何草稿或统计字段。
+
 ### 内容底线
 
 - 场景要具体（「酒店入住」优于「日常对话」），句子要真能用。
@@ -247,9 +277,9 @@
 
 - [ ] `python3 -m json.tool levels/你的文件.json` 能通过（JSON 合法）
 - [ ] 当期 `levels/index.json` 里登记了文件名
-- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；06 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句且每句 5–10 词、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；07 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且答案不在第一句里、确有「先说后改」、`trap` ≤40 字；08 期额外：逐题确认 `prompt` ≤24 字、`options` 4 个互不重复、`answer` 在 0–3 之间并打散、`note` ≤40 字、`tag` 只有 2 个字且至少覆盖 2 个
+- [ ] 02 期额外：逐句把 `tokens` 拼回去比对 `sentence`；03 期额外：逐句确认 `options[answer]` 与 `sentence` 逐字一致；04 期额外：逐句确认 `sentence.count(blank) == 1`、8 个 `blank` 不重复；05 期额外：逐题确认 `dialogue` 4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；06 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句且每句 5–10 词、`options` 4 个互不重复、`answer` 在 0–3 之间，且确有改口或补充；07 期额外：逐题确认 `seconds` 为 18 或 20、`dialogue` 3–4 句、`options` 4 个互不重复、`answer` 在 0–3 之间，且答案不在第一句里、确有「先说后改」、`trap` ≤40 字；08 期额外：逐题确认 `prompt` ≤24 字、`options` 4 个互不重复、`answer` 在 0–3 之间并打散、`note` ≤40 字、`tag` 只有 2 个字且至少覆盖 2 个；09 期额外：用关卡工坊打开导出的 JSON 校验计数全过（示例 16 / 16、4 题 28 / 28），`title` ≤10 字、`scene` ≤18 字、`prompt` ≤40 字、选项互不重复且 ≤60 字符、`tag` ≤4 字、`note` ≤50 字，并点「试玩这关」答一遍
 - [ ] 双击 `index.html`，关卡出现在列表里，能选、能答、能看结算
-- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词；05 期：`note` ≤50 字、答案下标打散、干扰项来自对话中途信息；06 期：`note` ≤50 字、答案下标打散、倒计时内读得完；07 期：`note` ≤50 字、`trap` ≤40 字、答案下标打散、3 个干扰项均来自中途信息；08 期：`note` ≤40 字、`tag` 2 字、答案下标打散、选项互不重复
+- [ ] 01 期：四个选项没有重复，答案下标没写错；02 期：词块没有重复、标点没漏；03 期：4 个选项互不重复、答案下标打散；04 期：`blank` 大小写一致、整句只出现一次、不是功能词；05 期：`note` ≤50 字、答案下标打散、干扰项来自对话中途信息；06 期：`note` ≤50 字、答案下标打散、倒计时内读得完；07 期：`note` ≤50 字、`trap` ≤40 字、答案下标打散、3 个干扰项均来自中途信息；08 期：`note` ≤40 字、`tag` 2 字、答案下标打散、选项互不重复；09 期：`note` ≤50 字、`tag` ≤4 字、答案下标打散、选项互不重复、导出前试玩一遍
 
 ## PR 会被怎么处理
 

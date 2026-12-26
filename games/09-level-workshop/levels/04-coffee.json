@@ -1,0 +1,31 @@
+{
+  "id": "04",
+  "title": "咖啡店改单",
+  "scene": "点单后改杯型和座位",
+  "items": [
+    {
+      "prompt": "想改口说：刚才那杯换成小杯",
+      "options": [
+        "Actually, can I make that a small?",
+        "Actually, I change it to small size.",
+        "Sorry, I will make it small now.",
+        "Can you make small for me?"
+      ],
+      "answer": 0,
+      "tag": "改单",
+      "note": "Actually 开头那句最自然；will make it small 像下命令。"
+    },
+    {
+      "prompt": "想确认能不能坐靠窗那张桌子",
+      "options": [
+        "Is it possible sit by the window?",
+        "Can I sit at the table by the window?",
+        "May I sitting near the window table?",
+        "I want sit window table, ok?"
+      ],
+      "answer": 1,
+      "tag": "座位",
+      "note": "问能不能坐用 Can I sit at the table…；possible 后面要加 to。"
+    }
+  ]
+}
