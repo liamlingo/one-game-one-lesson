@@ -236,6 +236,17 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 句子门诊提示词 | `prompts/18-生成句子门诊病例.md` |
 | 头条文章 | `articles/18-头条文章.html`（本期发今日头条：单文件 4 个复制按钮） |
 
+## 第十九期：Review Calendar · 复习日历
+
+8 张卡来自第 18 课最容易再错的规则，每张只存两个整数：`step` 档位（连续想起到第几步）和 `left`（还有几天到期）。`STEP_WAIT = [0, 1, 3]`：第 0 步今天过完等 1 天（明天）、第 1 步等 3 天（第 4 天）、第 2 步过完 `step` 到 3 毕业不再排期。`dueIdsAt(n)` 只认 `step < 3 && left === 0`；今天到期为 0 时队列为空，不塞新卡凑数。卡面先回忆再翻面自评：`answer(true)` 升一档（`left` 取 `STEP_WAIT[nxt]`），`answer(false)` 打回 `{ step: 0, left: 0 }` 并 `queue.push(id)` 排回今天队尾、当天再答对一次才排到明天。隔几天再打开，`elapsed = dayDiff(base, today)`，`left` 减掉经过天数、小于 0 归 0，跨天改写立刻按今天重存；读回逐项校验 `step` / `left`，坏 JSON、数组外壳、越界档位、小数天数一律当新卡。排期只存本机 `ogol19.sched`（`{ base, cards: { c1: { step, left } } }`），7 天日历可预览未来到期卡，「重排」两段确认 3 秒自动取消。仍然零 API、单文件。
+
+| 内容 | 位置 |
+|---|---|
+| 游戏本体（单文件） | `games/19-review-calendar/index.html` |
+| 图文教程 | `docs/19-教程.md` |
+| 复习卡提示词 | `prompts/19-生成复习卡组.md` |
+| 头条文章 | `articles/19-头条文章.html`（本期发今日头条：单文件 4 个复制按钮） |
+
 ## 目录结构
 
 ```
@@ -272,10 +283,12 @@ one-game-one-lesson/
 │   │   └── index.html        # 双击即玩
 │   ├── 17-deck-studio/       # 第 17 期：自定义卡组（表单校验 / 存本机 / 导入导出 / 试玩）
 │   │   └── index.html        # 双击即用
-│   └── 18-sentence-clinic/   # 第 18 期：句子门诊（分段病灶 / 误诊封存 / 三选一处方 / 最佳校验）
+│   ├── 18-sentence-clinic/   # 第 18 期：句子门诊（分段病灶 / 误诊封存 / 三选一处方 / 最佳校验）
+│   │   └── index.html        # 双击即玩
+│   └── 19-review-calendar/   # 第 19 期：复习日历（档位 step / 倒计时 left / 到期才抽 / 跨天结算）
 │       └── index.html        # 双击即玩
 ├── docs/
-│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md / 11-教程.md / 12-教程.md / 13-教程.md / 14-教程.md / 15-教程.md / 17-教程.md / 18-教程.md
+│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md / 11-教程.md / 12-教程.md / 13-教程.md / 14-教程.md / 15-教程.md / 17-教程.md / 18-教程.md / 19-教程.md
 │   ├── SYNC.md              # 四件套同步契约与发布清单
 │   └── GOOD-FIRST-ISSUES.md
 ├── prompts/                 # 读者整段复制的提示词原文（各期一份）

@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>第 19 课 · 复习日历 Review Calendar</title>
+<style>
+:root{
+  --bg:#f4efe2; --ink:#173a32; --sub:#5c6f66;
+  --deep:#173a32; --deep2:#20493f;
+  --gold:#c98a12; --coral:#d2542f; --mint:#17795d;
+  --line:#dfd6c2; --paper:#fffdf7;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 56px}
+header{background:var(--deep);color:#f7f1e2;padding:22px 0 18px}
+header .wrap{padding-bottom:0}
+.kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:#e8b04b}
+h1{font-size:23px;margin:6px 0 4px;letter-spacing:-.3px}
+.sub{font-size:13px;color:#bcd3c8;margin:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:18px}
+.hud{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--sub);align-items:center}
+.hud b{color:var(--ink);font-size:14px}
+.hud .pill{background:#fdf0d3;color:#7a5200;border-radius:6px;padding:2px 8px;font-weight:800;font-size:11.5px}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:14px}
+.day{border:1.5px solid var(--line);background:#fffef9;border-radius:10px;padding:8px 2px 7px;
+  text-align:center;cursor:pointer;font:inherit;color:var(--ink)}
+.day small{display:block;font-size:10.5px;color:var(--sub);letter-spacing:.2px}
+.day .dname{display:block;font-size:12px;font-weight:800;margin-top:2px}
+.day .cnt{display:inline-block;margin-top:4px;min-width:24px;border-radius:20px;padding:1px 6px;
+  font-size:12px;font-weight:800;background:#ece6d6;color:#7c7259}
+.day .cnt.has{background:#e8b04b;color:#2a1c00}
+.day.today{border-color:var(--deep);box-shadow:0 2px 0 var(--deep)}
+.day.sel{background:var(--deep);border-color:var(--deep)}
+.day.sel small,.day.sel .dname{color:#f3e3c0}
+.day.sel .cnt{background:#e8b04b;color:#2a1c00}
+.day:hover:not(.sel){border-color:var(--gold)}
+.gradline{margin-top:12px;font-size:12px;color:var(--sub);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gchip{background:#e4efe9;color:#17795d;border-radius:20px;padding:2px 9px;font-size:11.5px;font-weight:700}
+.cardbox{margin-top:16px;border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;background:#fffef9}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:11px;font-weight:800;padding:2px 9px;border-radius:20px;background:#e4efe9;color:#17795d}
+.tag.due{background:#fdf0d3;color:#7a5200}
+.front{font-size:26px;font-weight:800;letter-spacing:-.2px;margin-top:12px;line-height:1.4}
+.hint{font-size:12.5px;color:var(--sub);margin-top:6px}
+.back{margin-top:14px;border-top:1px dashed var(--line);padding-top:14px}
+.zh{font-size:19px;font-weight:800;color:#0f5a45;line-height:1.5}
+.eg{margin-top:8px;background:#f6f1e3;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;
+  padding:8px 11px;font-size:14.5px;color:#3c4a42}
+.eg i{font-style:normal;color:var(--sub);font-size:11px;display:block;font-weight:800;letter-spacing:1px;margin-bottom:2px}
+.tip{margin-top:14px;border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.7;
+  background:#f8f3e6;border:1px solid var(--line);border-left:4px solid var(--gold);min-height:44px}
+.tip.good{border-left-color:var(--mint);background:#edf8f3;color:#0f5a45}
+.tip.bad{border-left-color:var(--coral);background:#fdf0eb;color:#9c3418}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.btn{border:0;border-radius:9px;padding:10px 16px;font-size:13.5px;cursor:pointer;
+  background:var(--deep);color:#fff;font-weight:800}
+.btn.good{background:var(--mint)}
+.btn.bad{background:#fff;border:1.5px solid #e2a08d;color:#9c3418;font-weight:800}
+.btn.alt{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn.warn{background:#c2441f;color:#fff}
+h2{font-size:20px;margin:0 0 6px}
+.big{font-size:15px;color:var(--ink);margin:4px 0}
+.big b{font-size:17px}
+.note{font-size:12.5px;color:var(--sub);margin:8px 0 0}
+.ph{font-size:18px;margin:0}
+.plist{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.pitem{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fffef9;
+  display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+.pitem .en{font-weight:800;font-size:15px}
+.pitem .pz{font-size:12.5px;color:var(--sub);font-weight:600}
+.foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);line-height:1.85}
+.foot code{background:#e9e1cf;padding:1px 5px;border-radius:4px;color:var(--ink)}
+@media(max-width:520px){
+  .panel{padding:15px 13px}
+  .front{font-size:22px}
+  .week{gap:5px}
+  .day small{font-size:9.5px}
+  .day .dname{font-size:11px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">一个游戏一节课 · 第 19 课</div>
+    <h1>复习日历 · Review Calendar</h1>
+    <p class="sub">错卡按「今天 → 明天 → 第 4 天」排期：每天只抽当天到期的那几张，忘了就归零回到今天。</p>
+  </div>
+</header>
+<div class="wrap">
+  <section class="panel" id="calPanel">
+    <div class="hud" id="hud"></div>
+    <div class="week" id="week"></div>
+    <div class="gradline" id="gradline"></div>
+    <div class="bar"><button class="btn alt" id="btnReset">重排：8 张全部回到今天</button></div>
+  </section>
+
+  <section class="panel" id="study">
+    <div class="cardbox" id="cardBox"></div>
+    <div class="tip" id="tip"></div>
+  </section>
+
+  <section class="panel" id="preview" style="display:none"></section>
+  <section class="panel" id="summary" style="display:none"></section>
+
+  <div class="foot">
+    单文件、零 API；8 张卡来自第 18 课最容易再错的规则。排期只存本机 <code>ogol19.sched</code>（档位 + 距到期天数 + 存盘日期），隔几天再打开会自动把到期的卡挪回今天。源码与教程：
+    <a href="https://github.com/liamlingo/one-game-one-lesson" target="_blank">one-game-one-lesson</a>。
+  </div>
+</div>
+<script>
+const KEY = "ogol19.sched";
+const GRAD = 3;                    // 第 3 步就是毕业，不再排期
+const STEP_WAIT = [0, 1, 3];       // 过完第 0 步今天 → 等 1 天；第 1 步明天 → 等 3 天（第 4 天）；第 2 步 → 毕业
+const SPAN = 7;                    // 日历画 7 格：今天到 +6 天
+const CARDS = [
+  { id: "c1", key: "look forward to", tag: "固定搭配",
+    front: "look forward to ___", zh: "to 后面接 doing：期待做某事", eg: "I look forward to seeing you again." },
+  { id: "c2", key: "be good at", tag: "固定介词",
+    front: "be good ___ solving problems", zh: "be good at：擅长", eg: "She is good at solving math problems." },
+  { id: "c3", key: "depend on", tag: "固定介词",
+    front: "depend ___ the weather", zh: "depend on：取决于", eg: "It depends on the weather." },
+  { id: "c4", key: "although 无 but", tag: "连词",
+    front: "Although it rained, ___", zh: "although 不和 but 连用：去掉 but", eg: "Although it was raining, we went out." },
+  { id: "c5", key: "there be 就近一致", tag: "主谓一致",
+    front: "There ___ three apples on the table.", zh: "there be：最近的主语是复数就用 are", eg: "There are three apples on the table." },
+  { id: "c6", key: "have been to", tag: "时态",
+    front: "I have ___ to Japan twice.", zh: "have been to：去过又回来了", eg: "I have been to Japan twice." },
+  { id: "c7", key: "each of + 单数", tag: "主谓一致",
+    front: "Each of the students ___ a notebook.", zh: "each 作主语算单数：谓语用 has", eg: "Each of the students has a notebook." },
+  { id: "c8", key: "if 主将从现", tag: "时态",
+    front: "If it ___ tomorrow, we'll stay home.", zh: "if 条件句主将从现：从句用现在时 rains", eg: "If it rains tomorrow, we'll stay home." }
+];
+const BY_ID = {};
+CARDS.forEach(c => { BY_ID[c.id] = c; });
+const $ = id => document.getElementById(id);
+let sched = {}, base = "", queue = [], qpos = 0, flipped = false;
+let viewDay = 0, todayStart = new Set(), firstAns = {}, forgot = 0;
+let resetArmed = false, resetTimer = null;
+
+function esc(s){
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                  .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function pad(n){ return (n < 10 ? "0" : "") + n; }
+function todayStr(){
+  const d = new Date();
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function dayNumber(s){
+  const p = String(s).split("-").map(Number);
+  return Date.UTC(p[0], p[1] - 1, p[2]) / 86400000;
+}
+function dayDiff(a, b){ return Math.round(dayNumber(b) - dayNumber(a)); }
+function addDays(n){
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return d;
+}
+function monthDay(n){
+  const d = addDays(n);
+  return (d.getMonth() + 1) + "/" + d.getDate();
+}
+function labelOf(n){
+  if (n === 0) return "今天";
+  if (n === 1) return "明天";
+  if (n === 2) return "后天";
+  return "周" + "日一二三四五六"[addDays(n).getDay()];
+}
+function setTip(text, kind){
+  const el = $("tip");
+  el.textContent = text;
+  el.className = "tip" + (kind ? " " + kind : "");
+}
+function dueIdsAt(n){
+  return CARDS.filter(c => {
+    const s = sched[c.id];
+    return s.step < GRAD && s.left === n;
+  }).map(c => c.id);
+}
+function curCard(){
+  return qpos < queue.length ? BY_ID[queue[qpos]] : null;
+}
+
+function loadSched(){
+  const today = todayStr();
+  base = today;
+  let raw = null;
+  try { raw = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) { raw = null; }
+  const okShape = !!raw && typeof raw === "object" && !Array.isArray(raw) &&
+    typeof raw.base === "string" && /^\d{4}-\d{2}-\d{2}$/.test(raw.base) &&
+    !!raw.cards && typeof raw.cards === "object" && !Array.isArray(raw.cards);
+  const elapsed = okShape ? Math.min(60, Math.max(0, dayDiff(raw.base, today))) : 0;
+  const next = {};
+  for (const c of CARDS){
+    let st = { step: 0, left: 0 };
+    if (okShape){
+      const v = raw.cards[c.id];
+      if (v && typeof v === "object" && !Array.isArray(v) &&
+          Number.isInteger(v.step) && v.step >= 0 && v.step <= GRAD &&
+          Number.isInteger(v.left) && v.left >= 0 && v.left <= 90){
+        if (v.step >= GRAD) st = { step: GRAD, left: 0 };
+        else if (v.step === 0) st = { step: 0, left: 0 };
+        else st = { step: v.step, left: Math.max(0, v.left - elapsed) };
+      }
+    }
+    next[c.id] = st;
+  }
+  sched = next;
+  if (okShape && elapsed > 0) saveSched();
+}
+function saveSched(){
+  try { localStorage.setItem(KEY, JSON.stringify({ base: base, cards: sched })); return true; }
+  catch (e) { return false; }
+}
+
+function startToday(){
+  queue = shuffle(dueIdsAt(0));
+  qpos = 0; flipped = false;
+  todayStart = new Set(queue);
+  firstAns = {}; forgot = 0;
+}
+function answer(ok){
+  if (!flipped) return;
+  const id = queue[qpos];
+  if (!firstAns[id]) firstAns[id] = ok ? "ok" : "forgot";
+  if (ok){
+    const nxt = Math.min(sched[id].step + 1, GRAD);
+    sched[id] = { step: nxt, left: nxt >= GRAD ? 0 : STEP_WAIT[nxt] };
+    qpos++; flipped = false;
+    saveSched();
+    if (nxt >= GRAD) setTip("想起来了 · 毕业：今天 → 明天 → 第 4 天三次都过，这张不再排期。", "good");
+    else if (nxt === 2) setTip("想起来了 · 排到「第 4 天」：" + monthDay(3) + " 再复习这张（+3 天）。", "good");
+    else setTip("想起来了 · 排到明天：" + monthDay(1) + " 再复习这张（+1 天）。", "good");
+  } else {
+    sched[id] = { step: 0, left: 0 };
+    forgot++;
+    queue.push(id);
+    qpos++; flipped = false;
+    saveSched();
+    setTip("忘了 · 档位归零：这张排回「今天」队列末尾，今天再想起一次才排到明天。", "bad");
+  }
+  render();
+}
+
+function render(){
+  const remain = dueIdsAt(0).length;
+  const passed = [...todayStart].filter(id => sched[id].step > 0).length;
+  const grad = CARDS.filter(c => sched[c.id].step >= GRAD);
+  $("hud").innerHTML =
+    '<span class="pill">今天 ' + monthDay(0) + ' ' + labelOf(0) + '</span>' +
+    '<span>今日剩余 <b>' + remain + '</b> 张</span>' +
+    '<span>今日过完 <b>' + passed + '</b> / ' + todayStart.size + '</span>' +
+    '<span>已毕业 <b>' + grad.length + '</b> / ' + CARDS.length + '</span>';
+
+  let wk = "";
+  for (let n = 0; n < SPAN; n++){
+    const cnt = dueIdsAt(n).length;
+    const cls = "day" + (n === 0 ? " today" : "") + (n === viewDay ? " sel" : "");
+    wk += '<button class="' + cls + '" data-day="' + n + '">' +
+      '<small>' + monthDay(n) + '</small>' +
+      '<span class="dname">' + labelOf(n) + '</span>' +
+      '<span class="cnt' + (cnt > 0 ? " has" : "") + '">' + cnt + '</span></button>';
+  }
+  $("week").innerHTML = wk;
+
+  $("gradline").innerHTML = grad.length
+    ? '<span>已毕业：</span>' + grad.map(c => '<span class="gchip">✓ ' + esc(c.key) + '</span>').join("")
+    : '<span>还没有毕业的卡：今天 → 明天 → 第 4 天三次都想起，才毕业。</span>';
+
+  $("btnReset").textContent = resetArmed ? "再点一次确认重排（3 秒内有效）" : "重排：8 张全部回到今天";
+  $("btnReset").className = "btn " + (resetArmed ? "warn" : "alt");
+
+  const card = curCard();
+  $("preview").style.display = viewDay === 0 ? "none" : "";
+  $("study").style.display = (viewDay === 0 && card) ? "" : "none";
+  $("summary").style.display = (viewDay === 0 && !card) ? "" : "none";
+  if (viewDay !== 0) renderPreview();
+  else if (card) renderCard(card);
+  else renderSummary();
+}
+
+function renderCard(c){
+  const st = sched[c.id];
+  let html = '<div class="tags"><span class="tag">' + esc(c.tag) + '</span>' +
+    '<span class="tag due">第 ' + (st.step + 1) + ' 遍</span></div>' +
+    '<div class="front">' + esc(c.front) + '</div>';
+  if (!flipped){
+    html += '<div class="hint">先在心里补全，并说出中文意思，再翻面核对。</div>' +
+      '<div class="bar"><button class="btn" id="btnFlip">看答案</button></div>';
+  } else {
+    html += '<div class="back"><div class="zh">' + esc(c.zh) + '</div>' +
+      '<div class="eg"><i>例句</i>' + esc(c.eg) + '</div></div>' +
+      '<div class="bar"><button class="btn good" id="btnRecall">想起来了</button>' +
+      '<button class="btn bad" id="btnForget">忘了</button></div>';
+  }
+  $("cardBox").innerHTML = html;
+}
+
+function renderPreview(){
+  const n = viewDay;
+  const ids = dueIdsAt(n);
+  let html = '<h2 class="ph">' + labelOf(n) + ' · ' + monthDay(n) + ' 到期 ' + ids.length + ' 张</h2>';
+  if (!ids.length){
+    html += '<p class="note">那天没有到期的卡。到期是按档位算的：今天想起 → 明天，明天想起 → 第 4 天，第 4 天想起 → 毕业；忘了就回到今天重来。</p>';
+  } else {
+    html += '<div class="plist">' + ids.map(id => {
+      const c = BY_ID[id];
+      return '<div class="pitem"><span class="en">' + esc(c.front) + '</span>' +
+        '<span class="pz">' + esc(c.zh) + '</span></div>';
+    }).join("") + '</div>' +
+    '<p class="note">这是预览，今天还不能复习这几张。到期那天打开页面，它们会自动出现在今日队列里。</p>';
+  }
+  html += '<div class="bar"><button class="btn" id="btnBackToday">← 回到今天</button></div>';
+  $("preview").innerHTML = html;
+}
+
+function renderSummary(){
+  const total = todayStart.size;
+  if (!total){
+    $("summary").innerHTML = '<h2>今天没有到期的卡 · ' + monthDay(0) + '</h2>' +
+      '<p class="big">下一批：明天 <b>' + dueIdsAt(1).length + '</b> 张 · 第 4 天 <b>' + dueIdsAt(3).length + '</b> 张。到那天再打开，只出到期的那几张。</p>' +
+      '<p class="note">点上面的日历格子可以提前看哪天有哪些卡。</p>';
+    return;
+  }
+  const oneShot = [...todayStart].filter(id => firstAns[id] === "ok").length;
+  const back = [...todayStart].filter(id => firstAns[id] === "forgot" && sched[id].step > 0).length;
+  const grad = CARDS.filter(c => sched[c.id].step >= GRAD).length;
+  $("summary").innerHTML =
+    '<h2>今日复习完成 · ' + monthDay(0) + '</h2>' +
+    '<p class="big">今天过完 <b>' + total + '</b> 张：一次就想起 <b>' + oneShot + '</b> 张，忘了 <b>' + forgot + '</b> 次、其中 <b>' + back + '</b> 张当天补回。</p>' +
+    '<p class="big">去向：明天 <b>' + dueIdsAt(1).length + '</b> 张 · 第 4 天 <b>' + dueIdsAt(3).length + '</b> 张 · 已毕业 <b>' + grad + '</b> / ' + CARDS.length + ' 张。</p>' +
+    '<p class="note">明天再打开，今日队列只出那 ' + dueIdsAt(1).length + ' 张到期卡，不用刷完整副。</p>' +
+    '<div class="bar"><button class="btn" id="btnPreviewNext">看明天的卡 →</button>' +
+    '<button class="btn alt" id="btnAgain">重排：全部回到今天</button></div>';
+}
+
+function armReset(){
+  if (resetArmed){ doReset(); return; }
+  resetArmed = true;
+  clearTimeout(resetTimer);
+  resetTimer = setTimeout(() => { resetArmed = false; render(); }, 3000);
+  render();
+}
+function doReset(){
+  resetArmed = false;
+  clearTimeout(resetTimer);
+  sched = {};
+  CARDS.forEach(c => { sched[c.id] = { step: 0, left: 0 }; });
+  saveSched();
+  viewDay = 0;
+  startToday();
+  setTip("已重排：8 张卡全部回到今天，档位清零。", "");
+  render();
+}
+
+document.addEventListener("click", e => {
+  const day = e.target.closest("[data-day]");
+  if (day){ viewDay = Number(day.dataset.day); render(); return; }
+  if (e.target.closest("#btnFlip")){
+    flipped = true;
+    setTip("翻面了：先自己说一遍，再对照下面的中文和例句。", "");
+    render(); return;
+  }
+  if (e.target.closest("#btnRecall")){ answer(true); return; }
+  if (e.target.closest("#btnForget")){ answer(false); return; }
+  if (e.target.closest("#btnReset")){ armReset(); return; }
+  if (e.target.closest("#btnBackToday")){ viewDay = 0; render(); return; }
+  if (e.target.closest("#btnPreviewNext")){ viewDay = 1; render(); return; }
+  if (e.target.closest("#btnAgain")){ doReset(); return; }
+});
+
+loadSched();
+startToday();
+setTip("今天到期 " + queue.length + " 张。只做今天到期的：先自己回忆，再翻面自评。", "");
+render();
+</script>
+</body>
+</html>
