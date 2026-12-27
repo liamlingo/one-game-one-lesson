@@ -19,6 +19,7 @@
 | 13 | [`13-公众号文章.html`](13-公众号文章.html) | `images/13/`（封面＋5 张中文信息卡；13 期另含 4 个 mdnice 代码窗口，非图片） |
 | 14 | [`14-公众号文章.html`](14-公众号文章.html) | `images/14/`（封面＋5 张中文信息卡；14 期另含 4 个 mdnice 代码窗口，非图片） |
 | 15 | [`15-公众号文章.html`](15-公众号文章.html) | `images/15/`（封面＋5 张中文信息卡；15 期另含 4 个 mdnice 代码窗口，非图片） |
+| 16 | [`16-头条文章.html`](16-头条文章.html) | `images/16/`（本期发今日头条：单文件 4 个复制按钮，3 张信息卡 base64 内嵌，另有封面备选） |
 
 - HTML 用内联样式、微信编辑器兼容，双击即可在本地看到完整排版与配图。
 - **代码区是 mdnice 结构的 `<pre><code>` 真实 HTML，不是图片**：左上 mac 三圆点是 mdnice 公共 SVG 背景图（`mmbiz_svg`），One Dark `#282c34`/`#abb2bf`，`<pre>` 带 `box-shadow`，换行 `<br/>`、缩进 `&nbsp;`，底部附源码路径小字。微信 `draft/add` 实测完整保留该结构（`data-tool`、`background-image`、`box-shadow` 都在）。由 `make-code-window.js` + `code_windows.json` 从当期源码逐字抽取生成，可直接选中复制；产出片段 `mac代码窗口片段.html` 可粘进微信编辑器。参考实现：`https://mp.weixin.qq.com/s/q9UjF53OG0rQVQu92UOKlQ`。

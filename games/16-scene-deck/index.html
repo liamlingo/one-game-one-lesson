@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>第 16 课 · 场景卡组 Scene Deck</title>
+<style>
+:root{
+  --bg:#f7f3eb; --ink:#1b2833; --sub:#5f707d;
+  --deep:#1c2630; --deep2:#273746;
+  --mint:#63d6b5; --coral:#f2745c; --line:#e2dbcd;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  line-height:1.65}
+.wrap{max-width:840px;margin:0 auto;padding:0 16px 56px}
+header{background:var(--deep);color:#f7f3eb;padding:22px 0 18px}
+header .wrap{padding-bottom:0}
+.kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--mint)}
+h1{font-size:23px;margin:6px 0 4px;letter-spacing:-.3px}
+.sub{font-size:13px;color:#bed0d9;margin:0}
+.tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.tab{border:1px solid #3d5263;background:transparent;color:#dbe6ec;
+  border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer}
+.tab.on{background:var(--mint);border-color:var(--mint);color:#122a25;font-weight:800}
+.hud{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 12px}
+.pill{background:#fff;border:1px solid var(--line);border-radius:8px;
+  padding:8px 12px;font-size:13px;color:var(--sub)}
+.pill b{color:var(--ink);font-size:15px;margin-left:4px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.btn{border:0;border-radius:8px;padding:9px 14px;font-size:13.5px;cursor:pointer;
+  background:var(--deep);color:#fff;font-weight:700}
+.btn.alt{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--sub);
+  font-size:12px;padding:7px 10px;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.deck{background:#fff;border:1px solid var(--line);border-radius:12px;
+  padding:18px;box-shadow:0 3px 0 #e7dfd1}
+.deck .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.deck .tag{font-size:11px;font-weight:800;letter-spacing:1px;color:#2a8e76;
+  background:#e6f7f1;border-radius:6px;padding:4px 9px}
+.deck .dots{display:flex;gap:5px}
+.deck .dots i{width:9px;height:9px;border-radius:50%;background:#e2dbcd;display:block}
+.deck .dots i.seen{background:#9fb3bf}
+.deck .dots i.now{background:var(--coral);transform:scale(1.25)}
+.q{font-size:17px;font-weight:800;line-height:1.55;margin:14px 0 12px}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+  border-radius:10px;padding:12px 14px;font:inherit;font-size:14.5px;color:var(--ink);
+  cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.opt:hover{border-color:var(--mint)}
+.opt .key{flex:0 0 24px;height:24px;border-radius:6px;background:#eef5f1;
+  color:#1b5145;font-size:12px;font-weight:800;display:flex;align-items:center;
+  justify-content:center}
+.opt.good{border-color:#3aa98a;background:#eefaf4}
+.opt.bad{border-color:var(--coral);background:#fff3f0}
+.opt.good .key{background:#3aa98a;color:#fff}
+.opt.bad .key{background:var(--coral);color:#fff}
+.opt:disabled{cursor:default}
+.tip{margin-top:14px;background:#fff;border:1px solid var(--line);
+  border-left:4px solid var(--mint);border-radius:8px;padding:11px 14px;
+  font-size:13.5px;min-height:44px}
+.tip.good{border-left-color:#3aa98a}
+.tip.bad{border-left-color:var(--coral)}
+.summary{margin-top:16px;background:var(--deep);color:#f7f3eb;border-radius:12px;
+  padding:18px 20px;display:none}
+.summary.show{display:block}
+.summary h2{font-size:18px;margin:0 0 8px;color:var(--mint)}
+.summary p{font-size:14px;color:#d2dfe6;margin:5px 0}
+.summary .row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.summary .btn.alt{background:#f7f3eb;border-color:#f7f3eb;color:#1c2630}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;
+  background:#1c2630;color:#fff;padding:10px 16px;border-radius:8px;font-size:13.5px;
+  opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw}
+.toast.show{opacity:1}
+.foot{margin-top:26px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--sub);line-height:1.85}
+.foot code{background:#e9e2d3;padding:1px 5px;border-radius:4px;color:var(--deep)}
+@media(max-width:480px){h1{font-size:20px}.q{font-size:16px}.opt{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">第 16 课 · 一个游戏一节课</div>
+    <h1>场景卡组 · Scene Deck</h1>
+    <p class="sub">把口语题按场景装进四副卡组，随机抽一张、答完记一笔</p>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="hud">
+    <div class="pill">本组进度<b id="hProg">0 / 6</b></div>
+    <div class="pill">本组答对<b id="hRight">0</b></div>
+    <div class="pill">累计抽卡<b id="hDraws">0</b></div>
+    <div class="pill">用时<b id="hSec">0.0s</b></div>
+  </div>
+  <div class="bar">
+    <button class="btn" id="btnDraw" type="button">抽一张卡 →</button>
+    <button class="btn alt" id="btnReset" type="button">重洗本组</button>
+    <button class="btn ghost" id="btnWipe" type="button">清空记录</button>
+  </div>
+  <div class="deck" id="card">
+    <div class="top">
+      <span class="tag" id="cTag">出行问路</span>
+      <div class="dots" id="cDots"></div>
+    </div>
+    <div class="q" id="cQ">点「抽一张卡」开始</div>
+    <div class="opts" id="opts"></div>
+  </div>
+  <div class="tip" id="tip">四副卡组各 6 张。抽到的卡片不重复，抽完自动重洗；答完会记一笔，答错给讲评，还能继续抽。</div>
+  <div class="summary" id="summary">
+    <h2 id="sumTitle">这一组 6 张抽完了</h2>
+    <p id="sumLine"></p>
+    <p id="sumBest"></p>
+    <div class="row">
+      <button class="btn alt" id="btnAgain" type="button">再抽一轮</button>
+      <button class="btn alt" id="btnNext" type="button">换下一组 →</button>
+    </div>
+  </div>
+  <div class="foot">
+    单文件、零 API、无 levels 目录。抽卡记录只存在本机 <code>ogol16.log</code>；
+    读回来逐项校验，坏数据当空，写盘失败也不拦着答题。加卡组只动 <code>DECKS</code>，抽卡、判定、存档一行都不用改。
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const DECKS = [
+  {
+    id: "transit", name: "出行问路", desc: "问路、乘车、换乘",
+    cards: [
+      { q: "想问地铁站怎么走，哪句最自然？",
+        options: ["Where station the subway nearest?", "How subway station go I?", "Where is the nearest subway station?", "Is the subway station very long?"],
+        answer: 2, note: "问地点用 Where is + the nearest + 地点，语序和中文一样先把疑问词放前面。" },
+      { q: "想问这班车到不到市中心，怎么说？",
+        options: ["Do this bus go downtown?", "Does this bus go to downtown?", "This bus is going to downtown?", "Where does this bus downtown?"],
+        answer: 1, note: "This bus 是第三人称单数，一般疑问句用 Does + 主语 + 动词原形 go。" },
+      { q: "想说「我在第三站下车」，怎么说？",
+        options: ["I get down the third stop.", "I get off in three stop.", "I get off at the third stop.", "I am get off at third stop."],
+        answer: 2, note: "下车固定搭配 get off，具体某一站用介词 at，序数词前加 the。" },
+      { q: "想问「还要坐几站」，怎么说？",
+        options: ["How much more stops?", "How many stops more there?", "How long stops to go?", "How many more stops?"],
+        answer: 3, note: "stops 可数用 how many，more 放在数词或名词前表示「还、再」。" },
+      { q: "想问「需要换乘吗」，怎么说？",
+        options: ["Do I need to transfer?", "Need I to transfer?", "Am I need transfer?", "Do I need transfer to?"],
+        answer: 0, note: "need to do 里的 need 是实义动词，疑问句借用助动词 Do，后面留 to。" },
+      { q: "想请对方再说慢一点，怎么说？",
+        options: ["Could you say slow that?", "Can you slower say that?", "Could you say that a bit slower?", "Would you say that more slow?"],
+        answer: 2, note: "修饰动词 say 要用副词 slower，a bit 让语气更客气。" }
+    ]
+  },
+  {
+    id: "cafe", name: "咖啡点单", desc: "点单、改单、结账",
+    cards: [
+      { q: "想说「少放点冰」，怎么说？",
+        options: ["Could you make it with fewer ice?", "Could you less ice make it?", "Could you make it with less ice?", "Make it not much ice, please?"],
+        answer: 2, note: "ice 不可数用 less，fewer 只修饰可数名词复数。" },
+      { q: "想问「可以换成燕麦奶吗」，怎么说？",
+        options: ["Can I swap oat milk it?", "Can I change it to oat milk for?", "Do I swap it with oat milk?", "Can I swap it for oat milk?"],
+        answer: 3, note: "swap A for B 表示「把 A 换成 B」，介词固定用 for。" },
+      { q: "想说「带走，不用杯子也行」，怎么说？",
+        options: ["To go, and I not need a cup.", "To go, and I don't need a cup.", "For go, I don't need cup.", "Take away, I no need a cup."],
+        answer: 1, note: "美式说 to go，英式说 takeaway；否定用 don't need，a cup 别丢冠词。" },
+      { q: "想问「一共多少钱」，怎么说？",
+        options: ["How much is it altogether?", "How many is it altogether?", "How much it is altogether?", "What much is it altogether?"],
+        answer: 0, note: "问价格用 How much，后面保持陈述语序 is it；altogether 放句尾。" },
+      { q: "店员问「for here or to go」，哪句接得上？",
+        options: ["Yes, I am.", "It is five dollars.", "To go, please.", "I like coffee very much."],
+        answer: 2, note: "这是选择疑问句，要直接二选一，不能答 Yes/No，也不用报价格。" },
+      { q: "想说「刚才点错了，能改一下吗」，怎么说？",
+        options: ["I order wrong — could I change it?", "I ordered wrong thing — can change it?", "The wrong order is me — change it?", "I ordered the wrong thing — could I change it?"],
+        answer: 3, note: "order 用过去式 ordered 表示刚才点的，破折号后加一句客气的请求更自然。" }
+    ]
+  },
+  {
+    id: "hotel", name: "酒店入住", desc: "登记、提问、退房",
+    cards: [
+      { q: "想说「我有预订」，怎么说？",
+        options: ["I have reservation in my name.", "I am reserve a room.", "I booked for my name.", "I have a reservation under my name."],
+        answer: 3, note: "reservation 可数要加 a，报预订人名用 under my name。" },
+      { q: "想问「几点可以入住」，怎么说？",
+        options: ["What time I can check in?", "How time can I check in?", "What time can I check in?", "When can I check in the room?"],
+        answer: 2, note: "问时间点用 What time，情态动词 can 放在主语 I 前面。" },
+      { q: "想问「含早餐吗」，怎么说？",
+        options: ["Does the rate include breakfast?", "Is the rate include breakfast?", "Do the rate includes breakfast?", "The rate include breakfast?"],
+        answer: 0, note: "rate 是第三人称单数，实义动词 include 的疑问句用 Does + 原形。" },
+      { q: "想请对方把 Wi-Fi 密码写下来，怎么说？",
+        options: ["Could you write the Wi-Fi password down?", "Could you write down the Wi-Fi password?", "Could you write down it?", "Could you write the password of Wi-Fi down?"],
+        answer: 1, note: "write down 是可拆短语，名词放中间或后面都行，但代词 it 必须放中间。" },
+      { q: "想问「可以晚一点退房吗」，怎么说？",
+        options: ["Could I check out more late?", "Can I late check out?", "May I check out later a bit?", "Could I check out a bit later?"],
+        answer: 3, note: "later 是 late 的比较级，a bit 修饰比较级放前面；check out 别拆开。" },
+      { q: "想问「附近有便利店吗」，怎么说？",
+        options: ["There is a convenience store nearby?", "Is there a convenience store nearby?", "Is there convenience store near?", "Have a convenience store nearby?"],
+        answer: 1, note: "There be 句型疑问句把 Is 提前，a convenience store 别丢冠词，nearby 放句尾。" }
+    ]
+  },
+  {
+    id: "office", name: "办公沟通", desc: "约会议、改期、确认",
+    cards: [
+      { q: "想约明天下午碰一下，怎么说？",
+        options: ["Could we touch base on tomorrow afternoon?", "Could we touch base tomorrow afternoon?", "Could we touch base tomorrow's afternoon?", "Shall we touch base at tomorrow afternoon?"],
+        answer: 1, note: "tomorrow afternoon 本身已是时间状语，前面不加介词，也不用所有格。" },
+      { q: "想说「我这边日程排满了」，怎么说？",
+        options: ["My schedule is fully booked.", "My schedule is full booked.", "I have full booked schedule.", "My schedule booked fully."],
+        answer: 0, note: "fully booked 是固定说法，fully 修饰 booked，表示「排满了」。" },
+      { q: "想问「能把会议推迟到周五吗」，怎么说？",
+        options: ["Could we push the meeting on Friday?", "Could we push to Friday the meeting?", "Could we push the meeting until Friday?", "Could we push the meeting to Friday?"],
+        answer: 3, note: "push ... to + 时间 表示推迟到某天；until 强调「一直到」，语感不同。" },
+      { q: "想说「我把纪要发给你」，怎么说？",
+        options: ["I send you the notes right after the call.", "I'll send the notes for you right after.", "I'll send you the notes right after the call.", "I'll send to you the notes right after the call."],
+        answer: 2, note: "send sb. sth. 双宾语结构，不用加 to；将来安排用 I'll。" },
+      { q: "想确认「这个版本是最终版吗」，怎么说？",
+        options: ["Is this the final version?", "Is this final version?", "Is the version this final?", "This is the final version?"],
+        answer: 0, note: "一般疑问句把 Is 提到句首，this 作主语、the final version 作表语，the 不能省，也别把 this 放到 the 后面。" },
+      { q: "想说「我稍后回复你」，怎么说？",
+        options: ["I'll get back you shortly.", "I get back to you shortly.", "I'll get back to you shortly.", "I'll get back to you in shortly."],
+        answer: 2, note: "get back to sb. 是「回复某人」，to 不能省；shortly 前不加介词。" }
+    ]
+  }
+];
+
+const STORE_KEY = "ogol16.log";
+const $ = id => document.getElementById(id);
+
+function loadLog(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "{}");
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { deck: 0, lastIdx: -1, stats: {} };
+    const deck = Number.isInteger(raw.deck) && raw.deck >= 0 && raw.deck < DECKS.length ? raw.deck : 0;
+    const lastIdx = Number.isInteger(raw.lastIdx) && raw.lastIdx >= -1 && raw.lastIdx < 6 ? raw.lastIdx : -1;
+    const stats = {};
+    if (raw.stats && typeof raw.stats === "object" && !Array.isArray(raw.stats)){
+      Object.keys(raw.stats).forEach(k => {
+        const d = Number(k), v = raw.stats[k];
+        if (!Number.isInteger(d) || d < 0 || d >= DECKS.length || !v || typeof v !== "object") return;
+        const check = n => Number.isInteger(n) && n >= 0 && n <= 9999;
+        if (check(v.right) && check(v.wrong) && check(v.draws)){
+          stats[d] = { right: v.right, wrong: v.wrong, draws: v.draws };
+        }
+      });
+    }
+    return { deck, lastIdx, stats };
+  } catch (e) { return { deck: 0, lastIdx: -1, stats: {} }; }
+}
+
+function saveLog(){
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(log)); return true; }
+  catch (e) { return false; }
+}
+
+let log = loadLog();
+let di = log.deck;
+let queue = [];
+let curIdx = -1;
+let lastIdx = log.lastIdx;
+let picked = -1;
+let answered = false;
+let roundDrawn = 0;
+let roundRight = 0;
+let roundWrong = 0;
+let started = false;
+let startAt = 0;
+let wipeArm = 0;
+let wipeTimer = 0;
+
+function secNow(){ return started ? (Date.now() - startAt) / 1000 : 0; }
+function toast(msg){
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+function setTip(msg, cls){
+  $("tip").className = "tip" + (cls ? " " + cls : "");
+  $("tip").textContent = msg;
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function stat(d){
+  if (!log.stats[d]) log.stats[d] = { right: 0, wrong: 0, draws: 0 };
+  return log.stats[d];
+}
+function record(ok){
+  const s = stat(di);
+  s.draws++;
+  if (ok) s.right++; else s.wrong++;
+  if (!saveLog()) toast("本机存不了，刷新会丢这次记录");
+}
+function draw(){
+  const n = DECKS[di].cards.length;
+  if (queue.length === 0){
+    queue = shuffle(Array.from({ length: n }, (_, i) => i));
+    if (queue.length > 1 && queue[0] === lastIdx){
+      queue.push(queue.shift());
+    }
+    roundDrawn = 0; roundRight = 0; roundWrong = 0;
+  }
+  curIdx = queue.shift();
+  lastIdx = curIdx;
+  picked = -1;
+  answered = false;
+  roundDrawn++;
+  if (!started){ started = true; startAt = Date.now(); }
+  log.deck = di; log.lastIdx = lastIdx;
+  saveLog();
+  $("summary").classList.remove("show");
+  render();
+  setTip("抽到一张新卡：选一个答案，答完会记一笔并给讲评。");
+}
+function pick(k){
+  if (curIdx < 0 || answered) return;
+  const card = DECKS[di].cards[curIdx];
+  const ok = k === card.answer;
+  picked = k;
+  answered = true;
+  if (ok) roundRight++; else roundWrong++;
+  record(ok);
+  render();
+  setTip((ok ? "答对了。" : "这次没答对。") + card.note, ok ? "good" : "bad");
+  if (roundDrawn >= DECKS[di].cards.length) showSummary();
+}
+function showSummary(){
+  const n = DECKS[di].cards.length;
+  const s = stat(di);
+  $("sumTitle").textContent = DECKS[di].name + "：这一轮 " + n + " 张抽完了";
+  $("sumLine").textContent = "这一轮答对 " + roundRight + " 张、答错 " + roundWrong + " 张，用时 " + secNow().toFixed(1) + " 秒。";
+  $("sumBest").textContent = "这一组累计抽 " + s.draws + " 次，答对 " + s.right + "、答错 " + s.wrong + "。";
+  $("summary").classList.add("show");
+}
+function switchDeck(k){
+  di = k;
+  queue = [];
+  curIdx = -1;
+  lastIdx = -1;
+  picked = -1;
+  answered = false;
+  roundDrawn = 0; roundRight = 0; roundWrong = 0;
+  started = false; startAt = 0;
+  log.deck = di; log.lastIdx = lastIdx;
+  saveLog();
+  $("summary").classList.remove("show");
+  render();
+  setTip("换到「" + DECKS[di].name + "」：点「抽一张卡」开始，记录和别的组互不干扰。");
+}
+function render(){
+  const deck = DECKS[di], card = curIdx >= 0 ? deck.cards[curIdx] : null;
+  const s = stat(di);
+  $("tabs").innerHTML = DECKS.map((d, k) =>
+    '<button class="tab' + (k === di ? " on" : "") + '" data-di="' + k + '">' +
+    (k + 1) + ' · ' + d.name + '</button>').join("");
+  $("hProg").textContent = roundDrawn + " / " + deck.cards.length;
+  $("hRight").textContent = String(roundRight);
+  $("hDraws").textContent = String(s.draws);
+  $("hSec").textContent = secNow().toFixed(1) + "s";
+  $("cTag").textContent = deck.name + " · " + deck.desc;
+  $("cDots").innerHTML = Array.from({ length: deck.cards.length }, (_, i) =>
+    '<i class="' + (i === curIdx ? "now" : (i < roundDrawn ? "seen" : "")) + '"></i>').join("");
+  $("cQ").textContent = card ? card.q : "点「抽一张卡」开始";
+  $("opts").innerHTML = card ? card.options.map((o, k) => {
+    let cls = "opt";
+    if (answered && k === card.answer) cls += " good";
+    else if (answered && k === picked) cls += " bad";
+    return '<button class="' + cls + '" data-k="' + k + '" type="button"' +
+      (answered ? " disabled" : "") + '><span class="key">' +
+      "ABCD"[k] + '</span><span>' + o + '</span></button>';
+  }).join("") : "";
+  $("btnDraw").disabled = curIdx >= 0 && !answered;
+  $("btnDraw").textContent = curIdx < 0 ? "抽一张卡 →" :
+    (answered ? (roundDrawn >= deck.cards.length ? "重洗并抽一张 →" : "下一张 →") : "先作答");
+  $("btnReset").disabled = false;
+}
+function bind(){
+  $("tabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-di]");
+    if (b) switchDeck(Number(b.dataset.di));
+  });
+  $("opts").addEventListener("click", e => {
+    const b = e.target.closest("[data-k]");
+    if (b) pick(Number(b.dataset.k));
+  });
+  $("btnDraw").addEventListener("click", draw);
+  $("btnReset").addEventListener("click", () => {
+    queue = [];
+    curIdx = -1;
+    lastIdx = -1;
+    picked = -1;
+    answered = false;
+    roundDrawn = 0; roundRight = 0; roundWrong = 0;
+    started = false; startAt = 0;
+    log.lastIdx = -1;
+    saveLog();
+    $("summary").classList.remove("show");
+    render();
+    setTip("本组已重洗，下一张会重新从 6 张里随机抽。");
+  });
+  $("btnAgain").addEventListener("click", draw);
+  $("btnNext").addEventListener("click", () => switchDeck((di + 1) % DECKS.length));
+  $("btnWipe").addEventListener("click", () => {
+    if (!wipeArm){
+      wipeArm = 1;
+      $("btnWipe").textContent = "再点一次确认清空";
+      clearTimeout(wipeTimer);
+      wipeTimer = setTimeout(() => {
+        wipeArm = 0; $("btnWipe").textContent = "清空记录";
+      }, 3000);
+      return;
+    }
+    wipeArm = 0; clearTimeout(wipeTimer);
+    $("btnWipe").textContent = "清空记录";
+    log = { deck: di, lastIdx: -1, stats: {} };
+    saveLog();
+    switchDeck(di);
+    setTip("本机记录已清空，四副卡组都从 0 开始。");
+  });
+}
+bind();
+render();
+setInterval(() => { if (started && !answered) $("hSec").textContent = secNow().toFixed(1) + "s"; }, 100);
+</script>
+</body>
+</html>

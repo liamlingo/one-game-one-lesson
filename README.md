@@ -203,6 +203,17 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 对话接龙提示词 | `prompts/15-生成对话接龙.md` |
 | 公众号文章 | `articles/15-公众号文章.html` |
 
+## 第十六期：Scene Deck · 场景卡组
+
+四副场景卡组（出行问路 / 咖啡点单 / 酒店入住 / 办公沟通）各 6 张，随机抽一张、答完记一笔；`shuffle()` 只洗副本，抽完自动重洗并避开上一张；答对答错都 `record` 一笔、答完给 `note` 讲评，答错不锁死；抽满 6 张出小结。记录只存一个 `ogol16.log`（`deck`/`lastIdx`/`stats` 按组存 `right`/`wrong`/`draws`），读回逐项校验。仍然零 API、单文件。
+
+| 内容 | 位置 |
+|---|---|
+| 游戏本体（单文件） | `games/16-scene-deck/index.html` |
+| 图文教程 | `docs/16-教程.md` |
+| 场景卡组提示词 | `prompts/16-生成场景卡组.md` |
+| 头条文章 | `articles/16-头条文章.html`（本期发今日头条：单文件 4 个复制按钮） |
+
 ## 目录结构
 
 ```
@@ -249,7 +260,7 @@ one-game-one-lesson/
 
 ## 怎么参与
 
-1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（十五期格式不同，见 CONTRIBUTING）。
+1. **提关卡**：在**当期** `levels/` 加一个 JSON，并在当期 `levels/index.json` 登记一行 → 提 PR。不用碰 `index.html`（十六期格式不同，见 CONTRIBUTING）。
 2. **报 bug / 提想法**：用 Issue 模板，[选一个 `good first issue`](docs/GOOD-FIRST-ISSUES.md) 也行。
 3. 被合并的关卡会写进下一期文章，并署上你的 GitHub ID。
 
