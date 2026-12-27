@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>第 17 课 · 自定义卡组 Deck Studio</title>
+<style>
+:root{
+  --bg:#f5f3ec; --ink:#132a3a; --sub:#5b6f7c;
+  --deep:#132a3a; --deep2:#1d3c50;
+  --gold:#ffd166; --coral:#ff8c69; --line:#ded8c8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  line-height:1.65}
+.wrap{max-width:920px;margin:0 auto;padding:0 16px 56px}
+header{background:var(--deep);color:#f8f6f0;padding:22px 0 18px}
+header .wrap{padding-bottom:0}
+.kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--gold)}
+h1{font-size:23px;margin:6px 0 4px;letter-spacing:-.3px}
+.sub{font-size:13px;color:#bfd2de;margin:0}
+.tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.tab{border:1px solid #3a5c70;background:transparent;color:#dceaf1;
+  border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer}
+.tab.on{background:var(--gold);border-color:var(--gold);color:#132a3a;font-weight:800}
+.grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px;margin-top:18px;align-items:start}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.panel h2{font-size:15px;margin:0 0 4px;color:var(--ink)}
+.panel .hint{font-size:12px;color:var(--sub);margin:0 0 14px}
+label{display:block;font-size:12px;font-weight:800;color:var(--sub);margin:10px 0 5px}
+input[type=text],textarea,select{width:100%;border:1px solid var(--line);border-radius:7px;
+  padding:8px 10px;font:inherit;font-size:13.5px;color:var(--ink);background:#fcfbf8}
+textarea{resize:vertical;min-height:60px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.card-edit{border:1px solid var(--line);border-radius:9px;padding:12px;margin-top:12px;background:#fcfbf8}
+.card-edit .chead{display:flex;justify-content:space-between;align-items:center;
+  font-size:12px;font-weight:800;color:var(--deep);letter-spacing:.5px}
+.opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+@media(max-width:480px){.opts-grid{grid-template-columns:1fr}}
+.opt-line{display:flex;gap:6px;align-items:center}
+.opt-line .k{width:20px;font-size:12px;font-weight:800;color:var(--sub)}
+.btn{border:0;border-radius:8px;padding:9px 14px;font-size:13.5px;cursor:pointer;
+  background:var(--deep);color:#fff;font-weight:800}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.alt{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn.gold{background:var(--gold);color:#132a3a}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--sub);
+  font-size:12px;padding:6px 10px;font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.validation{margin-top:12px;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.7}
+.validation.ok{background:#e9f8f2;color:#0f6b53;border:1px solid #b7e7d7}
+.validation.err{background:#fff2ee;color:#a23d28;border:1px solid #f6cfc4}
+.validation ul{margin:4px 0 0;padding-left:18px}
+.play-box{background:#f8f9fd;border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px}
+.tag{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;
+  padding:4px 8px;background:#e6f1f4;color:var(--deep);margin-bottom:8px}
+.tag.gold{background:#fff2d4;color:#8a6100}
+.prompt{font-size:15.5px;font-weight:700;margin:8px 0 14px;line-height:1.65}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+  border-radius:9px;padding:11px 12px;font:inherit;font-size:14px;color:var(--ink);
+  cursor:pointer;display:flex;gap:9px;align-items:flex-start}
+.opt .key{flex:0 0 22px;height:22px;border-radius:5px;background:#e6f1f4;
+  color:var(--deep);font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.opt.good{border-color:#22a582;background:#eafaf4}
+.opt.bad{border-color:var(--coral);background:#fff2ee}
+.opt.good .key{background:#22a582;color:#fff}
+.opt.bad .key{background:var(--coral);color:#fff}
+.tip{margin-top:12px;border-radius:8px;padding:10px 12px;font-size:13px;
+  background:#fff;border:1px solid var(--line);border-left:4px solid var(--gold);min-height:42px}
+.tip.good{border-left-color:#22a582}
+.tip.bad{border-left-color:var(--coral)}
+.hud{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px;color:var(--sub)}
+.hud b{color:var(--ink)}
+.result{margin-top:12px;background:var(--deep);color:#f8f6f0;border-radius:10px;padding:14px 16px;display:none}
+.result.show{display:block}
+.result h3{font-size:16px;margin:0 0 6px;color:var(--gold)}
+.result p{font-size:13px;color:#cfe0e9;margin:4px 0}
+.foot{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--sub);line-height:1.85}
+.foot code{background:#e8e2d3;padding:1px 5px;border-radius:4px;color:var(--deep)}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">一个游戏一节课 · 第 17 课</div>
+    <h1>自定义卡组 · Deck Studio</h1>
+    <p class="sub">从「抽别人打包好的卡」到「自己出题打包」：填表、校验、存本机、导入导出，立刻能抽着练。</p>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="grid">
+    <section class="panel">
+      <h2>① 编辑卡组</h2>
+      <p class="hint">一张卡 = 题干 + 4 个选项 + 正确答案 + 一句解析；改完校验通过才能保存。</p>
+      <label for="fName">卡组名（1–12 字）</label>
+      <input type="text" id="fName" maxlength="24" placeholder="例如：我常犯的 6 个错"/>
+      <label for="fDesc">一句话说明（≤40 字）</label>
+      <input type="text" id="fDesc" maxlength="60" placeholder="例如：从自己错题里挑出来的六句"/>
+      <div id="cardList"></div>
+      <div class="bar">
+        <button class="btn alt" id="btnAddCard">＋ 加一张卡</button>
+        <button class="btn" id="btnSave">保存卡组</button>
+        <button class="btn ghost" id="btnExport">导出 JSON</button>
+      </div>
+      <div class="validation" id="validation"></div>
+    </section>
+
+    <section class="panel">
+      <h2>② 导入 / 试玩</h2>
+      <p class="hint">把别人导出的 JSON 粘进来，点「导入并校验」；也可以直接试玩当前卡组。</p>
+      <label for="fImport">导入 JSON（支持带 ```json 围栏）</label>
+      <textarea id="fImport" rows="4" placeholder='{"app":"one-game-one-lesson","format":1,"kind":"deck","data":{...}}'></textarea>
+      <div class="bar">
+        <button class="btn alt" id="btnImport">导入并校验</button>
+        <button class="btn gold" id="btnPlay">试玩这份卡组</button>
+      </div>
+      <div class="play-box" id="playBox"></div>
+      <div class="tip" id="tip">先在左边填卡组，或点「试玩这份卡组」用示例卡组开一局。</div>
+      <div class="result" id="result">
+        <h3 id="resTitle">抽完了！</h3>
+        <p id="resStat"></p>
+        <div class="bar"><button class="btn gold" id="btnAgain">再洗一次</button></div>
+      </div>
+    </section>
+  </div>
+  <div class="foot">
+    单文件、零 API；自建卡组只存本机 <code>ogol17.decks</code>，导出 JSON 可带走或换设备。源码与教程：
+    <a href="https://github.com/liamlingo/one-game-one-lesson" target="_blank">one-game-one-lesson</a>。
+  </div>
+</div>
+<script>
+const STORE_KEY = "ogol17.decks";
+
+function blankCard(){
+  return { q: "", options: ["", "", "", ""], answer: 0, why: "" };
+}
+function clean(deck){
+  if (!deck || typeof deck !== "object") return { id: "", name: "", desc: "", cards: [] };
+  const cards = Array.isArray(deck.cards) ? deck.cards.map(c => ({
+    q: String((c && c.q) || "").trim(),
+    options: Array.isArray(c && c.options) ? c.options.map(o => String(o || "").trim()) : [],
+    answer: Number(c && c.answer),
+    why: String((c && c.why) || "").trim()
+  })) : [];
+  return {
+    id: String(deck.id || ""),
+    name: String(deck.name || "").trim(),
+    desc: String(deck.desc || "").trim(),
+    cards: cards
+  };
+}
+const SAMPLE = clean({
+  id: "sample", name: "我常犯的 6 个错", desc: "从自己错题里挑出来的六句",
+  cards: [
+    { q: "Could I ___ a large black coffee, please?", options: ["having","have","had","to have"], answer: 1, why: "could 后接动词原形" },
+    { q: "I'd like to ___ in for flight CA123.", options: ["checking","check","checked","to check"], answer: 1, why: "would like to 后接原形，check in 是值机" },
+    { q: "Please keep your boarding ___ until you land.", options: ["pass","card","ticket","paper"], answer: 0, why: "boarding pass 是登机牌" },
+    { q: "I'll call your ___ when it's ready.", options: ["number","name","order","table"], answer: 1, why: "取餐叫名字，call your name" },
+    { q: "Please sign your name at the ___ of the form.", options: ["button","bottom","top","corner"], answer: 1, why: "bottom 底部，与 button 易混" },
+    { q: "Could I ___ a parcel to Shenzhen?", options: ["sending","sent","send","to send"], answer: 2, why: "would like to 后接原形 send" }
+  ]
+});
+
+const $ = id => document.getElementById(id);
+let decks = [], editing = null, editIdx = -1;
+let playDeck = null, queue = [], cur = -1, picked = -1, seen = 0, miss = 0;
+let startAt = 0, phase = "idle";
+
+function esc(s){
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                  .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function validate(deck){
+  const errs = [];
+  if (!deck || typeof deck !== "object") return ["卡组不是对象"];
+  const name = (deck.name || "").trim();
+  if (!name || name.length > 12) errs.push("卡组名需 1–12 字");
+  if ((deck.desc || "").length > 40) errs.push("说明不超过 40 字");
+  if (!Array.isArray(deck.cards) || deck.cards.length < 2 || deck.cards.length > 20)
+    errs.push("卡片数量需 2–20 张");
+  else deck.cards.forEach((c, i) => {
+    const n = "第 " + (i + 1) + " 张：";
+    if (!c || typeof c !== "object"){ errs.push(n + "卡片格式不对"); return; }
+    if (!String(c.q || "").trim()) errs.push(n + "题干不能为空");
+    if (!Array.isArray(c.options) || c.options.length !== 4) errs.push(n + "需要 4 个选项");
+    else {
+      const opts = c.options.map(o => String(o || "").trim());
+      if (opts.some(o => !o)) errs.push(n + "选项不能为空");
+      if (new Set(opts).size !== 4) errs.push(n + "4 个选项不能重复");
+    }
+    if (!Number.isInteger(c.answer) || c.answer < 0 || c.answer > 3) errs.push(n + "正确答案需选 A–D");
+    if (!String(c.why || "").trim() || String(c.why).length > 40) errs.push(n + "解析需 1–40 字");
+  });
+  return errs;
+}
+function loadDecks(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORE_KEY) || "[]");
+    if (!Array.isArray(raw)) return [];
+    const out = [];
+    for (const d of raw){
+      const c = clean(d);
+      if (!/^d[a-z0-9]{4,20}$/.test(c.id)) continue;
+      if (validate(c).length) continue;
+      if (out.some(x => x.id === c.id)) continue;
+      out.push(c);
+    }
+    return out.slice(0, 20);
+  } catch (e) { return []; }
+}
+function saveDecks(list){
+  try {
+    localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 20)));
+    return true;
+  } catch (e) { return false; }
+}
+function exportEnvelope(deck){
+  return {
+    app: "one-game-one-lesson", format: 1, kind: "deck",
+    exportedAt: new Date().toISOString(), data: clean(deck)
+  };
+}
+function parseImport(text){
+  let s = String(text || "").trim();
+  s = s.replace(/^`{3}(?:json)?\s*/i, "").replace(/\s*`{3}$/, "");
+  let obj;
+  try { obj = JSON.parse(s); } catch (e) { return { err: "JSON 解析失败：检查括号和引号" }; }
+  const deck = obj && obj.kind === "deck" && obj.data ? obj.data : obj;
+  const c = clean(deck);
+  const errs = validate(c);
+  if (errs.length) return { err: errs.join("；") };
+  c.id = "d" + Date.now().toString(36);
+  return { deck: c };
+}
+function shuffle(a){
+  const out = a.slice();
+  for (let i = out.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = out[i]; out[i] = out[j]; out[j] = t;
+  }
+  return out;
+}
+function setTip(text, kind){
+  const el = $("tip");
+  el.textContent = text;
+  el.className = "tip" + (kind ? " " + kind : "");
+}
+function startPlay(deck){
+  playDeck = JSON.parse(JSON.stringify(deck));
+  queue = shuffle(playDeck.cards.map((_, i) => i));
+  cur = -1; picked = -1; seen = 0; miss = 0; startAt = 0; phase = "idle";
+  $("result").classList.remove("show");
+  setTip("卡组「" + playDeck.name + "」已洗好，共 " + playDeck.cards.length +
+         " 张；点「抽一张」开练，答错可重挑，答对记一笔。");
+  renderPlay();
+}
+function drawCard(){
+  if (phase !== "idle" && phase !== "feedback") return;
+  if (!queue.length){ finishPlay(); return; }
+  cur = queue.shift();
+  picked = -1;
+  phase = "answering";
+  if (!startAt) startAt = Date.now();
+  renderPlay();
+}
+function answerCard(k){
+  if (phase !== "answering") return;
+  const card = playDeck.cards[cur], ok = k === card.answer;
+  picked = k;
+  if (ok){
+    seen++;
+    if (!queue.length){ finishPlay(); return; }
+    phase = "feedback";
+    setTip("答对：" + card.why + "。点「抽下一张」继续。", "good");
+  } else {
+    miss++;
+    setTip("这张还没选对：检查题干，再挑一次（已标红，不锁死）。", "bad");
+  }
+  renderPlay();
+}
+function finishPlay(){
+  phase = "done";
+  const sec = ((Date.now() - startAt) / 1000).toFixed(1);
+  $("resTitle").textContent = "抽完了 · " + playDeck.name;
+  $("resStat").textContent = "答对 " + seen + " 张、失误 " + miss + " 次、用时 " + sec + " 秒。";
+  $("result").classList.add("show");
+  setTip("这组自建卡刷完了，点「再洗一次」换一个出题顺序。", "good");
+  renderPlay();
+}
+
+function renderTabs(){
+  const all = [{ id: "sample", name: SAMPLE.name }, ...decks.map(d => ({ id: d.id, name: d.name }))];
+  $("tabs").innerHTML = all.map(d =>
+    '<button class="tab' + (editing && editing.id === d.id ? " on" : "") +
+    '" data-id="' + esc(d.id) + '">' + esc(d.name) + '</button>').join("") +
+    '<button class="tab' + (editIdx === -1 && editing && editing.id !== "sample" ? " on" : "") +
+    '" data-id="__new">＋ 新建卡组</button>';
+}
+function renderEdit(){
+  $("fName").value = editing.name;
+  $("fDesc").value = editing.desc;
+  $("cardList").innerHTML = editing.cards.map((c, i) =>
+    '<div class="card-edit" data-card="' + i + '">' +
+      '<div class="chead"><span>第 ' + (i + 1) + ' 张卡</span>' +
+      '<button class="btn ghost" data-del="' + i + '"' +
+      (editing.cards.length <= 2 ? " disabled" : "") + '>删除</button></div>' +
+      '<label>题干</label><input type="text" data-field="q" data-card="' + i +
+      '" value="' + esc(c.q) + '" placeholder="一句英文或一个问题"/>' +
+      '<div class="opts-grid">' +
+        c.options.map((o, k) =>
+          '<div class="opt-line"><span class="k">' + "ABCD"[k] + '</span>' +
+          '<input type="text" data-field="opt" data-card="' + i + '" data-opt="' + k +
+          '" value="' + esc(o) + '" placeholder="选项 ' + "ABCD"[k] + '"/></div>').join("") +
+      '</div>' +
+      '<label>正确答案</label><select data-field="answer" data-card="' + i + '">' +
+        ["A","B","C","D"].map((t, k) =>
+          '<option value="' + k + '"' + (c.answer === k ? " selected" : "") + '>' + t + '</option>').join("") +
+      '</select>' +
+      '<label>解析（1–40 字）</label><input type="text" data-field="why" data-card="' + i +
+      '" value="' + esc(c.why) + '" placeholder="答对或答错时给一句理由"/>' +
+    '</div>').join("");
+  renderValidation();
+}
+function renderValidation(){
+  const errs = validate(editing);
+  const el = $("validation");
+  if (errs.length){
+    el.className = "validation err";
+    el.innerHTML = "<b>还有 " + errs.length + " 处要改：</b><ul>" +
+      errs.slice(0, 6).map(e => "<li>" + esc(e) + "</li>").join("") +
+      (errs.length > 6 ? "<li>……其余 " + (errs.length - 6) + " 处</li>" : "") + "</ul>";
+  } else {
+    el.className = "validation ok";
+    el.textContent = "校验全过：" + editing.cards.length + " 张卡可以保存，也可以直接导出 JSON。";
+  }
+  $("btnSave").disabled = errs.length > 0;
+  $("btnExport").disabled = errs.length > 0;
+}
+function renderPlay(){
+  const box = $("playBox");
+  const hud = playDeck
+    ? '<div class="hud"><span>卡组 <b>' + esc(playDeck.name) + '</b></span>' +
+      '<span>已抽 <b>' + (seen + (phase === "answering" ? 1 : 0)) + ' / ' + playDeck.cards.length + '</b></span>' +
+      '<span>失误 <b>' + miss + '</b></span></div>' : "";
+  if (!playDeck){
+    box.innerHTML = '<div class="tag">等待开局</div><div class="prompt" style="margin-bottom:0">' +
+      '点「试玩这份卡组」用示例卡开一局，或先在左边填自己的卡。</div>' + hud;
+    return;
+  }
+  if (phase === "done"){
+    box.innerHTML = '<div class="tag">已抽完</div>' + hud;
+    return;
+  }
+  if (phase === "idle" || cur < 0){
+    box.innerHTML = '<div class="tag">准备抽卡</div><div class="prompt" style="margin-bottom:0">' +
+      (queue.length ? "还剩 " + queue.length + " 张没抽，点「抽一张」。" : "主卡抽完了。") +
+      '</div><div class="bar"><button class="btn gold" id="btnDraw">抽一张</button></div>' + hud;
+    return;
+  }
+  const card = playDeck.cards[cur];
+  box.innerHTML = '<span class="tag gold">第 ' + (seen + 1) + ' 张 · 随机抽到</span>' +
+    '<div class="prompt">' + esc(card.q) + '</div>' +
+    '<div class="opts">' + card.options.map((t, k) => {
+      let cls = "opt";
+      if (picked === k) cls += (k === card.answer ? " good" : " bad");
+      return '<button class="' + cls + '" data-k="' + k + '"><span class="key">' +
+             "ABCD"[k] + '</span><span>' + esc(t) + '</span></button>';
+    }).join("") + '</div>' +
+    (phase === "feedback" ? '<div class="bar"><button class="btn gold" id="btnDraw">抽下一张</button></div>' : "") +
+    hud;
+}
+function selectDeck(id){
+  if (id === "__new"){
+    editing = clean({ id: "d" + Date.now().toString(36), name: "", desc: "", cards: [blankCard(), blankCard()] });
+    editIdx = -1;
+  } else if (id === "sample"){
+    editing = JSON.parse(JSON.stringify(SAMPLE));
+    editIdx = -2;
+  } else {
+    const idx = decks.findIndex(d => d.id === id);
+    if (idx < 0) return;
+    editing = JSON.parse(JSON.stringify(decks[idx]));
+    editIdx = idx;
+  }
+  renderTabs(); renderEdit();
+}
+function bind(){
+  $("tabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-id]");
+    if (b) selectDeck(b.dataset.id);
+  });
+  $("fName").addEventListener("input", e => { editing.name = e.target.value; renderValidation(); });
+  $("fDesc").addEventListener("input", e => { editing.desc = e.target.value; renderValidation(); });
+  $("cardList").addEventListener("input", e => {
+    const el = e.target, i = Number(el.dataset.card);
+    if (!el.dataset.field || isNaN(i)) return;
+    const c = editing.cards[i];
+    if (el.dataset.field === "q") c.q = el.value;
+    else if (el.dataset.field === "why") c.why = el.value;
+    else if (el.dataset.field === "opt") c.options[Number(el.dataset.opt)] = el.value;
+    renderValidation();
+  });
+  $("cardList").addEventListener("change", e => {
+    const el = e.target, i = Number(el.dataset.card);
+    if (el.dataset.field === "answer" && editing.cards[i]) editing.cards[i].answer = Number(el.value);
+    renderValidation();
+  });
+  $("cardList").addEventListener("click", e => {
+    const b = e.target.closest("[data-del]");
+    if (!b || editing.cards.length <= 2) return;
+    editing.cards.splice(Number(b.dataset.del), 1);
+    renderEdit();
+  });
+  $("btnAddCard").addEventListener("click", () => {
+    if (editing.cards.length >= 20) return;
+    editing.cards.push(blankCard());
+    renderEdit();
+  });
+  $("btnSave").addEventListener("click", () => {
+    if (validate(editing).length) return;
+    const c = clean(editing);
+    const list = decks.slice();
+    const idx = list.findIndex(d => d.id === c.id);
+    if (idx >= 0) list[idx] = c; else list.push(c);
+    if (!saveDecks(list)){ setTip("本机存不了，可先导出 JSON 带走。", "bad"); return; }
+    decks = loadDecks();
+    selectDeck(c.id);
+    setTip("卡组「" + c.name + "」已存到本机 ogol17.decks，刷新页面还在。", "good");
+  });
+  $("btnExport").addEventListener("click", () => {
+    if (validate(editing).length) return;
+    const text = JSON.stringify(exportEnvelope(editing), null, 2);
+    $("fImport").value = text;
+    setTip("已把当前卡组按信封格式填进导入框，复制走就是一份可带走的 JSON。", "good");
+  });
+  $("btnImport").addEventListener("click", () => {
+    const r = parseImport($("fImport").value);
+    if (r.err){ setTip("导入失败：" + r.err, "bad"); return; }
+    const list = decks.concat([r.deck]);
+    if (!saveDecks(list)){ setTip("导入通过校验，但本机存不了，请保留 JSON 文本。", "bad"); return; }
+    decks = loadDecks();
+    selectDeck(r.deck.id);
+    setTip("导入成功：「" + r.deck.name + "」已校验并存为本机新卡组。", "good");
+  });
+  $("btnPlay").addEventListener("click", () => {
+    const errs = validate(editing);
+    if (errs.length){ setTip("先改完左边的 " + errs.length + " 处问题再试玩。", "bad"); return; }
+    startPlay(editing);
+  });
+  $("btnAgain").addEventListener("click", () => { if (playDeck) startPlay(playDeck); });
+  $("playBox").addEventListener("click", e => {
+    if (e.target.closest("#btnDraw")) drawCard();
+    const o = e.target.closest("[data-k]");
+    if (o) answerCard(Number(o.dataset.k));
+  });
+}
+decks = loadDecks();
+selectDeck("sample");
+bind();
+</script>
+</body>
+</html>
