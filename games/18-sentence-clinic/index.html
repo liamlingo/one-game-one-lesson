@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>第 18 课 · 句子门诊 Sentence Clinic</title>
+<style>
+:root{
+  --bg:#eef3f7; --ink:#12263a; --sub:#587089;
+  --deep:#12263a; --deep2:#1c3a57;
+  --blue:#2f7df6; --sky:#8fc2ff;
+  --coral:#d9432c; --mint:#127c5e; --line:#d3dfe9; --paper:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 56px}
+header{background:var(--deep);color:#f8f6f0;padding:22px 0 18px}
+header .wrap{padding-bottom:0}
+.kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--sky)}
+h1{font-size:23px;margin:6px 0 4px;letter-spacing:-.3px}
+.sub{font-size:13px;color:#bfd2de;margin:0}
+.tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.tab{border:1px solid #3a5c70;background:transparent;color:#dceaf1;
+  border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;text-align:left}
+.tab small{display:block;font-size:11px;opacity:.78;font-weight:400}
+.tab.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:800}
+.tab.on small{opacity:.92}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:18px}
+.hud{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--sub);align-items:center}
+.hud b{color:var(--ink);font-size:14px}
+.hud .pill{background:#eaf2fb;color:#1c4f9c;border-radius:6px;padding:2px 8px;font-weight:800;font-size:11.5px}
+.caseno{margin-top:14px;font-size:11.5px;font-weight:800;letter-spacing:1.5px;color:var(--blue)}
+.sentence{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.seg{border:1.5px solid var(--line);background:#fbfdff;color:var(--ink);
+  border-radius:9px;padding:8px 12px;font:inherit;font-size:16.5px;font-weight:600;
+  cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:border-color .15s,background .15s}
+.seg .sk{width:18px;height:18px;border-radius:50%;background:#e3edf6;color:var(--sub);
+  font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.seg:hover:not(:disabled){border-color:var(--blue);background:#f2f7ff}
+.seg:disabled{cursor:default}
+.seg.hot{border-color:var(--coral);background:#fff1ed;color:var(--coral)}
+.seg.hot .sk{background:var(--coral);color:#fff}
+.seg.dead{border-style:dashed;border-color:#e8b3a8;color:#a5766c;background:#fdf6f4;text-decoration:line-through;opacity:.72}
+.seg.dead .sk{background:#f4cfc7;color:#8a3c2e}
+.seg.cured{border-color:var(--mint);background:#e9f7f1;color:#0d5b45}
+.seg.cured .sk{background:var(--mint);color:#fff}
+.seg.mute{opacity:.78;border-color:#e3ebf2}
+.tip{margin-top:14px;border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.7;
+  background:#f4f8fc;border:1px solid var(--line);border-left:4px solid var(--blue);min-height:44px}
+.tip.good{border-left-color:var(--mint);background:#eef9f4;color:#0d5b45}
+.tip.bad{border-left-color:var(--coral);background:#fdf1ee;color:#9c2f1e}
+.label{font-size:11.5px;font-weight:800;letter-spacing:1px;color:var(--sub);margin:16px 0 7px}
+.fixes{display:flex;flex-direction:column;gap:8px}
+.fx{width:100%;text-align:left;background:#fbfdff;border:1.5px solid var(--line);
+  border-radius:9px;padding:10px 13px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);
+  cursor:pointer;display:flex;gap:9px;align-items:center}
+.fx .arrow{color:var(--blue);font-weight:800}
+.fx:hover:not(:disabled){border-color:var(--blue);background:#f2f7ff}
+.fx:disabled{cursor:default}
+.fx.bad{border-color:#e8b3a8;background:#fdf1ee;color:#9c2f1e}
+.fx.bad .arrow{color:var(--coral)}
+.fx.good{border-color:var(--mint);background:#e9f7f1;color:#0d5b45}
+.fx.good .arrow{color:var(--mint)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+.btn{border:0;border-radius:9px;padding:10px 16px;font-size:13.5px;cursor:pointer;
+  background:var(--deep);color:#fff;font-weight:800}
+.btn.blue{background:var(--blue)}
+.btn.alt{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.cured-line{margin-top:14px;background:#eef9f4;border:1px solid #bfe5d6;border-radius:10px;padding:12px 14px}
+.cured-line .cl-label{font-size:11.5px;font-weight:800;letter-spacing:1px;color:#0d5b45}
+.cured-line .cl-text{font-size:17.5px;font-weight:800;color:#0b3d30;margin-top:3px;line-height:1.5}
+.why{font-size:13.5px;color:#155e49;margin-top:6px}
+.summary{display:none}
+.summary.show{display:block}
+.summary h2{font-size:20px;margin:0 0 6px}
+.summary .big{font-size:15px;color:var(--ink);margin:4px 0}
+.summary .rec{margin-top:10px;font-size:13px;color:var(--sub)}
+.summary .rec.star{color:#8a5a00;font-weight:800;background:#fff6dc;border-radius:7px;padding:8px 11px}
+.foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);
+  font-size:12px;color:var(--sub);line-height:1.85}
+.foot code{background:#dde8f1;padding:1px 5px;border-radius:4px;color:var(--ink)}
+@media(max-width:520px){
+  .seg{font-size:15px;padding:7px 10px}
+  .panel{padding:15px 14px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">一个游戏一节课 · 第 18 课</div>
+    <h1>句子门诊 · Sentence Clinic</h1>
+    <p class="sub">一句话只错一处：先点出病灶那一段，再从三个改法里选对处方，把整句缝回去。</p>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</header>
+<div class="wrap">
+  <section class="panel" id="panel">
+    <div class="hud" id="hud"></div>
+    <div id="caseBox"></div>
+    <div class="tip" id="tip"></div>
+    <div id="nextBar" class="bar"></div>
+  </section>
+  <section class="panel summary" id="summary"></section>
+  <div class="foot">
+    单文件、零 API；每题错只落在一段，误诊过的段当场封存。最佳成绩只存本机 <code>ogol18.best</code>（按关卡编号记误诊次数与用时）。源码与教程：
+    <a href="https://github.com/liamlingo/one-game-one-lesson" target="_blank">one-game-one-lesson</a>。
+  </div>
+</div>
+<script>
+const BEST_KEY = "ogol18.best";
+const CASES = [
+  { id: "clinic", name: "门诊", topic: "主谓一致 · 单复数 · 冠词", items: [
+    { segs: ["My brother", "go", "to the gym", "every morning."], bad: 1,
+      fix: ["going", "goes", "went"], answer: 1, why: "主语第三人称单数，一般现在时用 goes" },
+    { segs: ["There is", "three apples", "on the table", "for us."], bad: 0,
+      fix: ["There are", "There was", "There be"], answer: 0, why: "three apples 是复数，there be 用 are" },
+    { segs: ["She", "have", "two brothers", "and a sister."], bad: 1,
+      fix: ["have to", "having", "has"], answer: 2, why: "she 是第三人称单数，用 has 不用原形 have" },
+    { segs: ["I saw", "an old man", "with", "a umbrella in his hand."], bad: 3,
+      fix: ["an umbrella in his hand.", "the umbrella in his hand.", "umbrella in his hand."], answer: 0, why: "umbrella 元音开头，泛指用 an" },
+    { segs: ["Each of the students", "have", "a notebook", "for the class."], bad: 1,
+      fix: ["have got", "having", "has"], answer: 2, why: "each 作主语算单数，谓语用 has" }
+  ]},
+  { id: "followup", name: "复诊", topic: "时态 · 条件句 · 比较级 · 被动", items: [
+    { segs: ["I", "have went", "to Japan", "twice."], bad: 1,
+      fix: ["has been", "have been", "have gone"], answer: 1, why: "去过又回来了，用 have been to" },
+    { segs: ["She is work", "at a hospital", "downtown", "near the river."], bad: 0,
+      fix: ["She works", "She work", "She working"], answer: 0, why: "一般现在时用 works，不能用 be + 原形" },
+    { segs: ["If it", "will rain", "tomorrow,", "we'll stay home."], bad: 1,
+      fix: ["rained", "rains", "is raining"], answer: 1, why: "if 条件句主将从现，从句用现在时" },
+    { segs: ["My new phone", "is", "more cheaper", "than my old one."], bad: 2,
+      fix: ["cheapest", "more cheap", "cheaper"], answer: 2, why: "cheaper 已是比较级，前面不能再加 more" },
+    { segs: ["The letter", "was wrote", "by my sister", "last night."], bad: 1,
+      fix: ["was written", "wrote", "was writing"], answer: 0, why: "信是被写的，被动语态用 was written" }
+  ]},
+  { id: "consult", name: "会诊", topic: "固定介词 · 宾语从句 · 连词", items: [
+    { segs: ["I'm looking forward", "to", "see", "you again."], bad: 2,
+      fix: ["saw", "seen", "seeing"], answer: 2, why: "look forward to 后面接动词 -ing" },
+    { segs: ["She is good in", "solving", "math problems", "after class."], bad: 0,
+      fix: ["She is good at", "She good at", "She is good on"], answer: 0, why: "be good at 擅长，介词固定用 at" },
+    { segs: ["It", "depends", "of the weather", "this weekend."], bad: 2,
+      fix: ["in the weather", "for the weather", "on the weather"], answer: 2, why: "depend on 取决于，介词固定用 on" },
+    { segs: ["She asked me", "what time", "did the shop open", "on Sunday."], bad: 2,
+      fix: ["the shop opens", "the shop opened", "did the shop opened"], answer: 1, why: "宾语从句不倒装，时态跟 asked 用过去" },
+    { segs: ["Although", "but it was raining,", "we went out", "for dinner."], bad: 1,
+      fix: ["it was raining,", "but it was raining,", "and it was raining,"], answer: 0, why: "although 和 but 不能连用，去掉 but" }
+  ]}
+];
+const TOTAL = 5;
+const $ = id => document.getElementById(id);
+let level = 0, idx = 0, order = [], phase = "diagnose";
+let miss = 0, solved = 0, wrongSegs = [], wrongFixes = [], fixedOk = -1, startAt = 0;
+let best = loadBest(), newRec = false, storeOk = true, finishSec = 0;
+
+function esc(s){
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
+                  .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function loadBest(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(BEST_KEY) || "{}");
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+    const out = {};
+    for (let i = 0; i < CASES.length; i++){
+      const b = raw[String(i)];
+      if (!b || typeof b !== "object" || Array.isArray(b)) continue;
+      const m = Number(b.miss), s = Number(b.sec);
+      if (!Number.isInteger(m) || m < 0 || m > 99) continue;
+      if (!isFinite(s) || s <= 0 || s > 3600) continue;
+      out[String(i)] = { miss: m, sec: Math.round(s * 10) / 10 };
+    }
+    return out;
+  } catch (e) { return {}; }
+}
+function saveBest(){
+  try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); return true; }
+  catch (e) { return false; }
+}
+function fmtBest(b){
+  return b ? "误诊 " + b.miss + " 次 · " + b.sec + " 秒" : "暂无";
+}
+function curItem(){ return CASES[level].items[order[idx]]; }
+function curedSentence(item){
+  return item.segs.map((s, i) => i === item.bad ? item.fix[item.answer] : s).join(" ");
+}
+function setTip(text, kind){
+  const el = $("tip");
+  el.textContent = text;
+  el.className = "tip" + (kind ? " " + kind : "");
+}
+
+function startLevel(){
+  order = shuffle(CASES[level].items.map((_, i) => i));
+  idx = 0; phase = "diagnose";
+  miss = 0; solved = 0; wrongSegs = []; wrongFixes = []; fixedOk = -1;
+  newRec = false; storeOk = true;
+  startAt = Date.now();
+  setTip("读整句，点出有问题的那一段。点错会封存那一段，并记一次误诊。");
+  render();
+}
+function selectLevel(i){
+  level = i;
+  startLevel();
+}
+function tapSeg(i){
+  if (phase !== "diagnose") return;
+  const item = curItem();
+  if (wrongSegs.indexOf(i) >= 0) return;
+  if (i === item.bad){
+    phase = "fix";
+    setTip("病灶就在第 " + (i + 1) + " 段。下面三个改法，选一个把句子缝回去。");
+  } else {
+    wrongSegs.push(i);
+    miss++;
+    if (wrongSegs.length === TOTAL - 1){
+      setTip("第 " + (i + 1) + " 段没问题，误诊 +1。前 " + wrongSegs.length + " 段都排除了，只剩一段没查。", "bad");
+    } else {
+      setTip("第 " + (i + 1) + " 段没问题，已封存，误诊 +1。再看看别的段。", "bad");
+    }
+  }
+  render();
+}
+function pickFix(k){
+  if (phase !== "fix") return;
+  const item = curItem();
+  if (k === item.answer){
+    fixedOk = k;
+    solved++;
+    phase = "repaired";
+    setTip("缝合成功：虚线整句换成了正确改法，读一遍再点「下一例」。", "good");
+  } else {
+    wrongFixes.push(k);
+    miss++;
+    setTip("换成「" + item.fix[k] + "」还是不通，误诊 +1。再挑一个更顺的。", "bad");
+  }
+  render();
+}
+function nextCase(){
+  if (phase !== "repaired") return;
+  if (idx + 1 >= TOTAL){ finishLevel(); return; }
+  idx++; phase = "diagnose"; wrongSegs = []; wrongFixes = []; fixedOk = -1;
+  setTip("新病例：读整句，点出有问题的那一段。");
+  render();
+}
+function finishLevel(){
+  const sec = Math.round((Date.now() - startAt) / 100) / 10;
+  const key = String(level), prev = best[key];
+  finishSec = sec;
+  newRec = !prev || miss < prev.miss || (miss === prev.miss && sec < prev.sec);
+  if (newRec){
+    best[key] = { miss: miss, sec: Math.max(sec, 0.1) };
+    storeOk = saveBest();
+  }
+  phase = "done";
+  render();
+}
+function renderTabs(){
+  $("tabs").innerHTML = CASES.map((c, i) =>
+    '<button class="tab' + (i === level ? " on" : "") + '" data-lv="' + i + '">' +
+    (i + 1) + " · " + esc(c.name) + "<small>" + esc(c.topic) + "</small></button>").join("");
+}
+function render(){
+  renderTabs();
+  const c = CASES[level];
+  const item = curItem();
+  $("hud").innerHTML =
+    '<span>第 ' + (level + 1) + ' 关 <b>' + esc(c.name) + '</b></span>' +
+    '<span class="pill">病例 ' + Math.min(idx + 1, TOTAL) + ' / ' + TOTAL + '</span>' +
+    '<span>治好 <b>' + solved + '</b></span>' +
+    '<span>误诊 <b>' + miss + '</b></span>' +
+    '<span>本关最佳 <b>' + fmtBest(best[String(level)]) + '</b></span>';
+
+  if (phase === "done"){
+    $("panel").style.display = "none";
+    const b = best[String(level)];
+    const recCls = "rec" + (newRec ? " star" : "");
+    const recTxt = newRec
+      ? "★ 新纪录！本关最佳更新为 " + fmtBest(b) + (storeOk ? "" : "（本机存不了，刷新后不保留）")
+      : "本关最佳：" + fmtBest(b) + "（本关未超过）";
+    $("summary").className = "panel summary show";
+    $("summary").innerHTML =
+      '<h2>第 ' + (level + 1) + ' 关 · ' + esc(c.name) + ' 小结：治好 ' + solved + ' / ' + TOTAL + ' 例</h2>' +
+      '<p class="big">误诊 <b>' + miss + '</b> 次 · 用时 <b>' + finishSec + '</b> 秒</p>' +
+      '<p class="big">这一关查的是：' + esc(c.topic) + '。误诊越少，说明你越能一眼看出哪一段不对劲。</p>' +
+      '<div class="' + recCls + '">' + recTxt + '</div>' +
+      '<div class="bar"><button class="btn blue" id="btnRetry">再练一遍本关</button>' +
+      '<button class="btn alt" id="btnNextLevel">下一关 →</button></div>';
+    return;
+  }
+
+  $("panel").style.display = "";
+  $("summary").className = "panel summary";
+
+  let segHtml = item.segs.map((s, i) => {
+    let cls = "seg", txt = s, dis = "";
+    if (i === item.bad){
+      if (phase === "fix"){ cls += " hot"; }
+      else if (phase === "repaired"){ cls += " cured"; txt = item.fix[item.answer]; }
+      else { dis = ""; }
+    } else if (wrongSegs.indexOf(i) >= 0){
+      cls += " dead"; dis = " disabled";
+    } else if (phase !== "diagnose"){
+      cls += " mute"; dis = " disabled";
+    }
+    if (phase === "diagnose" && i !== item.bad && wrongSegs.indexOf(i) >= 0) dis = " disabled";
+    return '<button class="' + cls + '" data-seg="' + i + '"' + dis + '>' +
+      '<span class="sk">' + (i + 1) + '</span><span>' + esc(txt) + '</span></button>';
+  }).join("");
+
+  let html = '<div class="caseno">病例 ' + (idx + 1) + ' / ' + TOTAL + ' · 一句话只错一处</div>' +
+    '<div class="sentence" id="sentence">' + segHtml + '</div>';
+
+  if (phase === "fix"){
+    html += '<div class="label">处方 · 三个改法选一个替换第 ' + (item.bad + 1) + ' 段</div>' +
+      '<div class="fixes">' + item.fix.map((t, k) => {
+        let cls = "fx";
+        if (wrongFixes.indexOf(k) >= 0) cls += " bad";
+        return '<button class="' + cls + '" data-fx="' + k + '"' +
+          (wrongFixes.indexOf(k) >= 0 ? " disabled" : "") + '>' +
+          '<span class="arrow">→</span><span>' + esc(t) + '</span></button>';
+      }).join("") + '</div>';
+  }
+  if (phase === "repaired"){
+    html += '<div class="cured-line"><div class="cl-label">✔ 已缝合</div>' +
+      '<div class="cl-text">' + esc(curedSentence(item)) + '</div>' +
+      '<div class="why">讲评：' + esc(item.why) + '</div></div>';
+  }
+  $("caseBox").innerHTML = html;
+
+  if (phase === "repaired"){
+    $("nextBar").innerHTML = '<button class="btn blue" id="btnNext">' +
+      (idx + 1 >= TOTAL ? "看本关小结 →" : "下一例 →") + '</button>';
+  } else {
+    $("nextBar").innerHTML = '<button class="btn alt" id="btnRestart">重新开始本关</button>';
+  }
+}
+function bind(){
+  $("tabs").addEventListener("click", e => {
+    const b = e.target.closest("[data-lv]");
+    if (b) selectLevel(Number(b.dataset.lv));
+  });
+  $("caseBox").addEventListener("click", e => {
+    const s = e.target.closest("[data-seg]");
+    if (s && !s.disabled){ tapSeg(Number(s.dataset.seg)); return; }
+    const f = e.target.closest("[data-fx]");
+    if (f && !f.disabled) pickFix(Number(f.dataset.fx));
+  });
+  $("nextBar").addEventListener("click", e => {
+    if (e.target.closest("#btnNext")) nextCase();
+    if (e.target.closest("#btnRestart")) startLevel();
+  });
+  $("summary").addEventListener("click", e => {
+    if (e.target.closest("#btnRetry")) startLevel();
+    if (e.target.closest("#btnNextLevel")) selectLevel((level + 1) % CASES.length);
+  });
+}
+bind();
+selectLevel(0);
+</script>
+</body>
+</html>
