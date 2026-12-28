@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>第 20 课 · 拼词补全 Spell Completion</title>
+<style>
+:root{
+  --bg:#f6f0e8; --ink:#2a1e2b; --sub:#6d5f6e;
+  --deep:#2a1e2b; --deep2:#3c2d3f;
+  --apricot:#ffb86b; --ice:#7ce0d3;
+  --line:#e4d9d1; --paper:#fffdfb;
+  --bad:#c9423b; --good:#147a6b;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Arial,sans-serif;
+  line-height:1.65}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 56px}
+header{background:var(--deep);color:#fbf3ec;padding:22px 0 18px}
+header .wrap{padding-bottom:0}
+.kicker{font-size:11px;font-weight:800;letter-spacing:2px;color:var(--apricot)}
+h1{font-size:23px;margin:6px 0 4px;letter-spacing:-.3px}
+.sub{font-size:13px;color:#d6c7d5;margin:0}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:18px}
+.hud{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12.5px;color:var(--sub);align-items:center}
+.hud b{color:var(--ink);font-size:14px}
+.hud .pill{background:#fff0d8;color:#8a4c00;border-radius:6px;padding:2px 8px;font-weight:800;font-size:11.5px}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.tab{border:1.5px solid var(--line);background:#fffdfb;border-radius:9px;padding:7px 13px;
+  font:inherit;font-size:12.5px;font-weight:800;color:var(--ink);cursor:pointer}
+.tab.sel{background:var(--deep);border-color:var(--deep);color:#fff}
+.tab .lv{color:var(--apricot);font-size:11px;margin-right:5px}
+.tab.sel .lv{color:var(--apricot)}
+.sentence{margin-top:16px;border:1px solid var(--line);border-radius:13px;padding:20px 18px 16px;background:#fffefc}
+.slabel{font-size:11px;font-weight:800;letter-spacing:1px;color:var(--sub)}
+.mask{font-family:Georgia,"Times New Roman",serif;font-size:27px;line-height:2.05;margin-top:8px;
+  letter-spacing:.2px;word-spacing:1px;overflow-wrap:break-word}
+.word{display:inline-block;white-space:nowrap}
+.slot{display:inline-block;min-width:15px;text-align:center;border-bottom:2px solid #c6b8c2;
+  color:#b4a5b1;font-weight:800;padding:0 1px}
+.slot.cur{border-bottom-color:var(--apricot);background:#fff0d8;border-radius:3px 3px 0 0;color:#8a4c00}
+.sentence.finished .mask{display:none}
+.slot.ok{border-bottom-color:var(--good);color:var(--good)}
+.slot.bad{border-bottom-color:var(--bad);color:#fff;background:var(--bad);border-radius:3px}
+.slot.done{border-bottom:0;color:var(--ink)}
+.keys{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+.kbtn{border:1px solid var(--line);background:#fff;border-radius:7px;min-width:32px;height:34px;
+  font:inherit;font-size:14px;font-weight:800;color:var(--ink);cursor:pointer}
+.kbtn:hover{background:#fff0d8;border-color:var(--apricot)}
+.kbtn:active{transform:translateY(1px)}
+.tip{margin-top:14px;border-radius:9px;padding:10px 12px;font-size:13px;line-height:1.7;
+  background:#f8f1ec;border:1px solid var(--line);border-left:4px solid var(--apricot);min-height:44px}
+.tip.good{border-left-color:var(--good);background:#eef9f6;color:#0f5a4f}
+.tip.bad{border-left-color:var(--bad);background:#fdf0ed;color:#992d26}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.btn{border:0;border-radius:9px;padding:10px 16px;font-size:13.5px;cursor:pointer;
+  background:var(--deep);color:#fff;font-weight:800}
+.btn.good{background:var(--good)}
+.btn.alt{background:#fff;border:1px solid var(--line);color:var(--ink);font-weight:600}
+.btn.warn{background:#c9423b;color:#fff}
+.donebox{margin-top:16px;border:1px solid #bfe6df;border-radius:13px;padding:18px;background:#f2fbf8}
+.donebox .full{font-family:Georgia,"Times New Roman",serif;font-size:22px;font-weight:700;color:#0f5a4f;line-height:1.5}
+.donebox .zh{font-size:16px;font-weight:800;margin-top:8px}
+.donebox .note{font-size:13px;color:var(--sub);margin-top:6px}
+h2{font-size:20px;margin:0 0 6px}
+.big{font-size:15px;color:var(--ink);margin:4px 0}
+.big b{font-size:17px}
+.rec{margin-top:12px;border-radius:9px;padding:9px 12px;font-size:13px;font-weight:800;
+  background:#fff0d8;color:#8a4c00;border:1px solid #f2d5a8}
+.rec.star{background:#eef9f6;color:#0f5a4f;border-color:#bfe6df}
+.foot{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--sub);line-height:1.85}
+.foot code{background:#efe5e0;padding:1px 5px;border-radius:4px;color:var(--ink)}
+@media(max-width:520px){
+  .panel{padding:15px 13px}
+  .mask{font-size:21px;line-height:1.95}
+  .kbtn{min-width:29px;height:33px;font-size:13px}
+  .donebox .full{font-size:19px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">一个游戏一节课 · 第 20 课</div>
+    <h1>拼词补全 · Spell Completion</h1>
+    <p class="sub">只给首字母和空格数，一个字母一个字母把整句拼回来；拼错的位置当场标红，直接敲对的覆盖。</p>
+  </div>
+</header>
+<div class="wrap">
+  <section class="panel" id="topPanel">
+    <div class="hud" id="hud"></div>
+    <div class="tabs" id="tabs"></div>
+  </section>
+
+  <section class="panel" id="playPanel">
+    <div class="sentence" id="sentence"></div>
+    <div class="tip" id="tip"></div>
+  </section>
+
+  <section class="panel" id="summary" style="display:none"></section>
+
+  <div class="foot">
+    单文件、零 API；逐字母比对，错字标红并计入错字次数，已拼对的字母不能退格。每关最佳只存本机 <code>ogol20.best</code>（<code>{ miss, sec }</code>，先比错字再比用时）。源码与教程：
+    <a href="https://github.com/liamlingo/one-game-one-lesson" target="_blank">one-game-one-lesson</a>。
+  </div>
+</div>
+<script>
+const BEST_KEY = "ogol20.best";
+const ALPHABET = "abcdefghijklmnopqrstuvwxyz".split("");
+
+// 每句 en 按空格切词；blanks 是要挖掉首字母之后所有字母的词下标（0 起）
+const LEVELS = [
+  { id: "l1", name: "固定搭配", topic: "介词与动名词", items: [
+    { en: "I look forward to seeing you again.", zh: "期待再次见到你",
+      note: "look forward to 里的 to 是介词，后面接 doing", blanks: [4] },
+    { en: "She is good at solving math problems.", zh: "她擅长解数学题",
+      note: "be good at 后接名词或动名词", blanks: [4] },
+    { en: "We arrived at the station on time.", zh: "我们准时到了车站",
+      note: "arrive at + 小地点；on time 是准时", blanks: [4] },
+    { en: "He is interested in learning French.", zh: "他有兴趣学法语",
+      note: "be interested in 后接 doing", blanks: [4] }
+  ]},
+  { id: "l2", name: "时态语态", topic: "完成时 · 进行时 · 被动", items: [
+    { en: "I have been to Japan twice.", zh: "我去过日本两次",
+      note: "have been to 表示去过且已回来", blanks: [2] },
+    { en: "They were building a bridge last year.", zh: "他们去年在修一座桥",
+      note: "过去某一时段正在进行，用过去进行时", blanks: [2] },
+    { en: "The window was broken by the wind.", zh: "窗户被风刮坏了",
+      note: "被动语态：was + 过去分词", blanks: [3] },
+    { en: "By noon she had finished the report.", zh: "到中午她已经写完了报告",
+      note: "by + 过去时间，用过去完成时", blanks: [4] }
+  ]},
+  { id: "l3", name: "从句连词", topic: "让步 · 定语 · 宾语从句", items: [
+    { en: "Although it was raining, we went out.", zh: "虽然下雨了，我们还是出去了",
+      note: "although 引导让步从句，主句不加 but", blanks: [0] },
+    { en: "I know the man who lives next door.", zh: "我认识住在隔壁的那个人",
+      note: "who 指人，谓语随先行词 the man 用单数", blanks: [5] },
+    { en: "This is the book that I bought yesterday.", zh: "这就是我昨天买的那本书",
+      note: "that 指物，在从句里作 bought 的宾语", blanks: [6] },
+    { en: "She asked me where I had put the key.", zh: "她问我钥匙放哪儿了",
+      note: "宾语从句用陈述语序：where I had put", blanks: [3] }
+  ]}
+];
+
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function $(id){ return document.getElementById(id); }
+function today(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+
+function loadBest(){
+  let raw; try{ raw = JSON.parse(localStorage.getItem(BEST_KEY) || "{}"); }catch(e){ return {}; }
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out = {};
+  for (let k = 0; k < LEVELS.length; k++){
+    const v = raw[String(k)];
+    if (!v || typeof v !== "object" || Array.isArray(v)) continue;
+    const miss = v.miss, sec = v.sec;
+    if (!Number.isInteger(miss) || miss < 0 || miss > 99) continue;
+    if (typeof sec !== "number" || !isFinite(sec) || sec < 0 || sec > 3600) continue;
+    out[String(k)] = { miss, sec };
+  }
+  return out;
+}
+function saveBest(){
+  try{ localStorage.setItem(BEST_KEY, JSON.stringify(best)); return true; }
+  catch(e){ return false; }
+}
+
+let best = loadBest();
+let level = 0, idx = 0, phase = "play";   // play / done / cleared
+let slots = [], words = [], cur = 0, miss = 0, startAt = Date.now(), sec = 0, newRec = false, storeOk = true;
+
+function curItem(){ return LEVELS[level].items[idx]; }
+function buildSentence(item){
+  words = item.en.split(" ");
+  slots = [];
+  const blankSet = new Set(item.blanks || []);
+  words.forEach((w, wi) => {
+    if (!blankSet.has(wi)) return;
+    for (let ci = 1; ci < w.length; ci++){
+      slots.push({ wi, ci, ch: w[ci].toLowerCase(), val: "", ok: false, bad: false });
+    }
+  });
+  cur = 0;
+}
+function setTip(text, cls){ $("tip").className = "tip" + (cls ? " " + cls : ""); $("tip").textContent = text; }
+
+function typeLetter(raw){
+  if (phase !== "play") return;
+  const ch = String(raw || "").toLowerCase();
+  if (!/^[a-z]$/.test(ch) || cur >= slots.length) return;
+  const s = slots[cur];
+  if (ch === s.ch){
+    s.val = ch; s.ok = true; s.bad = false; cur++;
+    if (cur >= slots.length){
+      sec = Math.round((Date.now() - startAt) / 100) / 10;
+      phase = "done";
+      setTip("整句拼对！错字 " + miss + " 次，用时 " + sec + " 秒。", "good");
+    } else {
+      setTip("对了，继续拼下一格。", "good");
+    }
+  } else {
+    s.val = ch; s.ok = false; s.bad = true; miss++;
+    setTip("这个字母不对，已经标红；直接敲对的字母覆盖它，不用退格。", "bad");
+  }
+  render();
+}
+function backspace(){
+  if (phase !== "play") return;
+  const s = slots[cur];
+  if (s && !s.ok && s.val){
+    s.val = ""; s.bad = false;
+    setTip("错字母已清掉，这一格还等你来拼。", "");
+    render();
+  } else {
+    setTip("已经拼对的字母不能退格，避免反复刷；接着往下拼就行。", "");
+  }
+}
+function fmtBest(b){ return b ? "错字 " + b.miss + " 次 · " + b.sec + " 秒" : "尚无记录"; }
+function nextItem(){
+  if (idx + 1 < LEVELS[level].items.length){
+    idx++; startItem(); return;
+  }
+  finishLevel();
+}
+function startItem(){
+  phase = "play";
+  buildSentence(curItem());
+  startAt = Date.now();
+  setTip("按首字母和空格数往下拼：敲键盘或点下面的字母盘，拼错当场标红。", "");
+  render();
+}
+function selectLevel(n){
+  level = n; idx = 0; miss = 0; sec = 0; newRec = false; storeOk = true;
+  startItem();
+}
+function finishLevel(){
+  const key = String(level), prev = best[key];
+  newRec = !prev || miss < prev.miss || (miss === prev.miss && sec < prev.sec);
+  if (newRec){
+    best[key] = { miss, sec: Math.max(sec, 0.1) };
+    storeOk = saveBest();
+  }
+  phase = "cleared";
+  render();
+}
+function speak(){
+  const it = curItem();
+  try{
+    if (!window.speechSynthesis) throw new Error("no tts");
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(it.en);
+    u.lang = "en-US"; u.rate = 0.92;
+    window.speechSynthesis.speak(u);
+    setTip("朗读原句：先听一遍，再按空格数拼回来。", "");
+  }catch(e){ setTip("这个浏览器不支持朗读，直接看着首字母拼就行。", ""); }
+}
+
+function render(){
+  const hud = $("hud");
+  hud.innerHTML = '<span>第 <b>' + (level+1) + ' / ' + LEVELS.length + '</b> 关 · ' + esc(LEVELS[level].name) + '</span>' +
+    '<span>本关第 <b>' + (idx+1) + ' / ' + LEVELS[level].items.length + '</b> 句</span>' +
+    '<span>错字 <b>' + miss + '</b> 次</span>' +
+    '<span>本关最佳 <b>' + fmtBest(best[String(level)]) + '</b>' + (newRec ? ' <span class="pill">★ 新纪录</span>' : '') + '</span>';
+  $("tabs").innerHTML = LEVELS.map((lv, i) =>
+    '<button class="tab' + (i === level ? ' sel' : '') + '" data-level="' + i + '">' +
+    '<span class="lv">0' + (i+1) + '</span>' + esc(lv.name) + '</button>').join("");
+
+  if (phase === "cleared"){
+    $("playPanel").style.display = "none";
+    $("summary").style.display = "";
+    const b = best[String(level)];
+    const recCls = "rec" + (newRec ? " star" : "");
+    const recTxt = newRec
+      ? "★ 新纪录！本关最佳更新为 " + fmtBest(b) + (storeOk ? "" : "（本机存不了，刷新后不保留）")
+      : "本关最佳：" + fmtBest(b) + "（本关未超过）";
+    const last = level === LEVELS.length - 1;
+    $("summary").innerHTML =
+      '<h2>第 ' + (level+1) + ' 关 · ' + esc(LEVELS[level].name) + ' 小结：拼完 ' + LEVELS[level].items.length + ' 句</h2>' +
+      '<p class="big">错字 <b>' + miss + '</b> 次 · 用时 <b>' + sec + '</b> 秒</p>' +
+      '<p class="big">这一关练的是：' + esc(LEVELS[level].topic) + '。错字越少，说明你越不靠猜字母。</p>' +
+      '<div class="' + recCls + '">' + recTxt + '</div>' +
+      '<div class="bar"><button class="btn blue" id="btnRetry">再练一遍本关</button>' +
+      '<button class="btn alt" id="btnNextLevel">' + (last ? "回到第 1 关 ↺" : "下一关 →") + '</button></div>';
+    return;
+  }
+
+  $("summary").style.display = "none";
+  $("playPanel").style.display = "";
+  const it = curItem();
+  const blankSet = new Set(it.blanks);
+  let si = 0;
+  const wordsHTML = words.map((w, wi) => {
+    if (!blankSet.has(wi)) return '<span class="word">' + esc(w) + '</span>';
+    let inner = esc(w[0]);
+    for (let ci = 1; ci < w.length; ci++){
+      const s = slots[si++];
+      let cls = "slot";
+      if (phase === "done") cls += " done";
+      else if (s && s.ok) cls += " ok";
+      else if (s && s.bad) cls += " bad";
+      else if (s && si - 1 === cur) cls += " cur";
+      inner += '<span class="' + cls + '" data-slot="' + (si - 1) + '">' + esc(s.val || (phase === "done" ? "" : "_")) + '</span>';
+    }
+    return '<span class="word">' + inner + '</span>';
+  }).join(" ");
+
+  let html = '<div class="slabel">只给首字母 · 逐字母拼回整句</div><div class="mask" id="mask">' + wordsHTML + '</div>';
+  if (phase === "done"){
+    html += '<div class="donebox"><div class="full">' + esc(it.en) + '</div>' +
+            '<div class="zh">' + esc(it.zh) + '</div>' +
+            '<div class="note">' + esc(it.note) + '</div>' +
+            '<div class="bar"><button class="btn good" id="btnNext">' +
+            (idx + 1 < LEVELS[level].items.length ? "下一句 →" : "看本关小结 →") + '</button></div></div>';
+  } else {
+    html += '<div class="keys">' + ALPHABET.map(c =>
+      '<button class="kbtn" data-letter="' + c + '">' + c.toUpperCase() + '</button>').join("") + '</div>' +
+      '<div class="bar"><button class="btn alt" id="btnBack">退格</button>' +
+      '<button class="btn alt" id="btnSpeak">朗读原句</button>' +
+      '<span style="font-size:12px;color:var(--sub)">实体键盘直接敲字母也可</span></div>';
+  }
+  $("sentence").className = "sentence" + (phase === "done" ? " finished" : "");
+  $("sentence").innerHTML = html;
+}
+
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (phase === "done" && e.key === "Enter"){ nextItem(); return; }
+  if (phase === "cleared" && e.key === "Enter"){ $("btnNextLevel").click(); return; }
+  if (e.key === "Backspace"){ e.preventDefault(); backspace(); return; }
+  if (/^[a-zA-Z]$/.test(e.key)){ typeLetter(e.key); }
+});
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-level]");
+  if (t){ selectLevel(Number(t.dataset.level)); return; }
+  const l = e.target.closest("[data-letter]");
+  if (l){ typeLetter(l.dataset.letter); return; }
+  if (e.target.closest("#btnBack")){ backspace(); return; }
+  if (e.target.closest("#btnSpeak")){ speak(); return; }
+  if (e.target.closest("#btnNext")){ nextItem(); return; }
+  if (e.target.closest("#btnRetry")){ selectLevel(level); return; }
+  if (e.target.closest("#btnNextLevel")){
+    selectLevel(level === LEVELS.length - 1 ? 0 : level + 1); return;
+  }
+});
+
+startItem();
+</script>
+</body>
+</html>

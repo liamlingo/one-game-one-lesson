@@ -23,6 +23,7 @@
 | 17 | [`17-公众号文章.html`](17-公众号文章.html) | `images/17/`（封面＋5 张中文信息卡；17 期另含 5 个 mdnice 代码窗口，非图片） |
 | 18 | [`18-头条文章.html`](18-头条文章.html) | `images/18/`（本期发今日头条：单文件 4 个复制按钮，3 张信息卡 base64 内嵌，另有封面备选；与 `wechat_app/toutiao/2026-12-27-open-game-18-sentence-clinic/头条粘贴页.html` 同一份） |
 | 19 | [`19-头条文章.html`](19-头条文章.html) | `images/19/`（本期发今日头条：单文件 4 个复制按钮，3 张信息卡 base64 内嵌，另有封面备选；与 `wechat_app/toutiao/2026-12-27-open-game-19-review-calendar/头条粘贴页.html` 同一份） |
+| 20 | [`20-头条文章.html`](20-头条文章.html) | `images/20/`（本期发今日头条：单文件 4 个复制按钮，3 张真实照片信息卡 base64 内嵌，另有封面备选；与 `wechat_app/toutiao/2026-12-28-open-game-20-spell-completion/头条粘贴页.html` 同一份） |
 
 - HTML 用内联样式、微信编辑器兼容，双击即可在本地看到完整排版与配图。
 - **代码区是 mdnice 结构的 `<pre><code>` 真实 HTML，不是图片**：左上 mac 三圆点是 mdnice 公共 SVG 背景图（`mmbiz_svg`），One Dark `#282c34`/`#abb2bf`，`<pre>` 带 `box-shadow`，换行 `<br/>`、缩进 `&nbsp;`，底部附源码路径小字。微信 `draft/add` 实测完整保留该结构（`data-tool`、`background-image`、`box-shadow` 都在）。由 `make-code-window.js` + `code_windows.json` 从当期源码逐字抽取生成，可直接选中复制；产出片段 `mac代码窗口片段.html` 可粘进微信编辑器。参考实现：`https://mp.weixin.qq.com/s/q9UjF53OG0rQVQu92UOKlQ`。

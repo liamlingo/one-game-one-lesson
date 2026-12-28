@@ -247,6 +247,17 @@ open games/01-word-quest/index.html   # macOS；Windows 直接双击
 | 复习卡提示词 | `prompts/19-生成复习卡组.md` |
 | 头条文章 | `articles/19-头条文章.html`（本期发今日头条：单文件 4 个复制按钮） |
 
+## 第二十期：Spell Completion · 拼词补全
+
+一句话只留首字母和空格数，按 blanks 下标把词里首字母之后的每个字母展开成扁平槽表 slots，逐字母敲回整句。typeLetter() 只接单个 a–z：拼对写入槽、ok=true、cur++；拼错写入槽、bad=true、miss++，但游标不前进，下一次直接敲对的覆盖红字，不用退格。backspace() 只清当前错槽，已拼对字母不可回退，避免删对重敲刷低统计；「朗读原句」调用浏览器原生 speechSynthesis，零 API。3 关各 4 句共 12 句（固定搭配 / 时态语态 / 从句连词）；每关最佳只存 ogol20.best（{ miss, sec }，先比错字再比用时），读回逐项校验。
+
+| 内容 | 位置 |
+|---|---|
+| 游戏本体（单文件） | `games/20-spell-completion/index.html` |
+| 图文教程 | `docs/20-教程.md` |
+| 拼词题提示词 | `prompts/20-生成拼词补全句.md` |
+| 头条文章 | `articles/20-头条文章.html`（本期发今日头条：单文件 4 个复制按钮） |
+
 ## 目录结构
 
 ```
@@ -285,10 +296,12 @@ one-game-one-lesson/
 │   │   └── index.html        # 双击即用
 │   ├── 18-sentence-clinic/   # 第 18 期：句子门诊（分段病灶 / 误诊封存 / 三选一处方 / 最佳校验）
 │   │   └── index.html        # 双击即玩
-│   └── 19-review-calendar/   # 第 19 期：复习日历（档位 step / 倒计时 left / 到期才抽 / 跨天结算）
+│   ├── 19-review-calendar/   # 第 19 期：复习日历（档位 step / 倒计时 left / 到期才抽 / 跨天结算）
+│   │   └── index.html        # 双击即玩
+│   └── 20-spell-completion/  # 第 20 期：拼词补全（blanks 挖空 / 扁平槽表 / 逐字母判定 / 错字标红覆盖）
 │       └── index.html        # 双击即玩
 ├── docs/
-│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md / 11-教程.md / 12-教程.md / 13-教程.md / 14-教程.md / 15-教程.md / 17-教程.md / 18-教程.md / 19-教程.md
+│   ├── 01-教程.md / 02-教程.md / 03-教程.md / 04-教程.md / 05-教程.md / 06-教程.md / 07-教程.md / 08-教程.md / 09-教程.md / 10-教程.md / 11-教程.md / 12-教程.md / 13-教程.md / 14-教程.md / 15-教程.md / 17-教程.md / 18-教程.md / 19-教程.md / 20-教程.md
 │   ├── SYNC.md              # 四件套同步契约与发布清单
 │   └── GOOD-FIRST-ISSUES.md
 ├── prompts/                 # 读者整段复制的提示词原文（各期一份）
