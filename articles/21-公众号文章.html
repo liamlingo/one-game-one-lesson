@@ -1,0 +1,211 @@
+<!doctype html>
+<html><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/></head>
+<body style="margin:0;padding:0;background:#f6f1ea;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;color:#2b211c;line-height:1.9;">
+
+<!-- 封面：写实摄影底图 + v2 杂志海报式文字层合成 -->
+<div style="padding:0;"><img src="images/21/01_封面.png" style="width:100%;display:block;"/></div>
+
+<!-- 课程报头 -->
+<div style="margin:24px 20px 0;border-top:4px solid #2b211c;padding-top:16px;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="font-size:12px;font-weight:700;letter-spacing:2px;color:#2b211c;">第 21 课 · 一个游戏一节课</td>
+    <td style="font-size:12px;letter-spacing:1px;color:#8b7564;text-align:right;">NO. 081 / 2026.12</td>
+  </tr></table>
+</div>
+<div style="margin:18px 20px 0;">
+  <div style="font-size:28px;font-weight:900;line-height:1.35;letter-spacing:-0.5px;color:#2b211c;">5 步做一个打字提速：<br/>一句话计时打完，看词/分和准确率</div>
+  <div style="font-size:15px;color:#6b5647;margin-top:12px;line-height:1.7;">前面几课练的是「认出来、排出来、改对、拼对」，这一课把手感合到一处：给一句英文计时逐词打字，拼错标红但不跳过，打完算每分钟词数和准确率，按关记最佳。不加外部打字库，不接 API，整局状态只有几个数组和一个时间戳。</div>
+</div>
+<div style="margin:20px 20px 0;background:#efe5d8;border-radius:8px;padding:14px 16px;">
+  <table style="width:100%;border-collapse:collapse;font-size:13px;color:#2b211c;">
+    <tr><td style="width:76px;font-weight:800;color:#2b211c;">学习目标</td><td>看懂「拆词清洗 → 首次敲击计时 → 逐词比对 → 分关存档校验 → 词/分与准确率」，把自己的句子换进去能跑通</td></tr>
+    <tr><td style="font-weight:800;color:#2b211c;">预计耗时</td><td>15 分钟（一个浏览器＋任意 AI，不需要 npm、不需要 API key）</td></tr>
+    <tr><td style="font-weight:800;color:#2b211c;">本期成果</td><td>打字提速：3 关 9 句，错词标红不跳过，按关记词/分与准确率</td></tr>
+  </table>
+</div>
+<div style="margin:20px 20px 0;height:1px;background:#d9c9b8;"></div>
+
+<!-- 先看成果 -->
+<div style="margin:26px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#b8543d;">先看成果 · 再讲原理</div>
+  <p style="font-size:15px;margin:12px 0 14px;color:#2b211c;line-height:1.9;">打开页面自带「日常 / 出行 / 学习」3 关 9 句。上面只给中文，下面是一排目标词，正在打的那个词高亮；在输入框里逐词敲英文，空格或回车提交。拼得一字不差 → 绿标，拼错 → 红标显示「你打了什么 / 正确是什么」，同时记进错词清单，但<strong>不跳过、不代填</strong>，打对同一个词才能往下走。第一次敲击才开始计时，发呆不算；每句打完出本句小结，三关打完出成绩表。</p>
+  <div style="background:#241b17;border-radius:10px;padding:16px 18px;">
+    <div style="font-size:12px;letter-spacing:1px;color:#f3dfc3;margin-bottom:8px;">在线试玩 / 本地运行</div>
+    <div style="font-size:14px;line-height:1.9;color:#f7ead7;word-break:break-all;">https://liamlingo.github.io/one-game-one-lesson/games/21-typing-speed/<br/><br/>git clone https://github.com/liamlingo/one-game-one-lesson.git<br/>双击 games/21-typing-speed/index.html 即可用</div>
+  </div>
+  <img src="images/21/02_先看成果.png" style="width:calc(100% - 40px);display:block;border-radius:8px;margin:20px 20px 0;"/>
+</div>
+
+<!-- 导语 -->
+<div style="margin:28px 20px 0;border-left:5px solid #e2735a;padding:4px 0 4px 18px;">
+  <div style="font-size:16px;line-height:1.85;color:#2b211c;">这一课想证明的不是「打字器有多复杂」，而是<strong>把逐词判定、计时口径、准确率口径、按关存档收进少数几个函数里</strong>：题面只存中文和完整英文，判题只有 <code>checkWord()</code> 一个入口，错词必须打对才前进，成绩只有 <code>ogol21.best</code> 一个键。</div>
+</div>
+<img src="images/21/03_五步路径.png" style="width:calc(100% - 40px);display:block;border-radius:8px;margin:24px 20px 0;"/>
+<div style="margin:32px 20px 0;">
+  <p style="font-size:15px;margin:0 0 14px;color:#2b211c;line-height:1.9;">照旧，<strong>代码、步骤、提示词、这篇文章，四样东西是同步的</strong>：文章里贴的代码就是仓库里那一段，提示词就是 <code>prompts/</code> 里那一份，五个 STEP 就是 <code>docs/21-教程.md</code> 的五个标题。</p>
+</div>
+
+<!-- STEP 01 -->
+<div style="margin:26px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#b8543d;line-height:1;">01</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#8b7564;">STEP 01 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2b211c;margin-top:3px;line-height:1.4;">句子表存「中文 + 完整英文」，拆词与清洗各一处</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d9c9b8;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2b211c;line-height:1.9;"><code>LEVELS</code> 是 3 关 9 句，每句只有 <code>id</code>、<code>zh</code>、<code>en</code> 三个字段。渲染和判题都从 <code>en.split(/\s+/)</code> 来，再经 <code>clean()</code> 统一转小写、剥掉标点，所以句末的「<code>morning.</code>」和输入的「<code>morning</code>」能比对上。题面只给中文和词数，不给英文全文，避免照抄；初始化时把全部目标词收进 <code>ALL_WORDS</code>，后面校验错词清单只认这套题里真实存在的词。</p>
+  <!-- CODE-BEGIN: 01-data -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">const LEVELS = [</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>{ id: "l1", name: "第 1 关 · 日常", lines: [</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>{ id: "s1", zh: "我每天早上读十分钟英文。", en: "I read English for ten minutes every morning." },</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>{ id: "s2", zh: "请把杯子放在桌子旁边。", en: "Please put the cup next to the desk." },</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>{ id: "s3", zh: "她把重要的句子抄进本子。", en: "She writes the important sentences into her notebook." }</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>]},</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/21-typing-speed/index.html</div>
+<!-- CODE-END: 01-data -->
+  <p style="font-size:13px;color:#8b7564;margin:10px 0 0;">验收：3 关 9 句；每句 <code>en</code> 按空格切开后每个词经 <code>clean()</code> 只剩小写字母、连字符和撇号。源码：<code>games/21-typing-speed/index.html</code>。</p>
+</div>
+
+<!-- STEP 02 -->
+<div style="margin:26px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#b8543d;line-height:1;">02</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#8b7564;">STEP 02 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2b211c;margin-top:3px;line-height:1.4;">每句重置三个等长数组，计时从第一次敲击开始</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d9c9b8;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2b211c;line-height:1.9;"><code>startLine()</code> 把当前句拆成 <code>target</code>，并建三个等长数组：<code>typedWords</code>（已拼对的词）、<code>badWords</code>（最近一次拼错时打的内容，未错为 <code>null</code>）、<code>firstOk</code>（是否一次打对）。<code>startAt</code> 先置 0，只有 <code>onInput()</code> 或回车提交时第一次敲到键才设成 <code>Date.now()</code>——打开页面去倒杯水，不会把首句成绩算崩。三个数组以下标对齐，DOM 只负责显示，不存状态。</p>
+  <!-- CODE-BEGIN: 02-start -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function startLine(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>target = LEVELS[levelIdx].lines[lineIdx].en.split(/\s+/).map(clean);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>typedWords = target.map(() =&gt; "");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>badWords = target.map(() =&gt; null);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>firstOk = target.map(() =&gt; true);   // 一次打对才计入准确率</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>startAt = 0; elapsedSec = 0; phase = "typing";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>clearInterval(tickTimer);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>tickTimer = setInterval(() =&gt; { $("hSec").textContent = elapsed() + "s"; }, 1000);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>setTip("逐词输入，空格或回车提交一个词；只在第一次敲击时开始计时。", "");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>render();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const inp = $("fWord"); if (inp) inp.focus();</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function startGame(li, ln){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>levelIdx = li || 0; lineIdx = ln || 0;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>wrong = loadWrong();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>$("result").className = "card result";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>startLine();</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/21-typing-speed/index.html</div>
+<!-- CODE-END: 02-start -->
+  <p style="font-size:13px;color:#8b7564;margin:10px 0 0;">验收：打开页面时 <code>startAt === 0</code>、用时 0s；敲第一个字符后开始计时；点关卡页签会重置计时与本句进度。源码：<code>games/21-typing-speed/index.html</code>。</p>
+</div>
+
+<!-- STEP 03 -->
+<div style="margin:26px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#b8543d;line-height:1;">03</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#8b7564;">STEP 03 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2b211c;margin-top:3px;line-height:1.4;">逐词比对，错了不跳过、不代填</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d9c9b8;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2b211c;line-height:1.9;"><code>checkWord()</code> 先找第一个还没拼对的词 <code>typedWords.findIndex(w =&gt; w === "")</code>，再用 <code>===</code> 和 <code>target[pos]</code> 比。对了写入 <code>typedWords[pos]</code>、清掉红标；错了把用户打的内容放进 <code>badWords[pos]</code>，<code>typedWords[pos]</code> 留空、<code>firstOk[pos]</code> 置 <code>false</code>，同时把正确词记进 <code>wrong</code> 并存盘。因为找的仍是「第一个空」，错词会被反复命中，直到打对才前进。回车和空格在输入框的 <code>keydown</code> 里 <code>preventDefault()</code> 后直接调 <code>checkWord()</code>，不让空格落进输入框。</p>
+  <!-- CODE-BEGIN: 03-check -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function checkWord(word){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const pos = typedWords.findIndex(w =&gt; w === "");   // 拼错不会跳过，必须打对才前进</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (pos === -1) return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const want = target[pos];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (word === want){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>typedWords[pos] = word;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>badWords[pos] = null;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>setTip("「" + word + "」正确。", "good");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} else {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>badWords[pos] = word;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>typedWords[pos] = "";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>firstOk[pos] = false;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!wrong.includes(want)){ wrong.push(want); saveWrong(); }</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>setTip("拼错了：「" + word + "」→ 正确是「" + want + "」，已记进错词清单，打对才前进。", "bad");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (typedWords.every(w =&gt; w !== "")) finishLine();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>else render();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const inp = $("fWord"); if (inp) inp.focus();</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function onInput(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (phase !== "typing") return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!startAt) startAt = Date.now();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const inp = $("fWord");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!inp) return;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const v = inp.value;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (v.endsWith(" ") || v.endsWith("\n")) checkWord(clean(v));</span><span leaf=""><br/></span><span leaf="">}</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/21-typing-speed/index.html</div>
+<!-- CODE-END: 03-check -->
+  <p style="font-size:13px;color:#8b7564;margin:10px 0 0;">验收：故意打错一个词，红标显示「你打了 X」，正确计数不变、当前词不前进；再打对同一词，红标消失、绿标出现、进度 +1，但该词不计入准确率分子。源码：<code>games/21-typing-speed/index.html</code>。</p>
+</div>
+<img src="images/21/04_关键代码.png" style="width:calc(100% - 40px);display:block;border-radius:8px;margin:24px 20px 0;"/>
+
+<!-- STEP 04 -->
+<div style="margin:26px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#b8543d;line-height:1;">04</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#8b7564;">STEP 04 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2b211c;margin-top:3px;line-height:1.4;">按关存档，读回逐关逐字段校验</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d9c9b8;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2b211c;line-height:1.9;">最佳成绩存 <code>ogol21.best</code>，按关卡 id 分键：<code>{ "l1": { "wpm": 42, "acc": 100, "sec": 18 }, … }</code>；错词存 <code>ogol21.wrong</code>，是字符串数组。读回一样不信任：坏 JSON、非对象外壳、数组外壳一律当空；每关的 <code>wpm</code>、<code>acc</code>、<code>sec</code> 必须是整数且在 0–300 / 0–100 / 0–3600 范围内，陌生关卡 id 直接忽略；错词表逐个查 <code>ALL_WORDS</code>，只留词表内单词并去重、封顶 40 个。写入都包 <code>try/catch</code>，隐私模式照常能玩，只是不记成绩。</p>
+  <!-- CODE-BEGIN: 04-store -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function loadBest(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const raw = JSON.parse(localStorage.getItem(BEST_KEY) || "null");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const out = {};</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>for (const lv of LEVELS){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const v = raw[lv.id];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (v &amp;&amp; typeof v === "object" &amp;&amp; !Array.isArray(v) &amp;&amp;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>Number.isInteger(v.wpm) &amp;&amp; v.wpm &gt;= 0 &amp;&amp; v.wpm &lt;= 300 &amp;&amp;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>Number.isInteger(v.acc) &amp;&amp; v.acc &gt;= 0 &amp;&amp; v.acc &lt;= 100 &amp;&amp;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>Number.isInteger(v.sec) &amp;&amp; v.sec &gt;= 0 &amp;&amp; v.sec &lt;= 3600){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>out[lv.id] = { wpm: v.wpm, acc: v.acc, sec: v.sec };</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>}</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return out;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) { return {}; }</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function saveBest(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); } catch (e) {}</span><span leaf=""><br/></span><span leaf="">}</span><span leaf=""><br/></span><span leaf="">function loadWrong(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>try {</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const raw = JSON.parse(localStorage.getItem(WRONG_KEY) || "[]");</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (!Array.isArray(raw)) return [];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>return Array.from(new Set(raw.filter(w =&gt; typeof w === "string" &amp;&amp; ALL_WORDS.has(w)))).slice(0, 40);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>} catch (e) { return []; }</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/21-typing-speed/index.html</div>
+<!-- CODE-END: 04-store -->
+  <p style="font-size:13px;color:#8b7564;margin:10px 0 0;">验收：把 <code>ogol21.best</code> 改成 <code>{ "l1": { "wpm": -1, "acc": 50, "sec": 5 }, "l2": { "wpm": 20, "acc": 90, "sec": 30 } }</code> 刷新，l1 丢弃、l2 保留。源码：<code>games/21-typing-speed/index.html</code>。</p>
+</div>
+
+<!-- STEP 05 -->
+<div style="margin:26px 20px 0;">
+  <table style="width:100%;border-collapse:collapse;"><tr>
+    <td style="width:62px;vertical-align:top;"><span style="font-size:36px;font-weight:900;color:#b8543d;line-height:1;">05</span></td>
+    <td style="vertical-align:middle;">
+      <div style="font-size:11px;font-weight:700;letter-spacing:2px;color:#8b7564;">STEP 05 / 05</div>
+      <div style="font-size:18px;font-weight:800;color:#2b211c;margin-top:3px;line-height:1.4;">WPM 与准确率，结算先比词/分</div>
+    </td>
+  </tr></table>
+  <div style="height:1px;background:#d9c9b8;margin:14px 0 18px;"></div>
+  <p style="font-size:15px;margin:0 0 14px;color:#2b211c;line-height:1.9;"><code>finishLine()</code> 在句子打完时停表并算两个数：<code>acc = 一次打对词数 ÷ 总词数 × 100%</code>（四舍五入），<code>wpm = 完成词数 ÷ (用时秒数 ÷ 60)</code>。因为错词必须打对才前进，完成词数就是总词数；准确率则把「打错过但补对」的词排除在分子外，这样两个数字一个看手速、一个看是否一次成型，不会互相掩盖。<code>nextLine()</code> 管推进：句末进下一句，关末进下一关，第 3 关最后一句出成绩表。「重排全部」沿用两段确认：第一下只变红提示，3 秒没点第二下自动恢复，防误触清掉三关成绩。</p>
+  <!-- CODE-BEGIN: 05-finish -->
+<pre data-tool="mdnice编辑器" style="border-radius: 5px;box-shadow: rgba(0, 0, 0, 0.55) 0px 2px 10px;text-align: left;margin-top: 10px;margin-bottom: 10px;margin-left: 0px;margin-right: 0px;padding-top: 0px;padding-bottom: 0px;padding-left: 0px;padding-right: 0px;"><span data-cacheurl="" data-remoteid="" style="display:block;height:30px;width:100%;background-color:#282c34;background-size:40px;background-repeat:no-repeat;background-position:10px 10px;margin-bottom:-7px;border-radius:5px;background-image:url(&quot;https://mmbiz.qpic.cn/mmbiz_svg/qbvaL9taELuRWPDAyYiaib4zdza9oSALGzzCcib9eGpARsQ1vY0ZG4E5icVD3fKYIUsKaZNKhRz3lEOHvXNfCtQVicic9dWF5ibZgbL/640?wx_fmt=svg&amp;from=appmsg&quot;);"></span><code style="overflow-x: auto;padding: 16px;color: #abb2bf;padding-top: 15px;background: #282c34;border-radius: 5px;display: -webkit-box;font-family: Consolas, Monaco, Menlo, monospace;font-size: 12px;"><span leaf="">function finishLine(){</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>phase = "done-line";</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>elapsedSec = elapsed();</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>clearInterval(tickTimer);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const right = firstOk.filter((ok, i) =&gt; ok &amp;&amp; typedWords[i] !== "").length;   // 一次打对的词数</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const acc = Math.round(right / target.length * 100);</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const wpm = elapsedSec &gt; 0 ? Math.round(target.length / (elapsedSec / 60)) : 0;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const lvId = LEVELS[levelIdx].id;</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const prev = best[lvId];</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>const better = !prev || wpm &gt; prev.wpm || (wpm === prev.wpm &amp;&amp; (acc &gt; prev.acc || (acc === prev.acc &amp;&amp; elapsedSec &lt; prev.sec)));</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>if (better){ best[lvId] = { wpm: wpm, acc: acc, sec: elapsedSec }; saveBest(); }</span><span leaf=""><br/></span><span leaf=""><span class="token entity named-entity" title=" ">&nbsp;</span><span class="token entity named-entity" title=" ">&nbsp;</span>render();</span></code></pre><div style="font-size:12px;color:#8494a0;margin:-4px 0 14px;">源码：games/21-typing-speed/index.html</div>
+<!-- CODE-END: 05-finish -->
+  <p style="font-size:13px;color:#8b7564;margin:10px 0 0;">验收：打错一个词再打对，本句准确率低于 100%；三关打完出成绩表，三个关卡都有 <code>{wpm, acc, sec}</code>。源码：<code>games/21-typing-speed/index.html</code>。</p>
+</div>
+
+<!-- 本期提示词 -->
+<div style="margin:28px 20px 0;padding:18px 20px;border-radius:10px;background:#efe5d8;border-left:4px solid #e2735a;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#b8543d;margin-bottom:12px;">本期提示词 · 整段复制</div>
+<!-- PROMPT-BEGIN -->
+  <div style="font-size:14px;line-height:1.8;color:#2b211c;white-space:pre-wrap;word-break:break-word;font-family:Consolas,Monaco,Menlo,monospace;margin-top:4px;">你是英语老师，正在给「打字提速」小游戏出 9 句打字练习句，分 3 关：日常、出行、学习，每关 3 句。只输出一段严格合法的 JSON 数组，不要 markdown 代码块，不要解释文字。
+
+每句输出一个 JSON 对象，字段固定为：
+{
+  "id": "s1",
+  "zh": "≤20 字的中文翻译",
+  "en": "完整、地道的英文句子，7–12 个词，句末带标点，只含英文字母、空格与句末标点"
+}
+
+要求：
+1. 恰好 9 句，id 从 s1 到 s9 依次编号，不重复。
+2. 第 1 关「日常」s1–s3 用高频短词；第 2 关「出行」s4–s6 加入预约、车票、护照等场景词；第 3 关「学习」s7–s9 加入说明、复习、错词等较长词，词长逐关递增。
+3. 每句 en 只含独立英文单词与句末标点，不含数字、缩写、引号、连字符，便于按空格逐词比对。
+4. zh 与 en 一一对应，不添油加醋，不漏译。
+5. 9 句里不要出现完全相同的英文单词重复过多，至少覆盖 35 个不同单词。
+6. 生成后自查：9 个 id 唯一；每句 7–12 词；按空格切开后每个词只含 a–z；把每句词数写进自评，确认第 3 关平均词长高于第 1 关。
+
+输出示例（一句）：
+{"id":"s1","zh":"我每天早上读十分钟英文。","en":"I read English for ten minutes every morning."}</div>
+<!-- PROMPT-END -->
+  <div style="font-size:13px;color:#8b7564;margin-top:12px;">原文同 <code>prompts/21-生成打字练习句.md</code>；拿到 JSON 后按空格切开逐词检查，确认没有数字和缩写。</div>
+</div>
+<img src="images/21/05_提示词.png" style="width:calc(100% - 40px);display:block;border-radius:8px;margin:20px 20px 0;"/>
+
+<!-- 动手任务 -->
+<div style="margin:28px 20px 0;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#b8543d;">动手任务 · 第 21 期 Issue</div>
+  <p style="font-size:15px;margin:12px 0 14px;color:#2b211c;line-height:1.9;">去仓库的 <code>docs/GOOD-FIRST-ISSUES.md</code> 第 21 期挑一个：用 21 号提示词出一套「天气与季节」的 9 句换掉 <code>LEVELS</code>；给结算加「一次打对 / 补对」两栏对照；把错词清单从弹窗改成页面卡片。改完按上面的验收清单走一遍，提 PR 时写清改的是哪一段、怎么验证的。被合并的改动会写进下一期，并署上你的 GitHub ID。</p>
+</div>
+<img src="images/21/06_提交PR.png" style="width:calc(100% - 40px);display:block;border-radius:8px;margin:20px 20px 0;"/>
+
+<!-- 常见坑 -->
+<div style="margin:28px 20px 0;padding:16px 18px;border-radius:8px;background:#efe5d8;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#b8543d;margin-bottom:10px;">常见坑 · 六条</div>
+  <div style="font-size:14px;line-height:1.95;color:#2b211c;">
+    1. <strong>打开页面就开始计时</strong>：读题找键盘的时间算进去，词/分虚低。第一次输入时才设 <code>startAt</code>。<br/>
+    2. <strong>拼错后跳过这个词</strong>：<code>findIndex</code> 把 <code>badWords[i] !== null</code> 也当完成，错词永远没机会打对。只按 <code>typedWords[i] === ""</code> 找当前词。<br/>
+    3. <strong>用总词数算准确率，错词补对也算对</strong>：准确率永远 100%，看不出错在哪。用 <code>firstOk</code> 单独记一次打对。<br/>
+    4. <strong>换关不重置计时</strong>：第 2 关继承第 1 关秒数，越往后越离谱。每句 <code>startLine()</code> 都把 <code>startAt</code> 归 0。<br/>
+    5. <strong>存档不按关校验</strong>：塞进 <code>{wpm:-1}</code> 把整张成绩表读崩。逐关逐字段校验，坏关卡丢弃、合法关卡保留。<br/>
+    6. <strong>重排没有确认</strong>：一次误触清掉三关成绩。两段确认 + 3 秒自动取消。
+  </div>
+</div>
+
+<!-- 下期预告 -->
+<div style="margin:24px 20px 0;font-size:14px;color:#6b5647;line-height:1.8;">下期预告 · <strong>22 · 段落节奏</strong>：同一段长句按「意群」分块敲完，每块给目标秒数，练的是断句与停顿，不是一味求快。</div>
+
+<!-- 引导三件套 -->
+<div style="margin:28px 20px 0;padding:20px 22px;border-radius:10px;background:#2b211c;">
+  <div style="font-size:12px;font-weight:800;letter-spacing:2px;color:#f3dfc3;margin-bottom:12px;">一起把这个系列做下去</div>
+  <div style="font-size:14.5px;line-height:2;color:#f7ead7;">
+    ① 这篇如果省了你一点时间，<strong>点赞 / 在看</strong>，让我知道这类教程值得继续做。<br/>
+    ② <strong>关注本号</strong>，第 22 课讲「段落节奏」与意群停顿，不追更也不会错过。<br/>
+    ③ 更想看你做的：<strong>换一套 9 句打字练习，或给结算加一个「一次打对 / 补对」对照，提交到 GitHub</strong> —— github.com/liamlingo/one-game-one-lesson，改一处 <code>LEVELS</code> 就能提 PR（见 <code>CONTRIBUTING.md</code>）；不知道改啥就从 <code>docs/GOOD-FIRST-ISSUES.md</code> 的第 21 期 12 个任务里挑一个。
+  </div>
+  <div style="font-size:12px;color:#c8b39b;margin-top:14px;line-height:1.8;">源码、教程、提示词全部直接公开，不需要关注、回复关键词或转发截图。</div>
+</div>
+
+<!-- 好物推荐（广告） -->
+<div style="margin:26px 20px 0;padding:18px 18px 16px;border-radius:10px;background:#f6f1ea;border-top:3px solid #2b211c;">
+  <div style="font-size:11px;font-weight:700;letter-spacing:1px;color:#241b17;margin-bottom:10px;">广告 · 好物推荐</div>
+  <div style="font-size:15px;font-weight:800;line-height:1.6;color:#1a2a33;margin-bottom:10px;">练逐词打字时，桌面上备一副手感稳定的键盘和空白单词卡，先把打错的词抄下来放到手边，再回到句子里连打两遍</div>
+  <div style="font-size:14px;line-height:1.75;color:#3d525e;"><strong style="color:#241b17;">机械键盘 + 空白单词卡套装</strong> — 这一课要逐词计时打完 9 句，错词还得补对才算过：顺手的键盘少拖后腿，手边一叠空白单词卡把错词抄出来，练完随手翻两遍比只盯屏幕更记得住。</div>
+  <div style="margin-top:14px;padding:14px;border:1px dashed #2b211c;border-radius:8px;text-align:center;font-size:13px;color:#241b17;">
+    【此处插入微信小店商品卡：机械键盘 + 空白单词卡套装】
+  </div>
+  <div style="font-size:11px;color:#8a9aa4;margin-top:10px;line-height:1.6;">按需自取，不构成购买建议；请确认橱窗商品与描述一致，商品信息以橱窗页面为准。</div>
+</div>
+
+<!-- 免责 -->
+<div style="margin:24px 20px 40px;font-size:12px;color:#8b7564;line-height:1.8;">
+  代码与内容均以 MIT 许可证公开，可带走、可修改、可商用。本站对学习效果不作承诺，可按自己的节奏练习。
+</div>
+</body></html>
