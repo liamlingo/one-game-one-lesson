@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第 23 课 · 长句听写 Dictation Write</title>
+<style>
+:root{--bg:#141d33;--panel:#1e2a45;--ink:#eef3ff;--sub:#a9bad8;--accent:#f2c14e;--cool:#8ed8f8;--ok:#8fe3c4;--bad:#ff8f70;--line:#34456a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:22px 16px 48px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;border-bottom:1px solid var(--line);padding-bottom:14px}
+h1{margin:0;font-size:22px}
+.tag{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:4px;padding:2px 8px}
+.hud{margin-left:auto;display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--sub)}
+.hud b{color:var(--accent);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:7px 13px;transition:.15s}
+button:hover:not(:disabled){border-color:var(--accent)}
+button:disabled{opacity:.45;cursor:default}
+button.on{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:600}
+button.cool{border-color:var(--cool);color:var(--cool)}
+button.warn{border-color:var(--accent);color:var(--accent)}
+button.warn.armed{background:var(--accent);color:var(--bg)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:14px}
+.zh{color:var(--accent);font-size:18px;font-weight:600;margin-bottom:10px}
+.blocks{display:flex;flex-direction:column;gap:10px;margin:12px 0}
+.blk{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:#19243d}
+.blk.cur{border-color:var(--accent);background:#253356}
+.blk.ok{border-color:var(--ok)}
+.blk.no{border-color:var(--bad);background:#3a2630}
+.blkHead{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--sub);align-items:center}
+.blkHead b{color:var(--cool);font-weight:600}
+.blkText{font:18px/1.5 Consolas,Monaco,Menlo,monospace;margin-top:4px}
+.blk.ok .blkText{color:var(--ok)}
+.blk.no .blkText{color:var(--bad)}
+.blk small{display:block;font-size:12px;color:var(--bad);margin-top:2px}
+.blk .slots{color:var(--sub);letter-spacing:3px}
+.blk.cur .slots{color:var(--accent)}
+input[type=text]{width:100%;font:18px Consolas,Monaco,Menlo,monospace;background:#121a2e;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;outline:none}
+input[type=text]:focus{border-color:var(--accent)}
+.tip{min-height:26px;margin-top:10px;font-size:14px;color:var(--sub)}
+.tip.good{color:var(--ok)}.tip.bad{color:var(--bad)}
+.muted{color:var(--sub);font-size:13px}
+.stat{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0;font-size:15px}
+.stat b{color:var(--accent)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--sub);font-weight:500}
+.result{display:none}.result.show{display:block}
+.foot{margin-top:20px;font-size:12px;color:var(--sub);border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:600px){.hud{margin-left:0;width:100%}.blkText{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>长句听写 · Dictation Write</h1>
+  <span class="tag">第 23 课</span>
+  <div class="hud"><span>意群 <b id="hPos">0/0</b></span><span>一次听对 <b id="hFirst">0</b></span><span>失误 <b id="hMiss">0</b></span><span>提示 <b id="hHint">0</b></span><span>用时 <b id="hSec">0s</b></span></div>
+</header>
+
+<div class="bar" id="levelBar"></div>
+
+<div class="card" id="stage">
+  <div id="stageBody"></div>
+  <div class="tip" id="tip"></div>
+</div>
+
+<div class="card result" id="result"></div>
+
+<div class="foot">单文件、零 API、双击即玩。分关最佳存本机 <code>ogol23.best</code>，听错的意群存 <code>ogol23.wrong</code>。</div>
+</div>
+
+<script>
+const LEVELS = [
+  { id: "l1", name: "第 1 关 · 日常", paras: [
+    { id: "d1", zh: "晚上我常把手机放远一点，读几页书。", blocks: [
+      { text: "I often put my phone", zh: "我常把手机" },
+      { text: "away in the evening,", zh: "晚上放远一点" },
+      { text: "and read a few pages.", zh: "再读几页书" }
+    ]},
+    { id: "d2", zh: "能把窗户开一点，透透气吗？", blocks: [
+      { text: "Could you open the window", zh: "能开一下窗户吗" },
+      { text: "just a little", zh: "只开一点" },
+      { text: "to let fresh air in?", zh: "透透气" }
+    ]}
+  ]},
+  { id: "l2", name: "第 2 关 · 出行", paras: [
+    { id: "d3", zh: "那天早上我到车站时，列车已经开了。", blocks: [
+      { text: "When I got to", zh: "当我到" },
+      { text: "the station that morning,", zh: "那天早上车站" },
+      { text: "the train had already left.", zh: "列车已经开了" }
+    ]},
+    { id: "d4", zh: "如果航班改了，请尽快发消息告诉我。", blocks: [
+      { text: "If the flight changes,", zh: "如果航班改了" },
+      { text: "please send me a message", zh: "请发条消息给我" },
+      { text: "as soon as you know.", zh: "一知道就告诉我" }
+    ]}
+  ]},
+  { id: "l3", name: "第 3 关 · 学习", paras: [
+    { id: "d5", zh: "我不背整段，只抄下听错的词。", blocks: [
+      { text: "Instead of memorizing whole paragraphs,", zh: "不背整段" },
+      { text: "I write down only", zh: "我只抄下" },
+      { text: "the words I miss.", zh: "听错的词" }
+    ]},
+    { id: "d6", zh: "先听两遍再动笔，比边听边猜更稳。", blocks: [
+      { text: "Listening twice before you write", zh: "动笔前先听两遍" },
+      { text: "is steadier than", zh: "比……更稳" },
+      { text: "guessing every word.", zh: "每个词都猜" }
+    ]}
+  ]}
+];
+
+const BEST_KEY = "ogol23.best";
+const WRONG_KEY = "ogol23.wrong";
+const ALL_BLOCKS = new Set();
+LEVELS.forEach(lv => lv.paras.forEach(p => p.blocks.forEach(b => ALL_BLOCKS.add(clean(b.text)))));
+
+let levelIdx = 0, paraIdx = 0, blocks = [], typed = [], bad = [], first = [], revealed = [], hintOn = [], tries = [];
+let bi = 0, miss = 0, hints = 0, startAt = 0, tickTimer = 0, elapsedSec = 0, phase = "idle";
+let best = loadBest(), wrong = loadWrong(), resetArmed = false, resetTimer = 0;
+
+function $(id){ return document.getElementById(id); }
+function clean(s){ return s.toLowerCase().trim().replace(/[^a-z'\s-]/g, "").replace(/\s+/g, " "); }
+function initials(s){ return clean(s).split(" ").map(w => w.charAt(0).toUpperCase()).join(" "); }
+function slots(s){ return clean(s).split(" ").map(() => "___").join(" "); }
+function setTip(msg, cls){ $("tip").textContent = msg; $("tip").className = "tip" + (cls ? " " + cls : ""); }
+function elapsed(){ return startAt ? Math.floor((Date.now() - startAt) / 1000) : 0; }
+
+function loadBest(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(BEST_KEY) || "null");
+    const out = {};
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) return out;
+    for (const lv of LEVELS){
+      const v = raw[lv.id];
+      if (v && typeof v === "object" && !Array.isArray(v) &&
+          Number.isInteger(v.score) && v.score >= 0 && v.score <= 100 &&
+          Number.isInteger(v.miss) && v.miss >= 0 && v.miss <= 99 &&
+          Number.isInteger(v.hints) && v.hints >= 0 && v.hints <= 18 &&
+          Number.isInteger(v.sec) && v.sec >= 0 && v.sec <= 3600){
+        out[lv.id] = { score: v.score, miss: v.miss, hints: v.hints, sec: v.sec };
+      }
+    }
+    return out;
+  } catch (e) { return {}; }
+}
+function saveBest(){
+  try { localStorage.setItem(BEST_KEY, JSON.stringify(best)); } catch (e) {}
+}
+function loadWrong(){
+  try {
+    const raw = JSON.parse(localStorage.getItem(WRONG_KEY) || "[]");
+    if (!Array.isArray(raw)) return [];
+    return Array.from(new Set(raw.filter(w => typeof w === "string" && ALL_BLOCKS.has(w)))).slice(0, 40);
+  } catch (e) { return []; }
+}
+function saveWrong(){
+  try { localStorage.setItem(WRONG_KEY, JSON.stringify(wrong)); } catch (e) {}
+}
+
+function startPara(){
+  const p = LEVELS[levelIdx].paras[paraIdx];
+  blocks = p.blocks;
+  typed = blocks.map(() => "");
+  bad = blocks.map(() => null);
+  first = blocks.map(() => false);
+  revealed = blocks.map(() => false);
+  hintOn = blocks.map(() => false);
+  tries = blocks.map(() => 0);
+  bi = 0; miss = 0; hints = 0;
+  startAt = 0; elapsedSec = 0; phase = "typing";
+  clearInterval(tickTimer);
+  tickTimer = setInterval(() => { $("hSec").textContent = elapsed() + "s"; }, 1000);
+  setTip("先点「听这一块」，听清再落笔；写错会揭示原文并记进错句清单，补对才前进。", "");
+  render();
+  const inp = $("fWord"); if (inp) inp.focus();
+}
+function startGame(li, pi){
+  levelIdx = li || 0; paraIdx = pi || 0;
+  wrong = loadWrong();
+  $("result").className = "card result";
+  startPara();
+}
+
+function checkBlock(text){
+  if (phase !== "typing" || bi >= blocks.length) return;
+  if (!text){ setTip("还没写呢，先点「听这一块」，听清再落笔。", ""); return; }
+  if (!startAt) startAt = Date.now();
+  const want = clean(blocks[bi].text);
+  if (text === want){
+    typed[bi] = want;
+    bad[bi] = null;
+    first[bi] = tries[bi] === 0;
+    revealed[bi] = true;
+    bi++;
+    setTip(first[bi - 1] ? "一次听对，进入下一块。" : "补写正确，这块不计一次听对。", first[bi - 1] ? "good" : "");
+    if (bi >= blocks.length) finishPara();
+    else render();
+  } else {
+    bad[bi] = text;
+    tries[bi]++;
+    miss++;
+    revealed[bi] = true;
+    if (!wrong.includes(want)){ wrong.push(want); saveWrong(); }
+    setTip("听写有出入：「" + text + "」→ 正确是「" + blocks[bi].text + "」，已记进错句清单，照着补对才前进。", "bad");
+    render();
+  }
+  const inp = $("fWord"); if (inp){ inp.value = ""; inp.focus(); }
+}
+function useHint(){
+  if (phase !== "typing" || bi >= blocks.length || hintOn[bi]) return;
+  const val = ($("fWord") || {}).value || "";
+  hintOn[bi] = true; hints++;
+  setTip("这一块首字母提示：" + initials(blocks[bi].text) + "（每块只给一次，用掉会计入提示数）。", "");
+  render();
+  const inp = $("fWord"); if (inp){ inp.value = val; inp.focus(); }
+}
+function speak(text, rate, msg){
+  if (!("speechSynthesis" in window)){ setTip("当前浏览器不支持朗读，可点「给首字母」辅助。", ""); return; }
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US"; u.rate = rate;
+    speechSynthesis.speak(u);
+    setTip(msg, "");
+  } catch (e) { setTip("朗读不可用，可点「给首字母」辅助。", ""); }
+}
+function speakBlock(){
+  if (phase !== "typing" || bi >= blocks.length) return;
+  speak(blocks[bi].text, 0.8, "正在朗读第 " + (bi + 1) + " 块，可重复点再听。");
+}
+function speakPara(){
+  const p = LEVELS[levelIdx].paras[paraIdx];
+  speak(p.blocks.map(b => b.text).join(" "), 0.85, "正在朗读整句，先听两遍再动笔。");
+}
+function finishPara(){
+  phase = "done-para";
+  elapsedSec = elapsed();
+  clearInterval(tickTimer);
+  const score = Math.round(first.filter(Boolean).length / blocks.length * 100);
+  const lvId = LEVELS[levelIdx].id;
+  const prev = best[lvId];
+  const better = !prev || score > prev.score || (score === prev.score && (hints < prev.hints || (hints === prev.hints && (miss < prev.miss || (miss === prev.miss && elapsedSec < prev.sec)))));
+  if (better){ best[lvId] = { score: score, miss: miss, hints: hints, sec: elapsedSec }; saveBest(); }
+  render();
+}
+function nextPara(){
+  if (phase !== "done-para") return;
+  if (paraIdx + 1 < LEVELS[levelIdx].paras.length){ paraIdx++; startPara(); return; }
+  if (levelIdx + 1 < LEVELS.length){ levelIdx++; paraIdx = 0; startPara(); return; }
+  phase = "done";
+  render();
+}
+
+function renderLevels(){
+  const html = LEVELS.map((lv, i) =>
+    '<button data-level="' + i + '" class="' + (i === levelIdx ? 'on' : '') + '">' + lv.name +
+    (best[lv.id] ? ' · ' + best[lv.id].score + '分' : '') + '</button>'
+  ).join('');
+  $('levelBar').innerHTML = html + '<button data-wrong="1"' + (wrong.length ? '' : ' disabled') + '>错句清单（' + wrong.length + '）</button>' +
+    '<button id="btnReset" class="warn' + (resetArmed ? ' armed' : '') + '">' + (resetArmed ? '再点一次确认重排（3 秒内）' : '重排全部') + '</button>';
+}
+function renderResult(){
+  const box = $("result");
+  if (phase !== "done-para" && phase !== "done"){ box.className = "card result"; return; }
+  box.className = "card result show";
+  const score = Math.round(first.filter(Boolean).length / blocks.length * 100);
+  const lvId = LEVELS[levelIdx].id;
+  const isLastPara = paraIdx + 1 >= LEVELS[levelIdx].paras.length;
+  if (phase === "done" || isLastPara){
+    const rows = LEVELS.map(lv => {
+      const b = best[lv.id];
+      return '<tr><td>' + lv.name + '</td><td>' + (b ? b.score + '分' : '—') + '</td><td>' + (b ? b.hints : '—') + '</td><td>' + (b ? b.miss : '—') + '</td><td>' + (b ? b.sec + 's' : '—') + '</td></tr>';
+    }).join("");
+    box.innerHTML = '<div class="zh">' + (phase === "done" ? '三关全部听写完成 · 成绩表' : '本关小结 · ' + LEVELS[levelIdx].name) + '</div>' +
+      '<table><tr><th>关卡</th><th>最佳听写分</th><th>提示</th><th>失误</th><th>用时</th></tr>' + rows + '</table>' +
+      '<div class="muted" style="margin-top:10px">口径：听写分＝一次听对的意群数 ÷ 本段意群数 × 100；补对不算一次听对。</div>' +
+      '<div class="bar" style="margin-bottom:0">' + (phase === "done" ? '<button id="btnAgain" class="on">从第一关重来</button>' : '<button id="btnNext" class="on">进入下一关 →</button>') + '</div>';
+    const ag = $("btnAgain"); if (ag) ag.onclick = () => startGame(0, 0);
+    const nx = $("btnNext"); if (nx) nx.onclick = nextPara;
+  } else {
+    box.innerHTML = '<div class="zh">本段完成 · ' + LEVELS[levelIdx].paras[paraIdx].zh + '</div>' +
+      '<div class="stat"><span>听写分 <b>' + score + '</b></span><span>一次听对 <b>' + first.filter(Boolean).length + '/' + blocks.length + '</b></span>' +
+      '<span>提示 <b>' + hints + '</b></span><span>失误 <b>' + miss + '</b></span><span>用时 <b>' + elapsedSec + 's</b></span>' +
+      '<span>本关最佳 <b>' + best[lvId].score + '分</b></span></div>' +
+      '<div class="bar" style="margin-bottom:0"><button id="btnNext" class="on">下一段 →</button></div>';
+    $("btnNext").onclick = nextPara;
+  }
+}
+function render(){
+  renderLevels();
+  $("hPos").textContent = bi + "/" + blocks.length;
+  $("hFirst").textContent = first.filter(Boolean).length;
+  $("hMiss").textContent = miss;
+  $("hHint").textContent = hints;
+  $("hSec").textContent = elapsed() + "s";
+  const p = LEVELS[levelIdx].paras[paraIdx];
+  const body = $("stageBody");
+  if (phase === "done"){
+    body.innerHTML = '<div class="zh">三关完成</div><div class="muted">看下面的成绩表。</div>';
+  } else {
+    const list = blocks.map((b, i) => {
+      let cls = "blk";
+      if (typed[i]) cls += " ok";
+      else if (bad[i] !== null) cls += " no";
+      else if (i === bi) cls += " cur";
+      const words = clean(b.text).split(" ").length;
+      let main;
+      if (revealed[i]) main = '<div class="blkText">' + b.text + '</div>';
+      else main = '<div class="blkText slots">' + (hintOn[i] ? initials(b.text) : slots(b.text)) + '</div>';
+      const err = bad[i] !== null ? '<small>你写了 ' + bad[i] + '</small>' : '';
+      const flag = typed[i] ? '<span>' + (first[i] ? '一次听对' : '补写正确') + '</span>' : '';
+      return '<div class="' + cls + '"><div class="blkHead"><span>意群 ' + (i + 1) + '</span><span>词数 <b>' + words + '</b></span><span>' + b.zh + '</span>' + flag + '</div>' + main + err + '</div>';
+    }).join("");
+    body.innerHTML = '<div class="zh">' + p.zh + '</div><div class="muted">共 ' + blocks.length + ' 个意群，只给中文和词数，听英文写回。</div>' +
+      '<div class="blocks">' + list + '</div>' +
+      (phase === "typing" ? '<div style="margin-top:14px"><input id="fWord" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="听清后输入当前意群，回车提交"></div>' +
+        '<div class="bar" style="margin:10px 0 0"><button id="btnSpeakBlk" class="cool">听这一块</button><button id="btnSpeakAll" class="cool">听整句</button><button id="btnHint"' + (hintOn[bi] ? ' disabled' : '') + '>给首字母</button></div>' : '');
+  }
+  renderResult();
+  const inp = $("fWord");
+  if (inp) inp.addEventListener("keydown", e => {
+    if (e.key === "Enter"){ e.preventDefault(); checkBlock(clean(inp.value)); }
+  });
+  const sb = $("btnSpeakBlk"); if (sb) sb.onclick = speakBlock;
+  const sa = $("btnSpeakAll"); if (sa) sa.onclick = speakPara;
+  const hi = $("btnHint"); if (hi) hi.onclick = useHint;
+}
+
+$("levelBar").addEventListener("click", e => {
+  const lv = e.target.closest("[data-level]");
+  if (lv){ levelIdx = Number(lv.dataset.level); paraIdx = 0; startGame(levelIdx, 0); return; }
+  const wx = e.target.closest("[data-wrong]");
+  if (wx && wrong.length){
+    alert("错句清单（" + wrong.length + "）：\n" + wrong.join("\n"));
+    return;
+  }
+  const rs = e.target.closest("#btnReset");
+  if (rs){
+    if (!resetArmed){
+      resetArmed = true;
+      setTip("再点一次「重排全部」才会清空，3 秒内有效。", "");
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => { resetArmed = false; render(); }, 3000);
+      render();
+      return;
+    }
+    resetArmed = false;
+    clearTimeout(resetTimer);
+    best = {}; wrong = [];
+    try { localStorage.removeItem(BEST_KEY); localStorage.removeItem(WRONG_KEY); } catch (e) {}
+    startGame(0, 0);
+    setTip("已重排：三关成绩与错句清空。", "");
+  }
+});
+
+startGame(0, 0);
+</script>
+</body>
+</html>
