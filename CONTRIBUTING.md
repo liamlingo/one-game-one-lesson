@@ -437,6 +437,20 @@
 - `ogol21.best` 按关卡 id 分键，逐关校验 `wpm` 0–300、`acc` 0–100、`sec` 0–3600 均为整数，陌生 id 忽略；`ogol21.wrong` 只收 `ALL_WORDS` 内单词、去重、封顶 40 个；写入包 `try/catch`。
 - 用 [21 号提示词](prompts/21-生成打字练习句.md) 出 9 句（3 关各 3 句），核对每句 7–12 词、只含独立英文单词与句末标点、词长逐关递增。
 
+### 意群块与节奏分格式（第 22 期 · 段落节奏）
+
+```json
+{"ogol22.best":{"l1":{"score":100,"miss":0,"sec":21}},"ogol22.wrong":["i usually read english"]}
+```
+
+- 句子表 `LEVELS` 每关 2 段，每段 `{id, zh, blocks}`，每块 `{text, zh, target, pause}`：`target` 等于 `text` 按空格切出的词数，`pause` 是块末停顿提示（≤8 字）；标点只放块末。
+- `clean()` 转小写、剥掉标点、合并连续空格；`ALL_BLOCKS` 收全部 `clean()` 后的块文本，用于校验错句清单。
+- 两个时间戳：`startAt` 管整段用时，`blockStart` 管当前块用时，都只在第一次敲击时启动，答对一块后 `blockStart` 归 0。
+- `checkBlock()` 只在敲对分支里 `bi++`；错块标红、失误 +1、把正确块记进 `ogol22.wrong`，补对才前进。
+- 合拍 = 该块实耗秒数 ≤ `target + 1`；节奏分 = 合拍块数 ÷ 本段块数 × 100；最佳按「分高 → 失误少 → 用时短」更新。
+- `ogol22.best` 按关卡 id 分键，逐关校验 `score` 0–100、`miss` 0–99、`sec` 0–3600 均为整数，陌生 id 忽略；`ogol22.wrong` 只收 `ALL_BLOCKS` 内文本、去重、封顶 40 条；写入包 `try/catch`。
+- 用 [22 号提示词](prompts/22-生成意群节奏段.md) 出 6 段（3 关各 2 段），逐块核对 `target` 等于词数、3 块拼起来是完整英文长句。
+
 ### 内容底线
 
 - 场景要具体（「酒店入住」优于「日常对话」），句子要真能用。
